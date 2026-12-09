@@ -185,19 +185,21 @@ export const ALL_JOBS = {
 
     saver: {
         ref: "saver", info: {name: "?GOLDEN[Savings Investor]",
-        description: "+8% of your total ?MONEY[Money] at the ?TURN[end of your Turn]. Single-?TURN[Turn] earnings are capped at ?MONEY[$25]."},
+        description: "+8% of your total ?MONEY[Money] at the ?TURN[end of your Turn]. Single-?TURN[Turn] earnings are capped at ?MONEY[$25]. Does nothing when in debt."},
         weightModifier: 0.8,
         canRoll: true,
         actionsOnTurnEnd: [
-            () => runAction_ifElse_condition(accessCurrentTurnChar().money >= 312.5, 3, 3), // Check if 8% is greater than $25
+            () => runAction_ifElse_condition(accessCurrentTurnChar().money > 0, 7, 0), // Check if player isn't in debt
             // TRUE v
-                () => runAction_money(accessCurrentTurnChar(), 25),
-                () => runAction_sound("ding", 0.8, 1),
-                () => runAction_alert("💼 $25", {cols: ['#C6920A', '#FFF0A0', '#D4A017'], dir: 10}, false),
-            // FALSE v
-                () => runAction_money(accessCurrentTurnChar(), 1.08, true),
-                () => runAction_sound("ding", 0.8, 1),
-                () => runAction_alert("💼 $" + (Math.round(accessCurrentTurnChar().money * 8) / 100), {cols: ['#C6920A', '#FFF0A0', '#D4A017'], dir: 10}, false),
+                () => runAction_ifElse_condition(accessCurrentTurnChar().money >= 312.5, 3, 3), // Check if 8% is greater than $25
+                // TRUE v
+                    () => runAction_money(accessCurrentTurnChar(), 25),
+                    () => runAction_sound("ding", 0.8, 1),
+                    () => runAction_alert("💼 $25", {cols: ['#C6920A', '#FFF0A0', '#D4A017'], dir: 10}, false),
+                // FALSE v
+                    () => runAction_money(accessCurrentTurnChar(), 1.08, true),
+                    () => runAction_sound("ding", 0.8, 1),
+                    () => runAction_alert("💼 $" + (Math.round(accessCurrentTurnChar().money * 8) / 100), {cols: ['#C6920A', '#FFF0A0', '#D4A017'], dir: 10}, false),
         ],
         startJobNumReg: 0,
     },

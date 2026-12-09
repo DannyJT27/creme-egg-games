@@ -613,7 +613,10 @@ export const ALL_CARDS = {
     backtrack: {
         ref: "backtrack", category: "curse", info: {name: "Backtracked",
         description: "Swap positions with the character directly behind you.",},
-        pullCondition: () => preconditionEval(chList_inDimension(getTileDimension(accessCurrentTurnChar().onTile)).length > 1), // More than one player in current dimension
+        pullCondition: () => preconditionEval(
+            chList_inDimension(getTileDimension(accessCurrentTurnChar().onTile)).length > 1 && // More than one player in current dimension
+            !isCharInDimension(accessCurrentTurnChar(), MapDimension.end) // Not in end (can't tp)
+        ), 
         preventDoubling: false,
         actionsOnPull: [
             () => runAction_loadReg_charList(

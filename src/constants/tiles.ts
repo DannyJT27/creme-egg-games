@@ -239,7 +239,7 @@ export const TILE_TYPES = {
             // TRUE v
                 // Do nothing
             // FALSE v
-                () => runAction_ifElse_condition(accessCurrentTurnChar().currentHealth <= accessTileNumVals().damage, 1, 9), // Check if character can't afford.
+                () => runAction_ifElse_condition(accessCurrentTurnChar().currentHealth <= accessTileNumVals().damage, 1, 8), // Check if character can't afford.
                 // TRUE v
                     () => runAction_message("You do not have enough ?HEALTH[Health] to offer to the ?BSHRINE[Shrine]."),
                 // FALSE v

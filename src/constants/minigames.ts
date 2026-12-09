@@ -27,7 +27,7 @@ export const ALL_MINIGAMES = {
         description:
         `<i><b>"Too bad these chips are all virtual..."</i></b>
 
-        You have ?RARE[4 Hands] and ?LEGENDARY[3 Discards] to score <b>1600 points</b> based on the rules of Balatro.
+        You have ?RARE[4 Hands] and ?LEGENDARY[3 Discards] to score <b>5000 points</b> based on the rules of Balatro.
         Score is gained through playing <b>poker hands</b>. Rarer hands = more score.
         <b>Please speak up now if you want a more detailed explanation</b>.
 
@@ -453,6 +453,7 @@ export const ALL_MINIGAMES = {
         You can view the full deck during gameplay if needed.</i>
 
         This game doesn't use your ?MONEY[Money]. Instead, you play <b>betting the points you will earn upon finishing the minigame</b>.
+        Upon running out of points, you will be given <b>50 more points</b> and a strike that removes <b>100 points</b> at the end.
         In a single round, enough turns will be played for each player to be <b>small blind twice</b>.
         <i>Only <b>1 Round</b> will be played.</i>
 

@@ -1,8 +1,10 @@
 // CONFIG
 // Constant used for game setup dependent on how the group wants to play
 
+import { getThisSessionPlayerList } from "./players"
+
 // Players
-export const PLAYER_LIST = ["danny", "dannyjtest"]
+export const PLAYER_LIST = getThisSessionPlayerList() // seperated to hide personal info
 
 // Map
 export const DYNAMIC_MAP_STRUCTURE = ["desert", "casino", "backrooms", "twilight", "glass"]
@@ -29,7 +31,7 @@ export const DECK_CARD_MINIMUM = 30 // Minimum number of cards needed to be pres
 export const DECK_RANK_TOTAL_MINIMUM = 60 // Minimum total rank of cards in the deck.
 
 // Game Ver
-export const GAME_VERSION = 'v1.0';
+export const GAME_VERSION = 'v1.0.1';
 
 // Debug Settings
 export const GAMEMASTER_REF = "danny"

@@ -90,7 +90,7 @@ export const TRAP_TYPES = {
         },
         actionsOnPassing: [
             () => runAction_sound("hypno", 0.7, 1.3),
-            () => runAction_loadReg_movementsRemainingUpdate(accessMovementsRemainingReg() * -1 * (accessTrapNumVals().mult + 1)),
+            () => runAction_loadReg_movementsRemainingUpdate(Math.round(accessMovementsRemainingReg() * -1 * (accessTrapNumVals().mult + 1))),
             () => runAction_alert("Hypno-shroom'd!", {cols: ["#7de9ff", "#f87dff"], dir: 40}),
         ],
     },

@@ -109,7 +109,7 @@
 
     // The dialogue box is hidden while the letters are revealed and solved, to leave room for the bigger letters
     $: showDialogue = state.phase === 'picking' || state.phase === 'collecting' || state.phase === 'judging' || state.phase === 'finished'
-    $: lettersShown = state.phase === 'revealing' || state.phase === 'solving' || state.phase === 'finished'
+    $: lettersShown = state.phase !== 'picking'
     $: currentPicker = state.phase === 'picking' ? state.pickers[state.slots.length] : undefined
 
     let closing = false // Stops end() being called twice

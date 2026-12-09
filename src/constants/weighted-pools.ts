@@ -176,7 +176,6 @@ export const effectPool_positive: WeightedItem<{ref: string, typeOv: StatusEffec
 
 export const effectPool_negative: WeightedItem<{ref: string, typeOv: StatusEffectTypeOverrides, regOv: RegisterValues,}>[] = [
     {item: {ref: "antiheal", typeOv: {}, regOv: {}},                                                                            w: 10},
-    {item: {ref: "collapse", typeOv: {}, regOv: {}},                                                                            w: 20},
     {item: {ref: "directionally_challenged", typeOv: {}, regOv: {}},                                                            w: 13},
     {item: {ref: "plague", typeOv: {}, regOv: {}},                                                                              w: 2},
     {item: {ref: "stupidity", typeOv: {}, regOv: {}},                                                                           w: 18},

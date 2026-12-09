@@ -128,10 +128,10 @@ export async function runGameLoop(runFromLoadingSave: boolean) {
             }
 
             // Havoc card if a Turn Cycle minigame was just played
-            if(get(playerTurnsUntilNextMinigame) === (PLAYER_LIST.length * PLAYER_TURN_CYCLES_PER_MINIGAME) && get(turnNum) !== 1) {
+            if(get(playerTurnsUntilNextMinigame) === (PLAYER_LIST.length * PLAYER_TURN_CYCLES_PER_MINIGAME) && get(turnNum) !== 1 && currentChar.player) {
                 queue(actionQueue, [
                     () => runAction_cleanseHavocEffects(),
-                    () => runAction_card("havoc", true, true, [], hitChance(0.4) ? undefined /*random havoc*/ : "no_havoc"),
+                    () => runAction_card("havoc", true, true, [], hitChance(0.6) ? undefined /*random havoc*/ : "no_havoc"),
                 ])
             }
 

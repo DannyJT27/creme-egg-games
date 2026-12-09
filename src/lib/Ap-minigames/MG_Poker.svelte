@@ -22,7 +22,7 @@
     const BIG_BLIND = 4
     const HANDS_PER_PLAYER = 2          // Everyone is the small blind this many times, so there are players * 2 hands in total
     const BUST_REFILL = 50              // Given to a player who runs out of points...
-    const STRIKE_PENALTY = 50           // ...and each strike takes this many points off their final score
+    const STRIKE_PENALTY = 100          // ...and each strike takes this many points off their final score
     const SUBTRACT_STARTING_POINTS = false // true: the final score is the change from the starting 100 (so it can be negative)
 
     const HOLE_CARD_IMAGE_SIZE = 75     // Card width in the Discord images

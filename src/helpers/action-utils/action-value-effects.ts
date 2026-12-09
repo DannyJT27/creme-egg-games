@@ -226,7 +226,7 @@ export function computeEffectiveValue_heal(init: number, ch: GameCharacter) : nu
         }
     })
 
-    return final
+    return Math.round(final)
 }
 
 export function computeEffectiveValue_modifierOdds(init: number, ch: GameCharacter) : number {

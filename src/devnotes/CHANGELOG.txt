@@ -1,3 +1,37 @@
+/// VERSION 1.0.1 --- 9/12/2026 --- Fixes from playtest (no balance changes yet) ///
+
+Some fixes and tweaks from problems discovered in the playtests:
+- Cards:
+    - 'Backtracked' Curse Card no longer allows being pulled in the End.
+    - Havoc Cards are no longer pulled on Bot turns.
+    - Increased odds of a Havoc Effect from 0.4 to 0.6. Future change will make this more dynamic.
+- Jobs:
+    - 'Savings Investor' Job no longer increases debt when money is negative
+- Minigames:
+    - 'Balatro' 1P Minigame score required increased from 1600 to 5000.
+    - 'Poker' AP Minigame now applies a 100 point reduction per strike instead of 50.
+    - 'CountdownWords' AP minigame no longer hides letters when revealing player entries.
+- Status Effects:
+    - Healing Reduction effects now have rounding applied (avoids decimals on health).
+    - 'Collapse' removed from negative status effect pool, as it is the same as end-of-turn damage and shouldn't last multiple turns.
+- Tiles:
+    - 'Shrine of Blood' Tile no longer stops player due to incorrect ifElse value deleting move action.
+- Traps:
+    - 'Hypno Shroom' Trap now has rounding applied (avoids decimals on remaining movement)
+- Misc:
+    - Some description fixes
+
+Known issues:
+- 'Crow' Item sometimes refuses to work correctly.
+- Dimension changing sometimes doesn't save original tile.
+- Poker Hand Detection has some incorrect bias to hands within hands
+    - e.g. a two pair and a flush is weighted higher than a normal flush no matter what.
+- 'Strategy Steps' is a very long minigame that will need rebalancing.
+- 'Incoordination' has an inconsistency in the distance detection system.
+
+Also, this change included some tweaks to allow the game to be uploaded to GitHub, including the creation of players.ts
+
+
 /// VERSION 1.0 --- 27/11/2026 --- Initial playtest build for 28+29th November 2026 ///
 
 First "full" version of the game used for testing with players. Had it's ups and downs after two 6 hour sessions with 5 players each.

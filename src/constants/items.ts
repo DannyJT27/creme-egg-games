@@ -274,7 +274,7 @@ export const ALL_ITEMS = {
     blindfold: {
         // Appearance:
         ref: "blindfold", rarity: "common", info: {name: "Blindfold",
-        description: "Blind yourself for ?TURNS[$nreg_turns Turns].",
+        description: "Blind yourself for ?TURN[$nreg_turns Turns].",
         quip: "Not sure why you would do this."},
 
         // Shop Details:
