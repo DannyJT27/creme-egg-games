@@ -1,0 +1,1 @@
+To respect third-party copyright and licensing terms, external images, audio files, and custom data definitions are excluded from this repository.

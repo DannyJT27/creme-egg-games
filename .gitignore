@@ -1,0 +1,43 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+
+# Environment
+.env
+.env.*
+
+# Players.ts - stores personal data including name and discord uuid
+src/constants/players.ts
+
+# assets - avoid copyright issues
+src/assets/*
+!src/assets/README.md
+public/favicon.png
+
+# some minigames that also are better off excluded (potential copyright/personal info reasons)
+src/lib/1p-minigames/MG_Balatro.svelte
+src/lib/1p-minigames/MG_Wordle.svelte
+
+# Autosave + Other Save Files (leak personal data)
+saves/*
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?

@@ -1,0 +1,30 @@
+"filename", "language", "Svelte", "TypeScript", "comment", "blank", "total"
+"c:\Coding Projects\Creme Egg Games\creme-egg-games\src\App.svelte", "Svelte", 5, 0, -1, 3, 7
+"c:\Coding Projects\Creme Egg Games\creme-egg-games\src\constants\cards.ts", "TypeScript", 0, 15, 0, 1, 16
+"c:\Coding Projects\Creme Egg Games\creme-egg-games\src\constants\characters.ts", "TypeScript", 0, 8, 0, 1, 9
+"c:\Coding Projects\Creme Egg Games\creme-egg-games\src\constants\game-config.ts", "TypeScript", 0, 1, 2, 2, 5
+"c:\Coding Projects\Creme Egg Games\creme-egg-games\src\constants\items.ts", "TypeScript", 0, 1, 22, 1, 24
+"c:\Coding Projects\Creme Egg Games\creme-egg-games\src\constants\map-tile-layouts.ts", "TypeScript", 0, 2, 0, 1, 3
+"c:\Coding Projects\Creme Egg Games\creme-egg-games\src\constants\minigames.ts", "TypeScript", 0, 29, -1, 1, 29
+"c:\Coding Projects\Creme Egg Games\creme-egg-games\src\constants\tiles.ts", "TypeScript", 0, 5, 0, 0, 5
+"c:\Coding Projects\Creme Egg Games\creme-egg-games\src\helpers\action-utils\action-register-access.ts", "TypeScript", 0, 3, 0, 1, 4
+"c:\Coding Projects\Creme Egg Games\creme-egg-games\src\helpers\actions.ts", "TypeScript", 0, 64, 8, 6, 78
+"c:\Coding Projects\Creme Egg Games\creme-egg-games\src\helpers\autosave.ts", "TypeScript", 0, 432, 34, 60, 526
+"c:\Coding Projects\Creme Egg Games\creme-egg-games\src\helpers\console.ts", "TypeScript", 0, 25, 2, 2, 29
+"c:\Coding Projects\Creme Egg Games\creme-egg-games\src\helpers\gameloop.ts", "TypeScript", 0, 70, -6, 4, 68
+"c:\Coding Projects\Creme Egg Games\creme-egg-games\src\helpers\init.ts", "TypeScript", 0, 0, 1, 0, 1
+"c:\Coding Projects\Creme Egg Games\creme-egg-games\src\helpers\map-utils.ts", "TypeScript", 0, 5, 2, 1, 8
+"c:\Coding Projects\Creme Egg Games\creme-egg-games\src\helpers\minigame-utils.ts", "TypeScript", 0, 46, 5, 9, 60
+"c:\Coding Projects\Creme Egg Games\creme-egg-games\src\helpers\msg-html-formatter.ts", "TypeScript", 0, 1, 0, 0, 1
+"c:\Coding Projects\Creme Egg Games\creme-egg-games\src\helpers\savefile.ts", "TypeScript", 0, 0, -4, -1, -5
+"c:\Coding Projects\Creme Egg Games\creme-egg-games\src\lib\Ap-minigames\MG_ImposterCategories.svelte", "Svelte", 699, 0, 39, 103, 841
+"c:\Coding Projects\Creme Egg Games\creme-egg-games\src\lib\AutosaveIndicator.svelte", "Svelte", 102, 0, 4, 16, 122
+"c:\Coding Projects\Creme Egg Games\creme-egg-games\src\lib\MainGameBoard.svelte", "Svelte", 2, 0, 0, 0, 2
+"c:\Coding Projects\Creme Egg Games\creme-egg-games\src\lib\MinigameDisplay.svelte", "Svelte", 2, 0, 0, 0, 2
+"c:\Coding Projects\Creme Egg Games\creme-egg-games\src\lib\MinigameHandler.svelte", "Svelte", 5, 0, 0, 0, 5
+"c:\Coding Projects\Creme Egg Games\creme-egg-games\src\lib\OpenStatsButton.svelte", "Svelte", 1, 0, 0, 0, 1
+"c:\Coding Projects\Creme Egg Games\creme-egg-games\src\lib\StartMenu.svelte", "Svelte", 85, 0, 0, 14, 99
+"c:\Coding Projects\Creme Egg Games\creme-egg-games\src\lib\TurnPlayerStats.svelte", "Svelte", 4, 0, 0, 1, 5
+"c:\Coding Projects\Creme Egg Games\creme-egg-games\src\store\store.ts", "TypeScript", 0, 7, 1, 1, 9
+"c:\Coding Projects\Creme Egg Games\creme-egg-games\src\types\types.ts", "TypeScript", 0, -1, -1, 0, -2
+"Total", "-", 905, 713, 107, 227, 1952

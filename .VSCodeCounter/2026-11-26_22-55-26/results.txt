@@ -1,0 +1,138 @@
+Date : 2026-11-26 22:55:26
+Directory : c:\Coding Projects\Creme Egg Games\creme-egg-games\src
+Total : 99 files,  33852 codes, 3388 comments, 4749 blanks, all 41989 lines
+
+Languages
++------------+------------+------------+------------+------------+------------+
+| language   | files      | code       | comment    | blank      | total      |
++------------+------------+------------+------------+------------+------------+
+| TypeScript |         40 |     19,381 |      2,471 |      2,585 |     24,437 |
+| Svelte     |         58 |     14,471 |        917 |      2,163 |     17,551 |
+| PostCSS    |          1 |          0 |          0 |          1 |          1 |
++------------+------------+------------+------------+------------+------------+
+
+Directories
++-----------------------------------------------------------------------------------------------------------+------------+------------+------------+------------+------------+
+| path                                                                                                      | files      | code       | comment    | blank      | total      |
++-----------------------------------------------------------------------------------------------------------+------------+------------+------------+------------+------------+
+| .                                                                                                         |         99 |     33,852 |      3,388 |      4,749 |     41,989 |
+| . (Files)                                                                                                 |          3 |         41 |          0 |         11 |         52 |
+| constants                                                                                                 |         15 |     13,453 |      1,666 |      1,524 |     16,643 |
+| helpers                                                                                                   |         22 |      5,454 |        679 |        937 |      7,070 |
+| helpers (Files)                                                                                           |         16 |      4,423 |        554 |        683 |      5,660 |
+| helpers\action-utils                                                                                      |          4 |        728 |        106 |        206 |      1,040 |
+| helpers\discord                                                                                           |          2 |        303 |         19 |         48 |        370 |
+| lib                                                                                                       |         57 |     14,437 |        917 |      2,156 |     17,510 |
+| lib (Files)                                                                                               |         34 |      5,225 |        156 |        694 |      6,075 |
+| lib\1p-minigames                                                                                          |          6 |      2,479 |        177 |        405 |      3,061 |
+| lib\Ap-minigames                                                                                          |         10 |      5,779 |        485 |        889 |      7,153 |
+| lib\minigame-components                                                                                   |          7 |        954 |         99 |        168 |      1,221 |
+| store                                                                                                     |          1 |        134 |         25 |         25 |        184 |
+| types                                                                                                     |          1 |        333 |        101 |         96 |        530 |
++-----------------------------------------------------------------------------------------------------------+------------+------------+------------+------------+------------+
+
+Files
++-----------------------------------------------------------------------------------------------------------+------------+------------+------------+------------+------------+
+| filename                                                                                                  | language   | code       | comment    | blank      | total      |
++-----------------------------------------------------------------------------------------------------------+------------+------------+------------+------------+------------+
+| c:\Coding Projects\Creme Egg Games\creme-egg-games\src\App.svelte                                         | Svelte     |         34 |          0 |          7 |         41 |
+| c:\Coding Projects\Creme Egg Games\creme-egg-games\src\app.css                                            | PostCSS    |          0 |          0 |          1 |          1 |
+| c:\Coding Projects\Creme Egg Games\creme-egg-games\src\constants\cards.ts                                 | TypeScript |      1,323 |         71 |        119 |      1,513 |
+| c:\Coding Projects\Creme Egg Games\creme-egg-games\src\constants\characters.ts                            | TypeScript |        393 |         15 |         53 |        461 |
+| c:\Coding Projects\Creme Egg Games\creme-egg-games\src\constants\diagnosis.ts                             | TypeScript |        178 |          5 |         25 |        208 |
+| c:\Coding Projects\Creme Egg Games\creme-egg-games\src\constants\dice.ts                                  | TypeScript |        654 |         21 |         61 |        736 |
+| c:\Coding Projects\Creme Egg Games\creme-egg-games\src\constants\events.ts                                | TypeScript |        697 |         66 |        111 |        874 |
+| c:\Coding Projects\Creme Egg Games\creme-egg-games\src\constants\game-config.ts                           | TypeScript |         32 |         11 |          9 |         52 |
+| c:\Coding Projects\Creme Egg Games\creme-egg-games\src\constants\items.ts                                 | TypeScript |      4,582 |      1,003 |        606 |      6,191 |
+| c:\Coding Projects\Creme Egg Games\creme-egg-games\src\constants\jobs.ts                                  | TypeScript |        212 |         20 |         21 |        253 |
+| c:\Coding Projects\Creme Egg Games\creme-egg-games\src\constants\map-tile-layouts.ts                      | TypeScript |        999 |         56 |        142 |      1,197 |
+| c:\Coding Projects\Creme Egg Games\creme-egg-games\src\constants\map.ts                                   | TypeScript |         89 |         19 |         18 |        126 |
+| c:\Coding Projects\Creme Egg Games\creme-egg-games\src\constants\minigames.ts                             | TypeScript |        441 |         62 |         70 |        573 |
+| c:\Coding Projects\Creme Egg Games\creme-egg-games\src\constants\status-effects.ts                        | TypeScript |      1,239 |        136 |        112 |      1,487 |
+| c:\Coding Projects\Creme Egg Games\creme-egg-games\src\constants\tiles.ts                                 | TypeScript |      2,063 |        134 |        130 |      2,327 |
+| c:\Coding Projects\Creme Egg Games\creme-egg-games\src\constants\traps.ts                                 | TypeScript |        196 |         23 |         17 |        236 |
+| c:\Coding Projects\Creme Egg Games\creme-egg-games\src\constants\weighted_pools.ts                        | TypeScript |        355 |         24 |         30 |        409 |
+| c:\Coding Projects\Creme Egg Games\creme-egg-games\src\helpers\action-utils\action-register-access.ts     | TypeScript |        157 |          3 |         49 |        209 |
+| c:\Coding Projects\Creme Egg Games\creme-egg-games\src\helpers\action-utils\action-utils.ts               | TypeScript |         45 |         12 |          8 |         65 |
+| c:\Coding Projects\Creme Egg Games\creme-egg-games\src\helpers\action-utils\action-value-effects.ts       | TypeScript |        355 |         45 |         97 |        497 |
+| c:\Coding Projects\Creme Egg Games\creme-egg-games\src\helpers\action-utils\list-filters.ts               | TypeScript |        171 |         46 |         52 |        269 |
+| c:\Coding Projects\Creme Egg Games\creme-egg-games\src\helpers\actions.ts                                 | TypeScript |      1,902 |        253 |        233 |      2,388 |
+| c:\Coding Projects\Creme Egg Games\creme-egg-games\src\helpers\autosave.ts                                | TypeScript |        467 |         33 |         63 |        563 |
+| c:\Coding Projects\Creme Egg Games\creme-egg-games\src\helpers\char-animations.ts                         | TypeScript |         39 |          7 |         12 |         58 |
+| c:\Coding Projects\Creme Egg Games\creme-egg-games\src\helpers\char-utils.ts                              | TypeScript |        281 |         40 |         58 |        379 |
+| c:\Coding Projects\Creme Egg Games\creme-egg-games\src\helpers\console.ts                                 | TypeScript |        242 |          8 |         25 |        275 |
+| c:\Coding Projects\Creme Egg Games\creme-egg-games\src\helpers\discord\discord-plugin.ts                  | TypeScript |        206 |         10 |         30 |        246 |
+| c:\Coding Projects\Creme Egg Games\creme-egg-games\src\helpers\discord\discord-utils.ts                   | TypeScript |         97 |          9 |         18 |        124 |
+| c:\Coding Projects\Creme Egg Games\creme-egg-games\src\helpers\gameloop.ts                                | TypeScript |        254 |         48 |         54 |        356 |
+| c:\Coding Projects\Creme Egg Games\creme-egg-games\src\helpers\init.ts                                    | TypeScript |         57 |         18 |         13 |         88 |
+| c:\Coding Projects\Creme Egg Games\creme-egg-games\src\helpers\map-utils.ts                               | TypeScript |        100 |         13 |         18 |        131 |
+| c:\Coding Projects\Creme Egg Games\creme-egg-games\src\helpers\minigame-packages.ts                       | TypeScript |         25 |          4 |          5 |         34 |
+| c:\Coding Projects\Creme Egg Games\creme-egg-games\src\helpers\minigame-utils.ts                          | TypeScript |        149 |         17 |         28 |        194 |
+| c:\Coding Projects\Creme Egg Games\creme-egg-games\src\helpers\msg-html-formatter.ts                      | TypeScript |        148 |          8 |         21 |        177 |
+| c:\Coding Projects\Creme Egg Games\creme-egg-games\src\helpers\music.ts                                   | TypeScript |         81 |         38 |         20 |        139 |
+| c:\Coding Projects\Creme Egg Games\creme-egg-games\src\helpers\play-card-utils.ts                         | TypeScript |        320 |         32 |         68 |        420 |
+| c:\Coding Projects\Creme Egg Games\creme-egg-games\src\helpers\rng.ts                                     | TypeScript |        170 |         19 |         43 |        232 |
+| c:\Coding Projects\Creme Egg Games\creme-egg-games\src\helpers\sfx-audio.ts                               | TypeScript |        149 |          9 |         14 |        172 |
+| c:\Coding Projects\Creme Egg Games\creme-egg-games\src\helpers\store-queue-utils.ts                       | TypeScript |         39 |          7 |          8 |         54 |
+| c:\Coding Projects\Creme Egg Games\creme-egg-games\src\lib\1p-minigames\MG_Balatro.svelte                 | Svelte     |        912 |         63 |        143 |      1,118 |
+| c:\Coding Projects\Creme Egg Games\creme-egg-games\src\lib\1p-minigames\MG_Blackjack.svelte               | Svelte     |        362 |         34 |         61 |        457 |
+| c:\Coding Projects\Creme Egg Games\creme-egg-games\src\lib\1p-minigames\MG_CountdownNumberSolo.svelte     | Svelte     |        285 |         14 |         48 |        347 |
+| c:\Coding Projects\Creme Egg Games\creme-egg-games\src\lib\1p-minigames\MG_LimboKeysSolo.svelte           | Svelte     |        337 |         29 |         63 |        429 |
+| c:\Coding Projects\Creme Egg Games\creme-egg-games\src\lib\1p-minigames\MG_ThinkerChallenge.svelte        | Svelte     |        273 |         15 |         43 |        331 |
+| c:\Coding Projects\Creme Egg Games\creme-egg-games\src\lib\1p-minigames\MG_Wordle.svelte                  | Svelte     |        310 |         22 |         47 |        379 |
+| c:\Coding Projects\Creme Egg Games\creme-egg-games\src\lib\AlertDisplay.svelte                            | Svelte     |         62 |          0 |          6 |         68 |
+| c:\Coding Projects\Creme Egg Games\creme-egg-games\src\lib\Ap-minigames\MG_Coordinates.svelte             | Svelte     |        648 |         40 |         98 |        786 |
+| c:\Coding Projects\Creme Egg Games\creme-egg-games\src\lib\Ap-minigames\MG_CountdownWords.svelte          | Svelte     |        616 |         42 |         79 |        737 |
+| c:\Coding Projects\Creme Egg Games\creme-egg-games\src\lib\Ap-minigames\MG_Coyote.svelte                  | Svelte     |        646 |         65 |        102 |        813 |
+| c:\Coding Projects\Creme Egg Games\creme-egg-games\src\lib\Ap-minigames\MG_HairyChest.svelte              | Svelte     |        472 |         46 |         61 |        579 |
+| c:\Coding Projects\Creme Egg Games\creme-egg-games\src\lib\Ap-minigames\MG_ImposterCategories.svelte      | Svelte     |        697 |         38 |        103 |        838 |
+| c:\Coding Projects\Creme Egg Games\creme-egg-games\src\lib\Ap-minigames\MG_LimboKeysAll.svelte            | Svelte     |        390 |         63 |         75 |        528 |
+| c:\Coding Projects\Creme Egg Games\creme-egg-games\src\lib\Ap-minigames\MG_LuggageRestrictions.svelte     | Svelte     |        459 |         47 |         86 |        592 |
+| c:\Coding Projects\Creme Egg Games\creme-egg-games\src\lib\Ap-minigames\MG_Poker.svelte                   | Svelte     |        955 |         60 |        139 |      1,154 |
+| c:\Coding Projects\Creme Egg Games\creme-egg-games\src\lib\Ap-minigames\MG_RussianRoyaleBoth.svelte       | Svelte     |        457 |         49 |         85 |        591 |
+| c:\Coding Projects\Creme Egg Games\creme-egg-games\src\lib\Ap-minigames\MG_StrategySteps.svelte           | Svelte     |        439 |         35 |         61 |        535 |
+| c:\Coding Projects\Creme Egg Games\creme-egg-games\src\lib\AutosaveIndicator.svelte                       | Svelte     |        102 |          4 |         16 |        122 |
+| c:\Coding Projects\Creme Egg Games\creme-egg-games\src\lib\CardDisplay.svelte                             | Svelte     |        137 |          6 |         14 |        157 |
+| c:\Coding Projects\Creme Egg Games\creme-egg-games\src\lib\CharacterGameIcon.svelte                       | Svelte     |         75 |          6 |         13 |         94 |
+| c:\Coding Projects\Creme Egg Games\creme-egg-games\src\lib\CharacterSprite.svelte                         | Svelte     |         29 |          5 |          4 |         38 |
+| c:\Coding Projects\Creme Egg Games\creme-egg-games\src\lib\ChoicePopup.svelte                             | Svelte     |        215 |          7 |         24 |        246 |
+| c:\Coding Projects\Creme Egg Games\creme-egg-games\src\lib\DescriptionBox.svelte                          | Svelte     |         93 |          1 |         15 |        109 |
+| c:\Coding Projects\Creme Egg Games\creme-egg-games\src\lib\DiceSingular.svelte                            | Svelte     |         95 |          0 |         11 |        106 |
+| c:\Coding Projects\Creme Egg Games\creme-egg-games\src\lib\DiceTurnRollDisplay.svelte                     | Svelte     |        229 |          2 |         33 |        264 |
+| c:\Coding Projects\Creme Egg Games\creme-egg-games\src\lib\EventDialogue.svelte                           | Svelte     |        201 |          7 |         30 |        238 |
+| c:\Coding Projects\Creme Egg Games\creme-egg-games\src\lib\InventoryItems.svelte                          | Svelte     |        221 |          0 |         33 |        254 |
+| c:\Coding Projects\Creme Egg Games\creme-egg-games\src\lib\InventoryOpenButton.svelte                     | Svelte     |         78 |          0 |         11 |         89 |
+| c:\Coding Projects\Creme Egg Games\creme-egg-games\src\lib\ItemChoice.svelte                              | Svelte     |        128 |          0 |         16 |        144 |
+| c:\Coding Projects\Creme Egg Games\creme-egg-games\src\lib\ItemDisplay.svelte                             | Svelte     |         82 |          0 |          8 |         90 |
+| c:\Coding Projects\Creme Egg Games\creme-egg-games\src\lib\Killfeed.svelte                                | Svelte     |         82 |          1 |         10 |         93 |
+| c:\Coding Projects\Creme Egg Games\creme-egg-games\src\lib\MainGameBoard.svelte                           | Svelte     |         69 |          8 |         12 |         89 |
+| c:\Coding Projects\Creme Egg Games\creme-egg-games\src\lib\Map.svelte                                     | Svelte     |         54 |          7 |         10 |         71 |
+| c:\Coding Projects\Creme Egg Games\creme-egg-games\src\lib\MapSection.svelte                              | Svelte     |         37 |          0 |          7 |         44 |
+| c:\Coding Projects\Creme Egg Games\creme-egg-games\src\lib\MapTile.svelte                                 | Svelte     |        117 |          3 |         13 |        133 |
+| c:\Coding Projects\Creme Egg Games\creme-egg-games\src\lib\MessageDisplay.svelte                          | Svelte     |        102 |          0 |         11 |        113 |
+| c:\Coding Projects\Creme Egg Games\creme-egg-games\src\lib\MinigameDisplay.svelte                         | Svelte     |        160 |          6 |         22 |        188 |
+| c:\Coding Projects\Creme Egg Games\creme-egg-games\src\lib\MinigameHandler.svelte                         | Svelte     |        526 |         14 |         80 |        620 |
+| c:\Coding Projects\Creme Egg Games\creme-egg-games\src\lib\MovementDisplay.svelte                         | Svelte     |         71 |          2 |         11 |         84 |
+| c:\Coding Projects\Creme Egg Games\creme-egg-games\src\lib\OpenStatsButton.svelte                         | Svelte     |        622 |         17 |         75 |        714 |
+| c:\Coding Projects\Creme Egg Games\creme-egg-games\src\lib\PlayingCardChoice.svelte                       | Svelte     |        123 |          5 |         16 |        144 |
+| c:\Coding Projects\Creme Egg Games\creme-egg-games\src\lib\RollDiceButton.svelte                          | Svelte     |         57 |          0 |          7 |         64 |
+| c:\Coding Projects\Creme Egg Games\creme-egg-games\src\lib\ScreenColourOverlay.svelte                     | Svelte     |         44 |          1 |          8 |         53 |
+| c:\Coding Projects\Creme Egg Games\creme-egg-games\src\lib\Shop.svelte                                    | Svelte     |        284 |          3 |         45 |        332 |
+| c:\Coding Projects\Creme Egg Games\creme-egg-games\src\lib\StartMenu.svelte                               | Svelte     |        593 |         31 |         67 |        691 |
+| c:\Coding Projects\Creme Egg Games\creme-egg-games\src\lib\StatusEffects.svelte                           | Svelte     |        120 |          0 |         15 |        135 |
+| c:\Coding Projects\Creme Egg Games\creme-egg-games\src\lib\TileChoiceText.svelte                          | Svelte     |         46 |          0 |          5 |         51 |
+| c:\Coding Projects\Creme Egg Games\creme-egg-games\src\lib\TileConnectionArrow.svelte                     | Svelte     |         32 |          4 |          6 |         42 |
+| c:\Coding Projects\Creme Egg Games\creme-egg-games\src\lib\TransitionOverlay.svelte                       | Svelte     |         32 |          0 |          3 |         35 |
+| c:\Coding Projects\Creme Egg Games\creme-egg-games\src\lib\TurnPlayerStats.svelte                         | Svelte     |        307 |         16 |         37 |        360 |
+| c:\Coding Projects\Creme Egg Games\creme-egg-games\src\lib\minigame-components\DeckDisplay.svelte         | Svelte     |        183 |         19 |         29 |        231 |
+| c:\Coding Projects\Creme Egg Games\creme-egg-games\src\lib\minigame-components\DiscordPrompt.svelte       | Svelte     |        255 |         22 |         42 |        319 |
+| c:\Coding Projects\Creme Egg Games\creme-egg-games\src\lib\minigame-components\MinigameBG.svelte          | Svelte     |         33 |          2 |          9 |         44 |
+| c:\Coding Projects\Creme Egg Games\creme-egg-games\src\lib\minigame-components\MinigameBuyIn.svelte       | Svelte     |        180 |         13 |         30 |        223 |
+| c:\Coding Projects\Creme Egg Games\creme-egg-games\src\lib\minigame-components\MinigameDialogue.svelte    | Svelte     |         68 |         13 |         13 |         94 |
+| c:\Coding Projects\Creme Egg Games\creme-egg-games\src\lib\minigame-components\PlayingCardDisplay.svelte  | Svelte     |        177 |         20 |         24 |        221 |
+| c:\Coding Projects\Creme Egg Games\creme-egg-games\src\lib\minigame-components\TemplateForMinigame.svelte | Svelte     |         58 |         10 |         21 |         89 |
+| c:\Coding Projects\Creme Egg Games\creme-egg-games\src\main.ts                                            | TypeScript |          7 |          0 |          3 |         10 |
+| c:\Coding Projects\Creme Egg Games\creme-egg-games\src\store\store.ts                                     | TypeScript |        134 |         25 |         25 |        184 |
+| c:\Coding Projects\Creme Egg Games\creme-egg-games\src\types\types.ts                                     | TypeScript |        333 |        101 |         96 |        530 |
+| Total                                                                                                     |            |     33,852 |      3,388 |      4,749 |     41,989 |
++-----------------------------------------------------------------------------------------------------------+------------+------------+------------+------------+------------+

@@ -1,0 +1,28 @@
+Simple TODO list for future updates:
+
+Ignores simple stuff like "more items" or "more minigames"
+
+Optimisations:
+- minigame-constants: Move data for minigames to a single constant for easy modifications
+- computeEffectiveValue_maxHealth: more consistent and reliable than current system
+
+Additions:
+- Stat summaries at the end of the game
+- 2 player 'Versus' minigames, most can be re-used turn cycle minigames.
+- Trivia System and its respective minigames
+- Corrupt tiles in a future update with randomised effects, placed in backrooms and twilight + an item to generate them on the ground
+    - Also a small mapsection that has only them in an erratic pattern
+- City Mapsection
+- Weather
+- Object Display system
+- Havoc that retriggers Items, needs exception cases
+- Critical Strike Stat
+    - Chance of double damage affected by many items including Rage Potion (Terraria), 
+    - ROR2 Crit Stuff (including the Moon Glasses if you can find em)
+- Major Dice Update:
+    - Extra Dice Mult value that certain dice increase, being applied to the turn movement prior to other effects.
+    - New Dice which add to this value
+    - Holographic Modifier: +0.1 mult.
+    - Limitless Material Modifier: Rolls the Dice again if it hits the max number.
+    - Divine Modifier: Pull a Blessing Card when the Dice runs out of durability.
+    - A modifier which gives a 30% chance to not lose durability.
