@@ -1,6 +1,4 @@
-Simple TODO list for future updates:
-
-Ignores simple stuff like "more items" or "more minigames"
+TODO: Ignores simple stuff like "more items" or "more minigames"
 
 Optimisations:
 - minigame-constants: Move data for minigames to a single constant for easy modifications

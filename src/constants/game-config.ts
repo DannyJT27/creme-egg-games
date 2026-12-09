@@ -2,7 +2,7 @@
 // Constant used for game setup dependent on how the group wants to play
 
 // Players
-export const PLAYER_LIST = ["danny"]
+export const PLAYER_LIST = ["danny", "dannyjtest"]
 
 // Map
 export const DYNAMIC_MAP_STRUCTURE = ["desert", "casino", "backrooms", "twilight", "glass"]

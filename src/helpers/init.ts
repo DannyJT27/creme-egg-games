@@ -7,6 +7,7 @@ import { ALL_EVENTS } from "../constants/events";
 import { DYNAMIC_MAP_STRUCTURE, PLAYER_LIST, PLAYER_TURN_CYCLES_PER_MINIGAME } from "../constants/game-config";
 import { ALL_ITEMS, type ItemTypeRef } from "../constants/items";
 import { MAP_SECTION_WEIGHTS, MAP_SECTIONS, type MapSectionRef } from "../constants/map";
+import { TILE_TYPES } from "../constants/tiles";
 import { characterList, dimensionalMapSectionList, playerTurnsUntilNextMinigame, playingCardDeck, playerTurnQueueCycleTemplate } from "../store/store";
 import { MapDimension } from "../types/types";
 import { accessDiceReg, accessItemReg } from "./action-utils/action-register-access";
@@ -78,6 +79,7 @@ export function initGame() {
     console.log("Shop Item distribution:\n" + (["common", "uncommon", "rare", "epic", "legendary"]).map(r => `${r}: ${Object.values(ALL_ITEMS).filter(i => i.weightModifier !== 0 && i.rarity === r).length}`).join(", "))
     console.log("Card distribution:\n" + (["blessing", "curse", "cataclysm", "havoc", "voice"]).map(r => `${r}: ${Object.values(ALL_CARDS).filter(i => i.weightModifier !== 0 && i.category === r).length}`).join(", "))
     console.log("Event distribution:\n" + (["global", ...MAP_SECTION_WEIGHTS.map(ms => ms.item)]).map(r => `${r}: ${Object.values(ALL_EVENTS).filter(e => e.mapSection === r).length}`).join(", "))
+    console.log("Total Tiles: " + Object.values(TILE_TYPES).length)
 
     // temp
     /*getCharFromId(1).varianceFactor = 100

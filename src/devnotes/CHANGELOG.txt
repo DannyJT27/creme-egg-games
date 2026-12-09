@@ -1,0 +1,45 @@
+/// VERSION 1.0 --- 27/11/2026 --- Initial playtest build for 28+29th November 2026 ///
+
+First "full" version of the game used for testing with players. Had it's ups and downs after two 6 hour sessions with 5 players each.
+Initial stats:
+- Cards:
+    - 103 Cards
+    - Distribution: blessing: 15, curse: 33, cataclysm: 19, havoc: 21, voice: 15.
+- Diagnosis:
+    - Distribution: good: 4, bad: 10, extreme: 7.
+- Events:
+    - 18 Global Events
+    - 13 Map Section Limited Events
+- Items:
+    - 190 Shop Items
+    - Distribution: common: 30, uncommon: 37, rare: 46, epic: 46, legendary: 31.
+- Map:
+    - 10 total Map Sections, including 5 filler sections: ["desert", "casino", "backrooms", "twilight", "glass"].
+- Minigames:
+    - 6 1P Minigames
+    - 11 AP Minigames
+    - No 2P Minigames yet.
+- Tiles:
+    - 117 Tile Types
+- Traps:
+    - 13 Traps
+
+Review of gameplay, with problems and proposed solutions:
+
+Problem: Long sessions, stretching to nearly 6 hours.
+Fix: Smaller map, shorten some minigames.
+
+Problem: Some players got stuck with many turns of nothing happening. Others zoomed ahead after buying everything in a shop.
+Fix: Change shop to be smaller and given every turn.
+
+Problem: Movement is incredibly overtuned, with the clear meta being dice spam (for the case of the large map)
+Fix: Reduce movement across the board, make dice rarer and limit equipped dice.
+
+Problem: Very little fighting occured due to players being too spread out.
+Fix: Like before, reduce movement a lot, then increase spawn point frequency to incentivise it more.
+
+Problem: Debt is inescapable.
+Fix: Events to help with it, such as bank loans. Also remove %-based -money and make job switching easier?
+
+Problem: Turns take too long with lots of items to use.
+Fix: Inventory size limit.
