@@ -20,7 +20,7 @@ export const DEFAULT_BASE_MAX_HP = 10
 export const STARTING_MONEY = 20
 
 // Gameplay Settings
-export const DICE_DEFAULT_DURABILITY = 5
+export const DICE_DEFAULT_DURABILITY = 3
 export const MAX_CHARACTERS = 12 // Prevents bots from being spawned if this limit is reached
 export const IMMORTAL_MOVEMENT_CAP = 50 // The limit on how much movement can be achieved with Immortality active
 export const VOICE_RULE_DEFAULT_DURATION = 3
@@ -31,9 +31,10 @@ export const DECK_CARD_MINIMUM = 30 // Minimum number of cards needed to be pres
 export const DECK_RANK_TOTAL_MINIMUM = 60 // Minimum total rank of cards in the deck.
 
 // Game Ver
-export const GAME_VERSION = 'v1.0.1';
+export const GAME_VERSION = 'v1.1.0';
 
 // Debug Settings
 export const GAMEMASTER_REF = "danny"
-export const DISCORD_DM_ONLY_GM = false
-export const SKIP_MENU_INTRO = false
+export const DISCORD_DM_ONLY_GM = true
+export const SKIP_MENU_INTRO = true
+export const START_MUSIC_VOLUME = 20

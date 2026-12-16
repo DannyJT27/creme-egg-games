@@ -2,8 +2,8 @@
 
 import { get } from "svelte/store"
 import { actionQueue, awaitingDiceButton, characterInputOnTurn, characterList, choiceList, choicePrompt, currentlyExecutingActions, debugModeActionQueue, debugModeNextAction, globalStatusEffects, lastChoiceSelectionIndex, minigameTotalResults, musicVolumeModifier, runningMinigame, runTransitionOverlay, showingInventory, tileChoiceId, tileIdsToChoose } from "../store/store"
-import { runAction_damage, runAction_job, runAction_message, runAction_money, runAction_nop } from "./actions"
-import { getCharAllEffects, getCharFromId, getCharFromRef, getCurrentTurnCharObj } from "./char-utils"
+import { runAction_card, runAction_choiceTile, runAction_damage, runAction_editCharacterItemList, runAction_ifElse_condition, runAction_job, runAction_loadReg_newItem, runAction_message, runAction_money, runAction_nop, runAction_printToConsole, runAction_teleport } from "./actions"
+import { getCharAllEffects, getCharFromId, getCharFromRef, getCurrentTurnCharObj, isUniqueItemPresent } from "./char-utils"
 import { queue } from "./store-queue-utils"
 import { clearAllOverlays } from "./action-utils/action-utils"
 import { ALL_JOBS, type JobRef } from "../constants/jobs"
@@ -15,6 +15,10 @@ import { singleElementFromBalancedList } from "./rng"
 import { sendChannelMessage, sendUserMessage } from "./discord/discord-utils"
 import { isDictionaryWord } from "./minigame-packages"
 import { saveGame } from "./autosave"
+import { ALL_ITEMS, type ItemTypeRef } from "../constants/items"
+import { accessCurrentItemOwner, accessCurrentTurnChar, accessItemReg, accessTileChoiceRegisterTile } from "./action-utils/action-register-access"
+import { ALL_CARDS, type EventCardRef } from "../constants/cards"
+import { tlList_inDimension } from "./action-utils/list-filters"
 
 // Ensures that most commands can only be run during the 'awaiting input' period of a turn. Makes things easier.
 function allowCommandToRun() : boolean {
@@ -27,8 +31,18 @@ function getChar(targetRef?: string | number) : GameCharacter {
     return targetRef ? ((typeof targetRef === "number" ? getCharFromId(targetRef) : getCharFromRef(targetRef)) ?? getCurrentTurnCharObj()) : getCurrentTurnCharObj()
 }
 
-// TBC overlay viewing and removal
 export function registerConsoleCommands() {
+    window.cardEvent = (card: string) => {
+        if(!allowCommandToRun()) return "Command aborted."
+        const cardType = ALL_CARDS[card as EventCardRef]
+        if(!cardType) return "Invalid Card."
+        queue(actionQueue, [() => 
+            runAction_card(cardType.category, true, true, [], card)
+        ])
+        characterInputOnTurn.set(true)
+        return ("Triggered Card")
+    }
+
     window.checkEnglishWord = (word: string) => {
         if(isDictionaryWord(word)) return word +  " is a valid word."
         else return word + " is NOT a valid word."
@@ -45,7 +59,7 @@ export function registerConsoleCommands() {
         return ("Dealt " + amount + " damage to " + char.display.displayName)
     }
 
-    window.debugMode = (toggle: boolean) => {
+    window.debugMode = (toggle: boolean) => { // Actions run step by step
         debugModeActionQueue.set(toggle)
         return (toggle ? "Enabled " : "Disabled ") + "debug mode."
     }
@@ -65,6 +79,39 @@ export function registerConsoleCommands() {
     window.dStep = () => {
         debugModeNextAction.set(true)
         return "Running action: " + (get(actionQueue).length == 0 ? "None." : get(actionQueue)[0].toString())
+    }
+
+    window.giveAllItems = (targetRef?: string | number, includeLunar: boolean = false) => {
+        if(!allowCommandToRun()) return "Command aborted."
+        const itemPool = Object.values(ALL_ITEMS).filter(i => !i.info.name.startsWith("?LUNAR[") || includeLunar)
+        console.log("Creating " + itemPool.length + " Items. Present Uniques will be skipped.")
+        const char = getChar(targetRef)
+        // Give every item EXCEPT Lunar Items
+        itemPool.filter(i => !i.info.name.startsWith("?LUNAR[")).forEach((i) => {
+            queue(actionQueue, [
+                () => runAction_ifElse_condition(isUniqueItemPresent(i.ref as ItemTypeRef), 1, 2),
+                // TRUE v
+                    () => runAction_printToConsole("Unique Item '" + i.ref + "' is already present."),
+                // FALSE v
+                    () => runAction_loadReg_newItem(i.ref as ItemTypeRef, {}),
+                    () => runAction_editCharacterItemList(char, accessItemReg(), false, true),
+            ])
+        })
+        characterInputOnTurn.set(true)
+        return ("Items generated")
+    }
+
+    window.giveItem = (item: ItemTypeRef, targetRef?: string | number) => {
+        if(!allowCommandToRun()) return "Command aborted."
+        const char = getChar(targetRef)
+        if(!ALL_ITEMS[item]) return "Could not find specified itemRef."
+        if(isUniqueItemPresent(item)) return "Specified item is unique and already present on the map."
+        queue(actionQueue, [
+            () => runAction_loadReg_newItem(item, {}),
+            () => runAction_editCharacterItemList(char, accessItemReg(), false, true),
+        ])
+        characterInputOnTurn.set(true)
+        return ("Item generated")
     }
 
     window.giveMoney = (amount: number, targetRef?: string | number) => {
@@ -128,6 +175,16 @@ export function registerConsoleCommands() {
         const tileId = singleElementFromBalancedList(get(tileIdsToChoose))
         tileChoiceId.set(tileId)
         return "Chose Tile " + tileId
+    }
+
+    window.tp = () => {
+        if(!allowCommandToRun()) return "Command aborted."
+        queue(actionQueue, [
+            () => runAction_choiceTile("?CHAOS[Choose a tile to teleport to]", tlList_inDimension(getTileDimension(accessCurrentTurnChar().onTile))),
+            () => runAction_teleport(accessCurrentItemOwner(), 0, true, "teleport", accessTileChoiceRegisterTile(), true),
+        ])
+        characterInputOnTurn.set(true)
+        return ("Queuing Teleport.")
     }
 
     window.viewActionQueue = () => {
@@ -266,12 +323,15 @@ export function registerConsoleCommands() {
 
 declare global {
     interface Window {
+        cardEvent: (card: string) => void
         checkEnglishWord: (word: string) => void
         damage: (amount: number, targetRef?: string | number) => void
         debugMode: (toggle: boolean) => void
         discordGamerChatMessage: (str: string) => void
         discordDirectMessage: (str: string, targetRef?: string | number) => void
         dStep: () => void
+        giveAllItems: (targetRef?: string | number, includeLunar?: boolean) => void
+        giveItem: (item: ItemTypeRef, targetRef?: string | number) => void
         giveMoney: (amount: number, targetRef?: string | number) => void
         job: (jobRef: JobRef, targetRef?: string | number) => void
         hideOverlays: () => void
@@ -279,6 +339,7 @@ declare global {
         minigameScoreUpdate: (amount: number, targetRef?: string | number) => void
         saveGame: (fileName: string) => void
         tileChoiceRNG: () => void
+        tp: () => void
         viewActionQueue: () => void
         viewCharacterList: () => void
         viewChoice: () => void

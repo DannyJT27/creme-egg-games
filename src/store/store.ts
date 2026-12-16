@@ -3,6 +3,7 @@ import { type StatusEffect, type GameAction, type GameCharacter, type MapSection
 import type { CharacterMoveAnims } from '../helpers/char-animations'
 import type { MinigameRef } from '../constants/minigames'
 import type { EventRef } from '../constants/events'
+import { START_MUSIC_VOLUME } from '../constants/game-config'
 
 // Main Queues
 export const actionQueue = writable<GameAction[]>([])
@@ -32,7 +33,7 @@ export const destroyedTileIds = writable<number[]>([])
 
 // Song Stack
 export const songStack = writable<{song: string, prio: number}[]>([])
-export const musicVolumeModifier = writable<number>(100)
+export const musicVolumeModifier = writable<number>(START_MUSIC_VOLUME)
 
 // Turn
 export const turnNum = writable<number>(0)
@@ -60,6 +61,7 @@ export const globalStatusEffects = writable<StatusEffect[]>([])
 // Other Global Stats to lower effect bloating
 export const voiceRuleExtraDuration = writable<number>(0)
 export const itemPriceInflationMult = writable<number>(1)
+export const chanceForNoHavoc = writable<number>(0.4)
 
 // Game finish cutscene
 export const turnCharReachedEnding = writable<boolean>(false)
@@ -125,7 +127,7 @@ export const currentShopConfig = writable<ShopConfig>({
     diceFrequency: 0.2,
     corruptFrequency: 0,
     priceMult: 1,
-    totalItemsMult: 1,
+    totalItems: 3,
     sellMult: 1,
     streamlineFactor: 1,
     rerollCost: 20,

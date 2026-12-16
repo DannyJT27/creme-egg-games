@@ -236,7 +236,7 @@ export function computeEffectiveValue_modifierOdds(init: number, ch: GameCharact
     const effectList = getCharAllEffects(ch)
     effectList.forEach(effect => {
         if(effect.type.ref === "voucher_hone") {
-            final *= 0.5
+            final *= 0.25
         }
     })
 

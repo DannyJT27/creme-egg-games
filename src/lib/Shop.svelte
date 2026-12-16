@@ -13,6 +13,7 @@
     let el: HTMLElement
 
     $: char = $characterList ? getCharFromId($currentCharIdTurn) : getCharFromId($currentCharIdTurn)
+    $: colourScheme = char.display.iconColour ?? '#DDDDDD'
 
     let shopItems: (Item | null)[] = []
 
@@ -57,7 +58,8 @@
     }
 
     function rerollShop() {
-        if ($shopRerolls <= 0) return
+        if ($shopRerolls <= 0 || char.money < $currentShopConfig.rerollCost) return
+        isSellMode = true
         runAction_money(char, 0 - $currentShopConfig.rerollCost)
         shopRerolls.update(n => n - 1)
         shopItems = generateShopSelection()
@@ -86,7 +88,7 @@
 </script>
 
 <div class="overlay" class:hidden={!$showingShop}>
-    <div class="shop" bind:this={el}>
+    <div class="shop" bind:this={el} style="--scheme: {colourScheme};">
         <div class="shop-header">
             <span class="title">⚑ Shop</span>
         </div>
@@ -155,10 +157,17 @@
     }
 
     .shop {
-        background: linear-gradient(160deg, #1e3e5c, #0a1a2e);
-        border: 3px solid #4a90c2;
+        background: linear-gradient(
+            160deg,
+            color-mix(in srgb, var(--scheme) 26%, #0b0e14),
+            color-mix(in srgb, var(--scheme) 11%, #05070a)
+        );
+        border: 3px solid var(--scheme);
         border-radius: 14px;
-        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255,255,255,0.07);
+        box-shadow:
+            0 8px 32px rgba(0, 0, 0, 0.6),
+            0 0 24px color-mix(in srgb, var(--scheme) 18%, transparent),
+            inset 0 1px 0 color-mix(in srgb, var(--scheme) 25%, transparent);
         width: 1025px;
         min-height: 68vh;
         max-height: 68vh;
@@ -172,7 +181,8 @@
         align-items: center;
         gap: 1rem;
         padding: 0.75rem 1rem;
-        border-bottom: 2px solid #4a90c2;
+        background: color-mix(in srgb, var(--scheme) 12%, transparent);
+        border-bottom: 2px solid color-mix(in srgb, var(--scheme) 65%, transparent);
         flex-shrink: 0;
     }
 
@@ -180,7 +190,7 @@
         font-family: 'Comic Sans MS', 'Comic Sans', cursive;
         font-size: 1.3rem;
         font-weight: bold;
-        color: #8ecdf5;
+        color: color-mix(in srgb, var(--scheme) 55%, white);
         text-shadow: 1px 1px 3px rgba(0,0,0,0.8);
     }
 
@@ -205,7 +215,7 @@
     }
 
     .shop-grid::-webkit-scrollbar-thumb {
-        background: #4a90c2;
+        background: color-mix(in srgb, var(--scheme) 65%, transparent);
         border-radius: 3px;
     }
 
@@ -219,7 +229,8 @@
     }
 
     .item-slot.empty {
-        border: 2px dashed rgba(74, 144, 194, 0.25);
+        background: color-mix(in srgb, var(--scheme) 6%, transparent);
+        border: 2px dashed color-mix(in srgb, var(--scheme) 30%, transparent);
         border-radius: 10px;
     }
 
@@ -243,16 +254,17 @@
         border-radius: 6px;
         padding: 0.2rem 0;
         cursor: pointer;
-        background: #2a6a9a;
+        background: color-mix(in srgb, var(--scheme) 45%, #0e121a);
         color: white;
+        text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.7);
     }
 
     .buy-btn:hover:not(:disabled) {
-        background: #3a8aca;
+        background: color-mix(in srgb, var(--scheme) 60%, #141a24);
     }
 
     .buy-btn:disabled {
-        background: #1a3a5a;
+        background: color-mix(in srgb, var(--scheme) 20%, #0a0d12);
         opacity: 0.5;
         cursor: not-allowed;
     }

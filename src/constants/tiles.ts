@@ -5,6 +5,7 @@ import { chList_notThisTurn, chList_players, tlList_dance, tlList_inDimension, t
 import { runAction_alert, runAction_card, runAction_choice, runAction_choiceItem, runAction_overlay, runAction_damage, runAction_diagnosis, runAction_editCharacterItemList, runAction_effect, runAction_ifElse_chance, runAction_ifElse_condition, runAction_loadActionsToRunInstantly, runAction_loadReg_movementsRemainingUpdate, runAction_loadReg_newDice, runAction_loadReg_newItem, runAction_loadReg_rollRangeRng, runAction_loopGen_number, runAction_message, runAction_minigame, runAction_money, runAction_printToConsole, runAction_sound, runAction_throwError, runAction_tileRegValueUpdate, runAction_updateSpawn, runAction_waitSeconds, runAction_teleport, runAction_job, runAction_shop, runAction_heal, runAction_loopGen_tileList, runAction_loadReg_tileList, runAction_varianceFactor, runAction_randomItemUse, runAction_randomItemUse_ACYCLIC, runAction_cleanseEffect, runAction_editCharacterDiceList, runAction_tileTypeUpdate, runAction_tileReactivityUpdate, runAction_killPlayer, runAction_deleteTile, runAction_loadReg_numValueReg, runAction_dimension, runAction_loadReg_charList, runAction_loopGen_charList, runAction_bot, runAction_music, runAction_loadReg_playingCardList, runAction_choicePlayingCard, runAction_cleanseCategoryEffects, runAction_updateStoreValue, runAction_awaitStoreValue, runAction_transitionIn, runAction_transitionOut, runAction_overlayRemoval, runAction_discordMessagePlayer, runAction_discordMessageServer, runAction_effectUpdateRegValue, runAction_maxHealth } from "../helpers/actions"
 import { charHasEffect, getDicePercentChanceOfAppearing, getDiceTypeStreamlinedWeightedList, getFullDiceName, isItemCorruptable } from "../helpers/char-utils"
 import { getStartingSpawnTile, markTileAsModified } from "../helpers/map-utils"
+import { minigamePoolGenFromHistory } from "../helpers/minigame-utils"
 import { ALL_TAG_COLOURS_STRING } from "../helpers/msg-html-formatter"
 import { balatroJokerlessScore, computeAllHands, getBestHand, nameOfHand } from "../helpers/play-card-utils"
 import { hitChance, multipleElementsFromBalancedList, randomNumberRange, randomShuffleList, randomSingleItemFromWeightedPool, randomSingleItemRefFromWeightedPool, randomWholeNumberRange, singleElementFromBalancedList, singleElementFromWeightedList } from "../helpers/rng"
@@ -19,22 +20,6 @@ import { getFullItemPoolWithBalancedWeightings, getFullItemPoolWithRarityWeighti
 
 // Definition of all Tile Types available
 export const TILE_TYPES = {
-    TESTTILE: {
-        ref: "TESTTILE",
-        colour: { cols: ['#000000', '#ffffff'], dir: 90},
-        info: {
-            name: "Test Tile",
-            description: "Used to trigger actions to test them."
-        },
-        baseRegs: {},
-        actionsOnPassing: [
-            //() => runAction_minigame([accessCurrentTurnChar()], accessCurrentTurnChar(), "solo", [],)
-        ],
-        actionsOnLand: [
-            () => runAction_message(ALL_TAG_COLOURS_STRING),
-        ],
-    },
-
     empty: {
         ref: "empty",
         colour: { cols: ['#c0c0c0', '#acacac'], dir: 0},
@@ -1206,7 +1191,7 @@ export const TILE_TYPES = {
                     () => runAction_money(accessCurrentTurnChar(), accessNumValueReg() / -2),
                     () => runAction_sound("money", 0.5, 0.8),
                     () => runAction_message("You've been charged ?MONEY[half of your money] to play a ?SOLO[Solo Minigame]. You can choose between three options.\n\nIf you win, you will gain back ?MONEY[$" + accessNumValueReg() + "]."),
-                    () => runAction_minigame([accessCurrentTurnChar()], accessCurrentTurnChar(), "solo"),
+                    () => runAction_minigame([accessCurrentTurnChar()], accessCurrentTurnChar(), "solo", undefined, minigamePoolGenFromHistory("solo")),
                     () => runAction_waitSeconds(0.2),
                     () => runAction_ifElse_condition((accessMinigameResults()[0].score ?? 0) > 0, 4, 2),
                     // TRUE v
@@ -1236,7 +1221,7 @@ export const TILE_TYPES = {
             () => runAction_ifElse_condition(accessCurrentTurnChar().player, 13, 0),
             // TRUE v
                 () => runAction_message("You are about to play a ?SOLO[Solo Minigame]. You can choose between three options.\n\nIf you win, ?MOVE[jump forward 8 Tiles] and gain ?MONEY[$50].\nIf you lose, take ?DMG[2 Damage] and ?MOVE[jump backward] 8 Tiles."),
-                () => runAction_minigame([accessCurrentTurnChar()], accessCurrentTurnChar(), "solo"),
+                () => runAction_minigame([accessCurrentTurnChar()], accessCurrentTurnChar(), "solo", undefined, minigamePoolGenFromHistory("solo")),
                 () => runAction_waitSeconds(0.2),
                 () => runAction_ifElse_condition((accessMinigameResults()[0].score ?? 0) > 0, 5, 4),
                 // TRUE v
@@ -1708,7 +1693,7 @@ export const TILE_TYPES = {
                         corruptFrequency: 0.02, 
                         priceMult: 0.8,
                         sellMult: 1,
-                        totalItemsMult: 1,
+                        totalItems: 8,
                         streamlineFactor: 1,
                         rerollCost: 20,
                     }),
@@ -1721,7 +1706,7 @@ export const TILE_TYPES = {
                         corruptFrequency: 0.02, 
                         priceMult: 1,
                         sellMult: 1,
-                        totalItemsMult: 1,
+                        totalItems: 8,
                         streamlineFactor: 1,
                         rerollCost: 20,
                     }),
@@ -1748,7 +1733,7 @@ export const TILE_TYPES = {
                     corruptFrequency: 1, 
                     priceMult: 0.95,
                     sellMult: 1,
-                    totalItemsMult: 0.8,
+                    totalItems: 8,
                     streamlineFactor: 0.8,
                     rerollCost: randomWholeNumberRange(2, 19),
                 }),
@@ -1775,7 +1760,7 @@ export const TILE_TYPES = {
                     corruptFrequency: 0, 
                     priceMult: 1,
                     sellMult: 1,
-                    totalItemsMult: 0.4,
+                    totalItems: 4,
                     streamlineFactor: 1.2,
                     rerollCost: 20,
                 }),
@@ -1802,7 +1787,7 @@ export const TILE_TYPES = {
                     corruptFrequency: 0.05,
                     priceMult: 0.7,
                     sellMult: 1,
-                    totalItemsMult: 1.5,
+                    totalItems: 15,
                     streamlineFactor: 2, // More rarer items
                     rerollCost: 10,
                 }),
@@ -1829,7 +1814,7 @@ export const TILE_TYPES = {
                     corruptFrequency: 0.01,
                     priceMult: 1.5,
                     sellMult: 1,
-                    totalItemsMult: 0.5,
+                    totalItems: 6,
                     streamlineFactor: 1.5, // More rarer items
                     rerollCost: 50,
                 }),
@@ -1856,7 +1841,7 @@ export const TILE_TYPES = {
                     corruptFrequency: 0.1, 
                     priceMult: 1.25,
                     sellMult: 1.8,
-                    totalItemsMult: 0.4,
+                    totalItems: 5,
                     streamlineFactor: 1,
                     rerollCost: 20,
                 }),

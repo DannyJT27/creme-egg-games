@@ -31,6 +31,9 @@ src/lib/1p-minigames/MG_Wordle.svelte
 # Autosave + Other Save Files (leak personal data)
 saves/*
 
+# TODO - contains spoilers :)
+src/devnotes/TODO.txt
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

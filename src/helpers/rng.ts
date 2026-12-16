@@ -186,8 +186,7 @@ export function generateShopSelection() : Item[] {
 
     // Dice and Items
     const totalShopItems = computeEffectiveValue_shopBonusItems(
-        Math.round(cfg.totalItemsMult * (1 + randomWholeNumberRange(2, 5) + randomWholeNumberRange(2, 5) + randomWholeNumberRange(2, 5))), 
-        getCurrentTurnCharObj() // Checks overstock count
+        cfg.totalItems, getCurrentTurnCharObj() // Checks overstock count
     )
 
     // Dice
@@ -222,7 +221,7 @@ export function rollRandomDiceModifiers(blacklist: DiceModifierRef[]) : DiceModi
         .filter(m => {
             if (!hitChance(m.chanceInTenThousand / chance)) return false
             if (blacklist.includes(m.ref as DiceModifierRef)) return false
-            if (m.material) {
+            if (m.material) { // Note that this rolls one by one, meaning that odds are slightly reduced for material modifiers in a sequential order
                 if (hasMaterial) return false
                 hasMaterial = true
             }

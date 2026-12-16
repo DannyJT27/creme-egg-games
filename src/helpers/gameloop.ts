@@ -1,17 +1,17 @@
 // Primary handler of the main game queues
 
 import { PLAYER_LIST, PLAYER_TURN_CYCLES_PER_MINIGAME, TURNS_BETWEEN_SAVES } from "../constants/game-config";
-import { actionQueue, currentlyExecutingActions, characterInputOnTurn, currentCharIdTurn, rollingDiceDisplay, turnNum, turnQueue, playerTurnQueueCycleTemplate, awaitingDiceButton, globalStatusEffects, endTurnEarly, characterInItemPhase, characterList, movementsRemaining, botHasItemsToUse, showingInventory, botCloseInventoryRequest, debugModeActionQueue, debugModeNextAction, playerTurnsUntilNextMinigame, turnCycleMinigamePlayerRankings, autosavingIcon } from "../store/store";
+import { actionQueue, currentlyExecutingActions, characterInputOnTurn, currentCharIdTurn, rollingDiceDisplay, turnNum, turnQueue, playerTurnQueueCycleTemplate, awaitingDiceButton, globalStatusEffects, endTurnEarly, characterInItemPhase, characterList, movementsRemaining, botHasItemsToUse, showingInventory, botCloseInventoryRequest, debugModeActionQueue, debugModeNextAction, playerTurnsUntilNextMinigame, turnCycleMinigamePlayerRankings, autosavingIcon, chanceForNoHavoc } from "../store/store";
 import { MapDimension, type GameAction, type GameCharacter } from "../types/types";
 import { clearAllOverlays, waitForStoreValue, waitSeconds } from "./action-utils/action-utils";
 import { charHasEffect, charHasUsableItem, decrementTurnsOnAllEffects, filterUsableItems, fullCharListByPlacement, getCharAllEffects, getCharFromId, getCurrentTurnCharObj, isCharAlive, isCharInDimension } from "./char-utils";
 import { dequeue, putListAtFrontOfQueue, queue } from "./store-queue-utils";
 import { get } from "svelte/store";
-import { runAction_alert, runAction_card, runAction_choice, runAction_cleanseHavocEffects, runAction_deleteCharacterDiceOnZero, runAction_event, runAction_ifElse_condition, runAction_itemUse, runAction_killPlayer, runAction_loopGen_charList, runAction_message, runAction_messageNotificationSpecialActions, runAction_minigame, runAction_move, runAction_overlay, runAction_respawn, runAction_scrollToCharacter, runAction_sound, runAction_transitionIn, runAction_transitionOut, runAction_turnCycleMinigameResultHandling, runAction_updateStoreValue, runAction_voiceRule, runAction_voiceRuleStrike, runAction_waitSeconds, runDynamicAction_loadReg_effectInfo, runDynamicAction_loadReg_itemInfoForPrecond, runDynamicAction_loadReg_itemUserInfo } from "./actions";
-import { hitChance, singleElementFromBalancedList } from "./rng";
+import { runAction_alert, runAction_card, runAction_choice, runAction_cleanseHavocEffects, runAction_deleteCharacterDiceOnZero, runAction_event, runAction_ifElse_condition, runAction_itemUse, runAction_killPlayer, runAction_loopGen_charList, runAction_message, runAction_messageNotificationSpecialActions, runAction_minigame, runAction_move, runAction_overlay, runAction_respawn, runAction_scrollToCharacter, runAction_shop, runAction_sound, runAction_transitionIn, runAction_transitionOut, runAction_turnCycleMinigameResultHandling, runAction_updateStoreValue, runAction_voiceRule, runAction_voiceRuleStrike, runAction_waitSeconds, runDynamicAction_loadReg_effectInfo, runDynamicAction_loadReg_itemInfoForPrecond, runDynamicAction_loadReg_itemUserInfo } from "./actions";
+import { hitChance, randomNumberRange, singleElementFromBalancedList } from "./rng";
 import { addMusic, removeMusic } from "./music";
 import { accessChoiceRegisterIndex, accessMinigamePlayerRankings } from "./action-utils/action-register-access";
-import { charRankingsFromMinigameResults, turnCyclePoolGen } from "./minigame-utils";
+import { charRankingsFromMinigameResults, minigamePoolGenFromHistory } from "./minigame-utils";
 import { saveGame } from "./autosave";
 
 export async function runQueuedActions() {
@@ -131,7 +131,7 @@ export async function runGameLoop(runFromLoadingSave: boolean) {
             if(get(playerTurnsUntilNextMinigame) === (PLAYER_LIST.length * PLAYER_TURN_CYCLES_PER_MINIGAME) && get(turnNum) !== 1 && currentChar.player) {
                 queue(actionQueue, [
                     () => runAction_cleanseHavocEffects(),
-                    () => runAction_card("havoc", true, true, [], hitChance(0.6) ? undefined /*random havoc*/ : "no_havoc"),
+                    () => runAction_card("havoc", true, true, [], hitChance(get(chanceForNoHavoc)) ? "no_havoc" : undefined /* <- random havoc*/),
                 ])
             }
 
@@ -151,6 +151,22 @@ export async function runGameLoop(runFromLoadingSave: boolean) {
             {
                 queue(actionQueue, [() => runAction_event()])
             }
+
+            // If past the first Turn Cycle Minigame, open the player's shop
+            if(currentChar.player && get(turnNum) > (PLAYER_LIST.length * PLAYER_TURN_CYCLES_PER_MINIGAME))
+                queue(actionQueue, [
+                    () => runAction_sound("bell", 0.7, randomNumberRange(1, 1.1)),
+                    () => runAction_shop({
+                        whitelistRarities: ["common", "uncommon", "rare", "epic", "legendary"],
+                        diceFrequency: 0.2,
+                        corruptFrequency: 0.02, 
+                        priceMult: 1,
+                        sellMult: 1,
+                        totalItems: 4,
+                        streamlineFactor: 1,
+                        rerollCost: 10,
+                    }),
+                ])
 
             await runQueuedActions()
         }
@@ -286,7 +302,7 @@ export async function runGameLoop(runFromLoadingSave: boolean) {
                         playerInLast,
                         "all_players",
                         undefined,
-                        turnCyclePoolGen(), // Used to avoid repeating games
+                        minigamePoolGenFromHistory("all_players"), // Used to avoid repeating games
                     ),
                     () => runAction_waitSeconds(0.2),
                     () => runAction_sound("win", 0.5, 1.1),

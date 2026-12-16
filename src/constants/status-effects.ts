@@ -1,13 +1,13 @@
 import { accessBotCharReg, accessCurrentLoopChar, accessCurrentLoopTile, accessCurrentTurnChar, accessEffectOwnerChar, accessEffectReg, accessEffNumVals, accessEffStrVals, accessFullCharList, accessItemNumVals, accessItemReg, accessMovementsRemainingReg, accessNumValueReg, accessRngRangeRegisterVal } from "../helpers/action-utils/action-register-access"
 import { chList_alive, chList_notThisTurn, chList_onTile, chList_withinDist, chListTemplate_aliveNearToChar, chListTemplate_aliveOnCharsTile, tlList_dance, tlList_inDimension } from "../helpers/action-utils/list-filters"
-import { runAction_card, runAction_cleanseEffect, runAction_overlay, runAction_damage, runAction_effect, runAction_effect_ACYCLIC, runAction_endTurn, runAction_heal, runAction_ifElse_chance, runAction_ifElse_condition, runAction_ifElse_hasMoved, runAction_loadReg_rollRangeRng, runAction_loopGen_charList, runAction_maxHealth, runAction_message, runAction_move, runAction_randomItemUse, runAction_randomItemUse_ACYCLIC, runAction_sound, runAction_teleport, runAction_waitSeconds, runAction_loadReg_movementsRemainingUpdate, runAction_loadReg_charList, runAction_itemEditRegs, runAction_printToConsole, runAction_cleanseCategoryEffects, runAction_killPlayer, runAction_removeBot, runAction_loopGen_number, runAction_loadReg_newItem, runAction_loadReg_newItem_ACYCLIC, runAction_editCharacterItemList, runAction_loopGen_tileList, runAction_tileTypeUpdate, runAction_tileReactivityUpdate, runAction_loadActionsToRunInstantly, runAction_music, runAction_dialogueLine, runAction_dialogueClose, runAction_itemDrop, runAction_loadReg_numValueReg } from "../helpers/actions"
+import { runAction_card, runAction_cleanseEffect, runAction_overlay, runAction_damage, runAction_effect, runAction_effect_ACYCLIC, runAction_endTurn, runAction_heal, runAction_ifElse_chance, runAction_ifElse_condition, runAction_ifElse_hasMoved, runAction_loadReg_rollRangeRng, runAction_loopGen_charList, runAction_maxHealth, runAction_message, runAction_move, runAction_randomItemUse, runAction_randomItemUse_ACYCLIC, runAction_sound, runAction_teleport, runAction_waitSeconds, runAction_loadReg_movementsRemainingUpdate, runAction_loadReg_charList, runAction_itemEditRegs, runAction_printToConsole, runAction_cleanseCategoryEffects, runAction_killPlayer, runAction_removeBot, runAction_loopGen_number, runAction_loadReg_newItem, runAction_loadReg_newItem_ACYCLIC, runAction_editCharacterItemList, runAction_loopGen_tileList, runAction_tileTypeUpdate, runAction_tileReactivityUpdate, runAction_loadActionsToRunInstantly, runAction_music, runAction_dialogueLine, runAction_dialogueClose, runAction_itemDrop, runAction_loadReg_numValueReg, runAction_effectFromWeightedPoolItem_ACYCLIC } from "../helpers/actions"
 import { charHasEffect, charHasEffect_ACYCLIC, generateNewItem, getCharFromRef, isCharAlive, isCharInDimension } from "../helpers/char-utils"
 import { getTileDimension, getTileGlobalXPos } from "../helpers/map-utils"
 import { randomNumberRange, randomSingleItemRefFromWeightedPool, randomSingleItemRefFromWeightedPool_ACYCLIC, randomWholeNumberRange, singleElementFromWeightedList } from "../helpers/rng"
 import { MapDimension, type StatusEffectType, type TrapType } from "../types/types"
 import { IMMORTAL_MOVEMENT_CAP } from "./game-config"
 import { tileUnitsToDist } from "./map-tile-layouts"
-import { getFullItemPoolWithBalancedWeightings, getStreamlinedFullItemPoolWithRarityWeightings, tilePool_danceFloor } from "./weighted-pools"
+import { effectPool_negative, getFullItemPoolWithBalancedWeightings, getStreamlinedFullItemPoolWithRarityWeightings, tilePool_danceFloor } from "./weighted-pools"
 
 // Definition of all Status Effects available. 
 // Effects starting with t_ are Templates, which have re-usable behaviours that can be customised through reg values
@@ -1277,6 +1277,23 @@ export const STATUS_EFFECT_TYPES = {
         persistThroughDeath: true, // Global assumes this anyway
         regs: {},
         // No actions - handled in computeEffectiveValue_numRangeOutput
+    },
+
+    havoc_misfortune: { // GLOBAL ONLY
+        ref: "havoc_misfortune", category: "other", info: {name: "?BLUE[Misfortune]",
+        description: "Using an ?RARE[Item] has a ?CHANCE[50% Chance] to apply a ?DEEPRED[random debuff] for ?TURN[2 Turns]."},
+        imgOverride: "misfortune",
+        colourOverride: "#211c2e",
+        uncurable: true, // Global assumes this anyway
+        persistThroughDeath: true, // Global assumes this anyway
+        regs: {},
+        actionsOnItemUse: [
+            () => runAction_ifElse_chance(accessCurrentTurnChar(), 0.5, 3, 0),
+            // TRUE v
+                () => runAction_sound("cshrine", 0.6, randomNumberRange(1.4, 1.7)),
+                () => runAction_overlay("misfortune", "#c0dc4d", 0.4, 10, 300, 300),
+                () => runAction_effectFromWeightedPoolItem_ACYCLIC(accessCurrentTurnChar(), singleElementFromWeightedList(effectPool_negative), 2, false),
+        ]
     },
 
     havoc_murphys_law: { // GLOBAL ONLY

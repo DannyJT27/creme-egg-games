@@ -265,7 +265,7 @@ export type ShopConfig = {
     corruptFrequency: number // Rough % of Items that are corrupt
     priceMult: number // Reduces or Increases item costs
     sellMult: number // Reduces or Increases item sell values
-    totalItemsMult: number // Reduces or Increases item count
+    totalItems: number // Number of Items per roll
     rerollCost: number // Cost to reroll shop
 }
 

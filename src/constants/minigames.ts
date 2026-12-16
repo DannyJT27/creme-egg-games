@@ -27,7 +27,7 @@ export const ALL_MINIGAMES = {
         description:
         `<i><b>"Too bad these chips are all virtual..."</i></b>
 
-        You have ?RARE[4 Hands] and ?LEGENDARY[3 Discards] to score <b>5000 points</b> based on the rules of Balatro.
+        You have ?RARE[4 Hands] and ?LEGENDARY[3 Discards] to score <b>4000 points</b> based on the rules of Balatro.
         Score is gained through playing <b>poker hands</b>. Rarer hands = more score.
         <b>Please speak up now if you want a more detailed explanation</b>.
 
@@ -285,7 +285,7 @@ export const ALL_MINIGAMES = {
         
         Click 'Practice' to try 1 Round of this Minigame with no scoring, cost, or rewards.`
         },
-        maxRounds: 4,
+        maxRounds: 5,
         enforceAllRounds: true,
         requiresDiscord: true,
 
@@ -348,7 +348,7 @@ export const ALL_MINIGAMES = {
         Click 'Practice' to try 1 Round of this Minigame with no scoring, cost, or rewards.`
         },
         maxRounds: 3,
-        enforceAllRounds: true,
+        enforceAllRounds: false,
         requiresDiscord: true,
 
         character: "mongus",
@@ -403,7 +403,7 @@ export const ALL_MINIGAMES = {
         
         Click 'Practice' to try 1 Round of this Minigame with no scoring, cost, or rewards.`
         },
-        maxRounds: 6,
+        maxRounds: 4,
         enforceAllRounds: true,
         requiresDiscord: true,
 
@@ -543,7 +543,8 @@ export const ALL_MINIGAMES = {
         description:
         `<i><b>"I'm walkin' here!"</i></b>
 
-        Players are lined up on a track of length 35 metres. The aim is to reach the end of the track first.
+        Players are lined up on a track of length 50 metres (longer if too many players). 
+        The aim is to reach the end of the track first, with your final positioning affecting the score.
 
         Every turn, players can choose between moving <b>1, 3, or 5 metres forward</b> (more options if too many players).
         However, each movement will only be successful if <b>no one else chose that number</b>.
@@ -553,13 +554,15 @@ export const ALL_MINIGAMES = {
         Message it a <b>3-digit number which only contains valid digits</b> (1, 3, and 5, plus any extra only if enabled).
 
         The scoring of this game is based on your <b>position the moment someone reaches the end</b>.
-        <i>A running total will be collected over <b>2 Rounds</b></i>.
+        <i>Only <b>1 Round</b> will be played.</i>
 
-        Click 'Practice' to try 1 Round of this Minigame with no scoring, cost, or rewards.`
+        <i><b>Practice mode is disabled for this minigame due to the full game being a single Round</b></i>.`
         },
-        maxRounds: 2,
+        maxRounds: 1,
         enforceAllRounds: true,
         requiresDiscord: true,
+
+        disablePractice: true,
 
         character: "dude_walking",
         colourScheme: {cols: ["#ff7878", "#ff9868", "#dcff41", "#ffeb6a"], dir: 22},

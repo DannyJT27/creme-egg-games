@@ -68,7 +68,7 @@ export const DICE = {
         luck: 0,
         incompatibleModifiers: [] ,
         actionsOnRoll: [],
-        cost: 25,
+        cost: 35,
         weight: 40,
     },
 
@@ -80,7 +80,7 @@ export const DICE = {
         luck: 0,
         incompatibleModifiers: ["evil"], // Perfectly balanced
         actionsOnRoll: [],
-        cost: 10,
+        cost: 14,
         weight: 160,
     },
 
@@ -92,7 +92,7 @@ export const DICE = {
         luck: 0,
         incompatibleModifiers: [],
         actionsOnRoll: [],
-        cost: 33,
+        cost: 52,
         weight: 30,
     },
     
@@ -104,7 +104,7 @@ export const DICE = {
         luck: 0,
         incompatibleModifiers: [],
         actionsOnRoll: [],
-        cost: 50,
+        cost: 80,
         weight: 5,
     },
 
@@ -123,7 +123,7 @@ export const DICE = {
             () => runAction_money(accessCurrentTurnChar(), 0 - Math.abs(accessDiceRollValueReg())),
         ],
         cost: 10,
-        weight: 40,
+        weight: 30,
     },
 
     d20_sqrt: {
@@ -134,7 +134,7 @@ export const DICE = {
         luck: 0,
         incompatibleModifiers: [],
         actionsOnRoll: [],
-        cost: 4.47,
+        cost: 7.07,
         weight: 170,
     },
 
@@ -146,7 +146,7 @@ export const DICE = {
         luck: 0,
         incompatibleModifiers: [] ,
         actionsOnRoll: [],
-        cost: 6,
+        cost: 8,
         weight: 240,
     },
 
@@ -158,7 +158,7 @@ export const DICE = {
         luck: 0,
         incompatibleModifiers: [] ,
         actionsOnRoll: [],
-        cost: 32,
+        cost: 48,
         weight: 24,
     },
 
@@ -170,7 +170,7 @@ export const DICE = {
         luck: 0,
         incompatibleModifiers: [],
         actionsOnRoll: [],
-        cost: 72,
+        cost: 120,
         weight: 19,
     },
 
@@ -182,7 +182,7 @@ export const DICE = {
         luck: 0,
         incompatibleModifiers: [],
         actionsOnRoll: [],
-        cost: 10,
+        cost: 15,
         weight: 275,
     },
 
@@ -194,7 +194,7 @@ export const DICE = {
         luck: 0,
         incompatibleModifiers: [],
         actionsOnRoll: [],
-        cost: 66,
+        cost: 99,
         weight: 6,
     },
 
@@ -206,7 +206,7 @@ export const DICE = {
         luck: 0,
         incompatibleModifiers: [],
         actionsOnRoll: [],
-        cost: 11,
+        cost: 16.5,
         weight: 125,
     },
 
@@ -226,7 +226,7 @@ export const DICE = {
                 () => runAction_sound("heal", 0.7, Math.min(1.5, 0.5 + (0.1 * Math.max(0, accessDiceRollValueReg())))),
                 () => runAction_heal(accessCurrentTurnChar(), Math.round(accessDiceRollValueReg())),
         ],
-        cost: 22,
+        cost: 31,
         weight: 75,
     },
 
@@ -238,7 +238,7 @@ export const DICE = {
         luck: 0,
         incompatibleModifiers: [],
         actionsOnRoll: [],
-        cost: 7,
+        cost: 10.1,
         weight: 181,
     },
 
@@ -250,7 +250,7 @@ export const DICE = {
         luck: 0,
         incompatibleModifiers: [],
         actionsOnRoll: [],
-        cost: 10,
+        cost: 14.9,
         weight: 101,
     },
 
@@ -262,7 +262,7 @@ export const DICE = {
         luck: 0,
         incompatibleModifiers: [],
         actionsOnRoll: [],
-        cost: 19,
+        cost: 29,
         weight: 140,
     },
 
@@ -275,7 +275,7 @@ export const DICE = {
         incompatibleModifiers: [],
         actionsOnRoll: [],
         cost: 67,
-        weight: 8,
+        weight: 6,
     },
     
     d6_susp: {
@@ -286,7 +286,7 @@ export const DICE = {
         luck: 33,
         incompatibleModifiers: ["loaded", "lucky", "unbalanced"], // No point
         actionsOnRoll: [],
-        cost: 20,
+        cost: 30,
         weight: 77,
     },
 
@@ -298,7 +298,7 @@ export const DICE = {
         luck: 0,
         incompatibleModifiers: [],
         actionsOnRoll: [],
-        cost: 34,
+        cost: 55,
         weight: 55,
     },
 
@@ -310,27 +310,28 @@ export const DICE = {
         luck: 0,
         incompatibleModifiers: [] ,
         actionsOnRoll: [],
-        cost: 18,
+        cost: 36,
         weight: 18,
     },
 
     exponent: {
         ref: "exponent", info: {name: "?METAL[D{e}]",
-        description: "Starts as 1 to 2. Increase the maximum of the value range by the rolled value each roll."},
+        description: "Starts as 1 to 5. Increase the maximum of the value range by the rolled value each roll."},
         imgUrl: "exponent",
-        values: [1, 2],
+        values: [1, 2, 3, 4, 5],
         luck: 0,
         incompatibleModifiers: [
-            "foil", // would lowkey be too OP
+            "foil", // Doesn't work
             "evil", // Ruins the logic with negative numbers
             "fragmented", // Too low starting point + would be instantly ignored after the first roll
             "tungsten", // Negation of the purpose of this dice
+            "counterfeit",
         ], 
         actionsOnRoll: [
             () => runAction_editDiceValues(accessDiceReg(), Array.from({length: Math.max(...accessDiceReg().values) + Math.floor(accessDiceRollValueReg())}, (_, i) => i + 1)),
         ],
         cost: 27.18, // 10 * e
-        weight: 3,
+        weight: 2,
     },
 
     jackpot: {
@@ -357,7 +358,7 @@ export const DICE = {
                     () => runAction_overlay("jackpot", '#c5c568', 0.1, 10, 0, 100),
                     () => runAction_waitSeconds(0.15),
         ],
-        cost: 3.33,
+        cost: 7.77,
         weight: 15,
     },
 
@@ -371,7 +372,7 @@ export const DICE = {
             "loaded", // Way too OP with too much variance. Max luck should be 0.
             "fragmented", // Ruins the point of variance.
         ], 
-        cost: 44,
+        cost: 8,
         actionsOnRoll: [],
         weight: 2,
     },
@@ -384,7 +385,7 @@ export const DICE = {
         luck: 0,
         incompatibleModifiers: ["fragmented"],
         actionsOnRoll: [],
-        cost: 9,
+        cost: 16,
         weight: 80,
     },
 
@@ -396,7 +397,7 @@ export const DICE = {
         luck: 0,
         incompatibleModifiers: [] ,
         actionsOnRoll: [],
-        cost: 31.41,
+        cost: 59,
         weight: 59,
     },
 
@@ -408,7 +409,7 @@ export const DICE = {
         luck: 0,
         incompatibleModifiers:  [
             "loaded", "lucky", "unbalanced", "fragmented", // No point
-            "glass" // This is because Glass has a 50% chance to break, meaning a Glass Oops would be guaranteed to break no matter what
+            "glass" // This is because Glass has a 50% chance to break, meaning a Glass Oops would be guaranteed to break
         ],
         actionsOnRoll: [], // No actions - presence used in computeEffectiveValue_chance
         cost: 6.66,
@@ -435,7 +436,7 @@ export const DICE = {
             // FALSE v
                 () => runAction_sound("gun_click", 0.8, randomNumberRange(0.9, 1.1)),
         ],
-        cost: 7.77,
+        cost: 11.11,
         weight: 99,
     },
 
@@ -447,7 +448,7 @@ export const DICE = {
         luck: 0,
         incompatibleModifiers: [],
         actionsOnRoll: [],
-        cost: 72,
+        cost: 100,
         weight: 4,
     },
 
@@ -459,7 +460,7 @@ export const DICE = {
         luck: 0,
         incompatibleModifiers: [],
         actionsOnRoll: [],
-        cost: 45,
+        cost: 66,
         weight: 10,
     },
 
@@ -471,7 +472,7 @@ export const DICE = {
         luck: 0,
         incompatibleModifiers: [],
         actionsOnRoll: [],
-        cost: 8,
+        cost: 14,
         weight: 123,
     },
 
@@ -483,7 +484,7 @@ export const DICE = {
         luck: 0,
         incompatibleModifiers: [],
         actionsOnRoll: [],
-        cost: 32,
+        cost: 48,
         weight: 32,
     },
 
@@ -543,11 +544,11 @@ export const DICE_MODIFIERS = {
 
     counterfeit: {
         ref: "counterfeit", info: {name: "?BROWN[Counterfeit]",
-        description: "Cheaper. ?TURN[-2 Durability].", quip: ""},
+        description: "Cheaper. ?TURN[-1 Durability].", quip: ""},
         material: false,
         costModifier: 0.4,
         valueModifier: 1,
-        extraTurnsLeft: -2,
+        extraTurnsLeft: -1,
         extraLuck: 0,
         chanceInTenThousand: 300,
         actionsOnRoll: [],
@@ -583,28 +584,28 @@ export const DICE_MODIFIERS = {
 
     gilded: {
         ref: "gilded", info: {name: "?GOLDEN[Gilded]",
-        description: "Obtain ?MONEY[Money] equal to the rolled value.", quip: ""},
+        description: "Obtain ?MONEY[Money] equal to twice the rolled value.", quip: ""},
         material: false,
-        costModifier: 2.5,
+        costModifier: 1.5,
         valueModifier: 1,
         extraTurnsLeft: 0,
         extraLuck: 0,
         chanceInTenThousand: 50,
         actionsOnRoll: [
             () => runAction_sound("money", 1, 1.1),
-            () => runAction_money(accessCurrentTurnChar(), accessDiceRollValueReg()),
+            () => runAction_money(accessCurrentTurnChar(), accessDiceRollValueReg() * 2),
         ]
     },
 
     heirloom: {
         ref: "heirloom", info: {name: "?HEIRLOOM[Heirloom]",
-        description: "?TURN[-3 Durability]. Durability decrements on ?DEEPRED[Death] instead of on ?TURN[Turn End].", quip: ""},
+        description: "?TURN[-1 Durability]. Durability decrements on ?DEEPRED[Death] instead of on ?TURN[Turn End].", quip: ""},
         material: false,
-        costModifier: 2.5,
+        costModifier: 4,
         valueModifier: 1,
-        extraTurnsLeft: -3,
+        extraTurnsLeft: -1,
         extraLuck: 0,
-        chanceInTenThousand: 10,
+        chanceInTenThousand: 8,
         actionsOnRoll: [],
     },
 
@@ -687,14 +688,14 @@ export const DICE_MODIFIERS = {
 
     glass: {
         ref: "glass", info: {name: "?GLASS[Glass]",
-        description: "?GLASS[*2.5 Roll Value]. ?CHANCE[50% Chance] to ?GLASS[shatter] on each roll, losing the value rolled and ?DEEPRED[destroying] the Dice.",
-        quip: "A very poor design choice."},
+        description: "?GLASS[*2 Roll Value]. ?CHANCE[50% Chance] to ?GLASS[shatter] on each roll, losing the value rolled and ?DEEPRED[destroying] the Dice.",
+        quip: "Whose idea was this?"},
         material: true,
-        costModifier: 1.75,
-        valueModifier: 2.5,
+        costModifier: 0.6,
+        valueModifier: 2,
         extraTurnsLeft: 0,
         extraLuck: 0,
-        chanceInTenThousand: 150,
+        chanceInTenThousand: 200,
         actionsOnRoll: [
             () => runAction_ifElse_chance(accessCurrentTurnChar(), 0.5, 4, 1),
             // TRUE v
@@ -711,14 +712,14 @@ export const DICE_MODIFIERS = {
 
     tungsten: {
         ref: "tungsten", info: {name: "?METAL[Tungsten]",
-        description: "The first number rolled will become the only number this Dice can output.",
+        description: "?TURN[+2 Durability]. The first number rolled will become the only number this Dice can output.",
         quip: "It's too heavy to pick up and roll again..."},
         material: true,
-        costModifier: 2.2,
+        costModifier: 3,
         valueModifier: 1,
-        extraTurnsLeft: 0,
+        extraTurnsLeft: 3,
         extraLuck: 0,
-        chanceInTenThousand: 160,
+        chanceInTenThousand: 170,
         actionsOnRoll: [
             () => runAction_ifElse_condition(accessDiceReg().values.length === 1, 0, 4),
             // TRUE v

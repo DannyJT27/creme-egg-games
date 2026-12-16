@@ -1,79 +1,288 @@
+/// VERSION 1.1.0 --- 16/12/2026 --- Shop Overhaul Phase 1, Movement Reduction Phase 1, and Minigame Tweaks
+
+    Major changes:
+    - Minigame Cycle:
+        - Seems like 3 turns is the best, giving constant uptime of winning bonuses for better pacing.
+        - Also means more money and more guaranteed special Items.
+
+    - Solo Minigame History:
+        - Players kept abusing the same two minigames over and over.
+        - To solve this, it now uses the same system as Turn Cycle Minigames, with the history being shared across all players.
+        - Solo Minigame History was already tracked, it just needed to be applied to the pool.
+
+    - Item Delays:
+        - Added subtle delays to all Item uses (0.15 to regular use, 0.1 to random use)
+        - Helps with keeping up with random Item triggers + delays after-Item effects.
+
+    - 'Hot Potato':
+        - Playtests revealed that long periods of Hot Potato caused players to be inactive for too long.
+        - This was partially due to incredibly long turns, but should still be toned down anyway.
+        - All sources of Hot Potato will have durations lowered:
+            -- 'Potato' Item: see changes below in Item Balancing.
+            -- 'Hot Potato' Cataclysm Card: Global Turn Duration reduced (20 -> 12)
+
+    - Shop Rework:
+        - Late Game Turns revolved far too much around Shops:
+            -- Players would have multiple turns of nothing, and then reach a Shop and buy everything.
+            -- Turns right after Shops would take far too long due to a surplus of items.
+            -- This rework involves changing Shops to be small and guaranteed at the start of every turn.
+        - Removed all previous accessors of Shops:
+            -- Tiles that gave Shops are still present in game code, but not on the map.
+            -- 'Travelling Merchant' event removed for now, expecting to be repurposed in the future.
+        - Changed 'totalItemsMult' value of Shop configs to 'totalItems', allowing a fixed number to be specified.
+            -- Smaller Shops should not have %-based randomness due to how much more of an impact higher values have.
+        - Added guaranteed Shop at the start of every player turn beyond the first Turn Cycle Minigame.
+            -- Contains 4 items each time with $10 rerolls.
+            -- Runs before autosave (Phase 1).
+            -- Voucher Items have been tweaked to better fit this system. See changes below in Item Balancing.
+        - Improved Shop UI since it's shown much more often.
+
+    - Dice Nerf:
+        - Dice spam was incredibly broken in the playtest. Future changes will have more tweaks, but this is a start.
+        - All Dice prices have been raised by roughly 40-70%, with the following exceptions:
+            -- 'Dietosis': Doubled the price because it seemed unusually low (18 -> 36)
+            -- 'D6+7': Value is too iconic. Just made it rarer instead (see below)
+            -- 'D{e}': Value is too iconic. Was also nerfed by the dice changes.
+            -- 'Oops! All 6s': Value is too iconic. It's a rare dice with a potentially negative effect, so should be fine.
+            -- 'Magic 8-ball': Variance didn't increase enough for this to be powerful, so the price has actually been greatly reduced (44 -> 8)
+            -- 'Rental D20': Supposed to be cheap. Just made it rarer instead (see below)
+        - Reduced default Dice Durability (5 -> 3)
+        - Dice tweaks to account for these changes:
+            -- 'D6+7':
+                -- Reduced weight (8 -> 6)
+
+            -- 'D{e}':
+                -- Added 'Counterfeit' to blacklisted modifiers to avoid lowering its durability.
+                    -- I considered also adding 'Loaded', but the +2 luck may be favourable.
+                -- Adjusted starting range (1-2 -> 1-5)
+                -- Reduced weight (3 -> 2)
+                    -- Base dice is heavily nerfed by reduced durability due to its unique scaling element.
+                    -- These buffs help it remain viable with a rarity nerf to ensure its still (somewhat) balanced.
+
+            -- 'Rental D20':
+                -- Reduced weight (40 -> 30)
+
+        - Modifier tweaks to account for these changes:
+            -- 'Counterfeit':
+                -- Reduced durability modifier (-2 -> -1)
+
+            -- 'Gilded':
+                -- Now gives 2X the rolled value in money rather than 1X.
+                -- Reduced Price Modifier (2.5 -> 2)
+                    -- Adjustments are to balance the Dice price increase and the durability decrease
+
+            -- 'Glass':
+                -- Reduced Roll Value Modifier (2.5 -> 2)
+                -- Reduced Price Modifier (1.75 -> 0.6)
+                -- Increased odds of appearing (150 -> 200)
+                    -- Glass wasn't really appearing, and when it did it wasn't taken due to its price.
+                    -- In the end, the 50% is a downside, so it doesn't make sense for the price to be higher.
+
+            -- 'Heirloom':
+                -- Increased Price Modifier (2.5 -> 4)
+                    -- This is to account for the increased worth of Heirloom durability due to the base value being lowered.
+                -- Reduced durability modifier (-3 -> -1)
+                -- Reduced odds of appearing (10 -> 8)
+                    -- Didn't appear in a shop at all during playtest, but 'Hone' was also buffed in this update.
+
+            -- 'Tungsten':
+                -- Increased Price Modifier (2.2 -> 3)
+                -- Added durability modifier (0 -> 3)
+                    -- The effect of Tungsten doesn't really matter that much with lower durability.
+                    -- Also it makes sense for Tungsten to be durable.
+                -- Increased odds of appearing (160 -> 170)
+                    -- This change is to balance glass becoming more common, as that indirectly lowers the odds of Tungsten (see rollRandomDiceModifiers)
+        
+        - Plans for future changes to the system that are NOT made in this patch:
+            -- Limit of 6 total equipped Dice (5 custom Dice).
+            -- Ability to view equipped Dice.
+            -- Reduction of frequency in shops. To balance, more Items should interact with them.
+
+    Item Balancing (non-corrupted values unless specified otherwise):
+    - Common:
+        - 'Starter Bag': No longer needs a Dice Durability override.
+            -- Removed Dice Durability override since it was 3, which is now the new default.
+            -- Removed streamlining of Dice pool to account for price increase.
+            -- Changed description accordingly.
+
+    - Uncommon: 
+        - 'Mending': Quite OP, but reducing base value to 1 leaves corrupting to be too good, so Rarity is increased instead.
+            -- Changed Rarity (uncommon -> rare)
+            -- Increased Cost ($24 -> $32)
+            -- Changed durability reg RNG (1-4, 0L -> 1-5, -1L)
+
+    - Rare:
+        - 'Potato': Adjusted to fit with new Hot Potato treatment after realising its annoying after a while.
+            -- Increased Cost ($6 -> $26)
+            -- Reduced weight (0.7 -> 0.6)
+            -- Reduced base turns (8 -> 6)
+            -- Reduced turns reg RNG (3-20 -> 3-10) 
+
+        - 'Mystery Dice Pouch': Tweaked based on Dice changes
+            -- Increased Cost ($35 -> $40)
+            -- Reduced base number of Dice given (3 -> 2)
+            -- Changed dice number reg RNG (1-9 -1L -> 1-4 0L)
+            -- Changed durability reg RNG (1-5 0L -> 2-4 0L)
+
+        - 'Sharpness II': Underperformed.
+            -- Changed Rarity (rare -> uncommon)
+            -- Reduced Cost ($32 -> $24)
+            -- Increased luck of damageIncrease reg RNG (0 -> 1)
+
+    - Epic:
+        - 'Hone': Adjusted for consistency with other voucher changes
+            -- Increased Cost ($40 -> $70)
+            -- Changed Rarity (epic -> legendary)
+            -- Increased weight (1 -> 1.1)
+            -- Each usage now quadruples the odds rather than doubling. 
+                -- 1 use now is equivalent to 2 uses pre-update.
+                -- This is not tested for balancing, but I think it'll be fine...
+
+        - 'Kjaro's Band' + 'Runald's Band': Underperformed.
+            -- Fixed wording for damage required to be consistent with logic (previously said 'more than', now says 'at least')
+            -- Reduced base damage required to trigger effects (5 -> 4)
+
+        - 'Liquidation': Adjusted for consistency with other voucher changes
+            -- Increased Cost ($40 -> $70)
+            -- Changed Rarity (epic -> legendary)
+            -- Increased weight (0.7 -> 0.9)
+            -- Increased base price reduction (10% -> 15%)
+            -- Changed rerolls reg RNG (0.05-0.3 -1L -> 0.1-0.2 1L)
+
+        - 'Overstock': Reworked to fit Shop Overhaul
+            -- Increased Cost ($40 -> $70)
+            -- Changed Rarity (epic -> legendary)
+            -- Increased weight (0.8 -> 1)
+            -- Reduced base shop items given (3 -> 1)
+            -- Changed rerolls reg RNG (1-8 0L -> 2-4 -1L)
+
+        - 'Reroll Glut': Reworked to fit Shop Overhaul
+            -- Increased Cost ($40 -> $70)
+            -- Changed Rarity (epic -> legendary)
+            -- Increased weight (0.9 -> 1.1)
+            -- Reduced base rerolls given (2 -> 1)
+            -- Changed rerolls reg RNG (1-6 0L -> 2-4 -1L)
+            -- These changes are based on the cost of rerolls being greatly lowered
+
+    - Legendary:
+        - 'Heirloom Shards': Tweaked based on Dice changes
+            -- Adjusted hidden turn modifier to account for Heirloom change.
+            -- Changed durability reg RNG (1-4 1L -> 1-3 1L)
+
+    Other Balance Changes:
+    - Minigames: 
+        - 'Balatro': Now allows early exits.
+            -- Added some extra SFX.
+            -- Shows required score and ends early when it is reached.
+            -- Reduced required score (5000 -> 4000)
+                -- Turns out 5000 is quite hard to reach on a base deck even with good Jokers.
+                -- This score seems good for requiring a more gimmicky playing card deck, and even then still not being guaranteed the win.
+        - 'Coyote': Extra round.
+            -- Added an extra round (4 -> 5)
+                -- People liked this one and it's fast in comparison to other games.
+        - 'LIMBO Keys' (AP): Less rounds but better scoring.
+            -- Scoring was too consistent, so it was changed to be based on % of players who didn't get it right.
+            -- Removed some rounds (6 -> 4)
+                -- Lack of strategy means that it gets too repetive after multiple rounds.
+                -- Players can really only make a comeback by relying on others to mess up, which isn't great...
+        - 'Strategy Steps': Rebalanced to be only 1 round.
+            -- Problems in playtest:
+                -- Rounds took too long to warrant multiple rounds.
+                -- 5 players got stuck too often.
+            -- Changed to a single round minigame with practice mode disabled.
+            -- Lowered settings change player requirements for extra step distances by 1 (6 for +7, 8 for +9 -> 5 for +7, 8 for +9)
+            -- Track length increased slightly for different player counts (35, 40, 45 -> 40, 50, 60)
+
+    New content:
+    - Cards:
+        - Cataclysms: Turbocharger, 
+        - Havocs: Cavemen, Misfortune, 
+
+    Debug:
+        - Many new debug options added to console commands
+        - Added 'START_MUSIC_VOLUME' config setting
+        - Removed 'TEST_TILE' since it doesn't see use anymore.
+        - Reformatted CHANGELOG.txt to allow minimising version descriptions.
+        - Added TODO.txt to .gitignore to avoid leaking anymore spoilers. 
+            -- The current version is deleted from the Repo, but still viewable in old commits.
+
+
 /// VERSION 1.0.1 --- 9/12/2026 --- Fixes from playtest (no balance changes yet) ///
 
-Some fixes and tweaks from problems discovered in the playtests:
-- Cards:
-    - 'Backtracked' Curse Card no longer allows being pulled in the End.
-    - Havoc Cards are no longer pulled on Bot turns.
-    - Increased odds of a Havoc Effect from 0.4 to 0.6. Future change will make this more dynamic.
-- Jobs:
-    - 'Savings Investor' Job no longer increases debt when money is negative
-- Minigames:
-    - 'Balatro' 1P Minigame score required increased from 1600 to 5000.
-    - 'Poker' AP Minigame now applies a 100 point reduction per strike instead of 50.
-    - 'CountdownWords' AP minigame no longer hides letters when revealing player entries.
-- Status Effects:
-    - Healing Reduction effects now have rounding applied (avoids decimals on health).
-    - 'Collapse' removed from negative status effect pool, as it is the same as end-of-turn damage and shouldn't last multiple turns.
-- Tiles:
-    - 'Shrine of Blood' Tile no longer stops player due to incorrect ifElse value deleting move action.
-- Traps:
-    - 'Hypno Shroom' Trap now has rounding applied (avoids decimals on remaining movement)
-- Misc:
-    - Some description fixes
+    Some fixes and tweaks from problems discovered in the playtests:
+    - Cards:
+        - 'Backtracked' Curse Card no longer allows being pulled in the End.
+        - Havoc Cards are no longer pulled on Bot turns.
+        - Increased odds of a Havoc Effect from 0.4 to 0.6. Future change will make this more dynamic.
+    - Jobs:
+        - 'Savings Investor' Job no longer increases debt when money is negative
+    - Minigames:
+        - 'Balatro' 1P Minigame score required increased from 1600 to 5000. Was previously a guaranteed win and a waste of time.
+        - 'Poker' AP Minigame now applies a 100 point reduction per strike instead of 50.
+        - 'CountdownWords' AP minigame no longer hides letters when revealing player entries.
+    - Status Effects:
+        - Healing Reduction effects now have rounding applied (avoids decimals on health).
+        - 'Collapse' removed from negative status effect pool, as it is the same as end-of-turn damage and shouldn't last multiple turns.
+    - Tiles:
+        - 'Shrine of Blood' Tile no longer stops player due to incorrect ifElse value deleting move action.
+    - Traps:
+        - 'Hypno Shroom' Trap now has rounding applied (avoids decimals on remaining movement)
+    - Misc:
+        - Some description fixes
 
-Known issues:
-- 'Crow' Item sometimes refuses to work correctly.
-- Dimension changing sometimes doesn't save original tile.
-- Poker Hand Detection has some incorrect bias to hands within hands
-    - e.g. a two pair and a flush is weighted higher than a normal flush no matter what.
-- 'Strategy Steps' is a very long minigame that will need rebalancing.
-- 'Incoordination' has an inconsistency in the distance detection system.
+    Known issues:
+    - 'Crow' Item sometimes refuses to work correctly.
+    - Dimension changing sometimes doesn't save original tile.
+    - Poker Hand Detection has some incorrect bias to hands within hands
+        - e.g. a two pair and a flush is weighted higher than a normal flush no matter what.
+    - 'Strategy Steps' is a very long minigame that will need rebalancing.
+    - 'Incoordination' has an inconsistency in the distance detection system.
 
-Also, this change included some tweaks to allow the game to be uploaded to GitHub, including the creation of players.ts
+    Also, this change included some tweaks to allow the game to be uploaded to GitHub, including the creation of players.ts
 
 
 /// VERSION 1.0 --- 27/11/2026 --- Initial playtest build for 28+29th November 2026 ///
 
-First "full" version of the game used for testing with players. Had it's ups and downs after two 6 hour sessions with 5 players each.
-Initial stats:
-- Cards:
-    - 103 Cards
-    - Distribution: blessing: 15, curse: 33, cataclysm: 19, havoc: 21, voice: 15.
-- Diagnosis:
-    - Distribution: good: 4, bad: 10, extreme: 7.
-- Events:
-    - 18 Global Events
-    - 13 Map Section Limited Events
-- Items:
-    - 190 Shop Items
-    - Distribution: common: 30, uncommon: 37, rare: 46, epic: 46, legendary: 31.
-- Map:
-    - 10 total Map Sections, including 5 filler sections: ["desert", "casino", "backrooms", "twilight", "glass"].
-- Minigames:
-    - 6 1P Minigames
-    - 11 AP Minigames
-    - No 2P Minigames yet.
-- Tiles:
-    - 117 Tile Types
-- Traps:
-    - 13 Traps
+    First "full" version of the game used for testing with players. Had it's ups and downs after two 6 hour sessions with 5 players each.
+    Initial stats:
+    - Cards:
+        - 103 Cards
+        - Distribution: blessing: 15, curse: 33, cataclysm: 19, havoc: 21, voice: 15.
+    - Diagnosis:
+        - Distribution: good: 4, bad: 10, extreme: 7.
+    - Events:
+        - 18 Global Events
+        - 13 Map Section Limited Events
+    - Items:
+        - 190 Shop Items
+        - Distribution: common: 30, uncommon: 37, rare: 46, epic: 46, legendary: 31.
+    - Map:
+        - 10 total Map Sections, including 5 filler sections: ["desert", "casino", "backrooms", "twilight", "glass"].
+    - Minigames:
+        - 6 1P Minigames
+        - 11 AP Minigames
+        - No 2P Minigames yet.
+    - Tiles:
+        - 117 Tile Types
+    - Traps:
+        - 13 Traps
 
-Review of gameplay, with problems and proposed solutions:
+    Review of gameplay, with problems and proposed solutions:
 
-Problem: Long sessions, stretching to nearly 6 hours.
-Fix: Smaller map, shorten some minigames.
+    Problem: Long sessions, stretching to nearly 6 hours.
+    Fix: Smaller map, shorten some minigames.
 
-Problem: Some players got stuck with many turns of nothing happening. Others zoomed ahead after buying everything in a shop.
-Fix: Change shop to be smaller and given every turn.
+    Problem: Some players got stuck with many turns of nothing happening. Others zoomed ahead after buying everything in a shop.
+    Fix: Change shop to be smaller and given every turn.
 
-Problem: Movement is incredibly overtuned, with the clear meta being dice spam (for the case of the large map)
-Fix: Reduce movement across the board, make dice rarer and limit equipped dice.
+    Problem: Movement is incredibly overtuned, with the clear meta being dice spam (for the case of the large map)
+    Fix: Reduce movement across the board, make dice rarer and limit equipped dice.
 
-Problem: Very little fighting occured due to players being too spread out.
-Fix: Like before, reduce movement a lot, then increase spawn point frequency to incentivise it more.
+    Problem: Very little fighting occured due to players being too spread out.
+    Fix: Like before, reduce movement a lot, then increase spawn point frequency to incentivise it more.
 
-Problem: Debt is inescapable.
-Fix: Events to help with it, such as bank loans. Also remove %-based -money and make job switching easier?
+    Problem: Debt is inescapable.
+    Fix: Events to help with it, such as bank loans. Also remove %-based -money and make job switching easier?
 
-Problem: Turns take too long with lots of items to use.
-Fix: Inventory size limit.
+    Problem: Turns take too long with lots of items to use.
+    Fix: Inventory size limit.

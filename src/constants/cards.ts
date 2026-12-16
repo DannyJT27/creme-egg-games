@@ -9,8 +9,8 @@ import { getTileDimension } from "../helpers/map-utils"
 import { hitChance, multipleElementsFromBalancedList, randomNumberRange, randomSingleItemFromWeightedPool, randomSingleItemRefFromWeightedPool, randomSingleItemRefFromWeightedPool_ACYCLIC, singleElementFromBalancedList, singleElementFromWeightedList } from "../helpers/rng"
 import { MapDimension, type EventCard, type Precondition } from "../types/types"
 import { tileUnitsToDist } from "./map-tile-layouts"
-import { getStreamlinedFullItemPoolWithRarityWeightings, itemPool_healing } from "./weighted-pools"
-import { itemPriceInflationMult, voiceRuleExtraDuration } from "../store/store"
+import { getStreamlinedFullItemPoolWithRarityWeightings, itemPool_healing, itemPool_pebbles } from "./weighted-pools"
+import { chanceForNoHavoc, itemPriceInflationMult, voiceRuleExtraDuration } from "../store/store"
 
 // Guaranteed true precondition
 const NO_COND : Precondition = () => preconditionEval(true)
@@ -428,12 +428,12 @@ export const ALL_CARDS = {
     
     hot_potato: {
         ref: "hot_potato", category: "cataclysm", info: {name: "?FIRE[Hot Potato]",
-        description: "For the next ?GTURN[20 Global Turns], the ?TURN[Turn] order will be completely randomised, with each ?TURN[Turn] have equal, independent odds of being any character.",
+        description: "For the next ?GTURN[12 Global Turns], the ?TURN[Turn] order will be completely randomised, with each ?TURN[Turn] have equal, independent odds of being any character.",
         quip: "Takes effect after the next turn."},
         pullCondition: NO_COND,
         preventDoubling: false,
         actionsOnPull: [
-            () => runAction_effect("global", "hot_potato", {}, {}, 20)
+            () => runAction_effect("global", "hot_potato", {}, {}, 12)
         ],
         weightModifier: 1.2
     },
@@ -579,6 +579,18 @@ export const ALL_CARDS = {
             () => runAction_updateStoreValueNumeric(voiceRuleExtraDuration, 2, true),
         ],
         weightModifier: 0.8
+    },
+
+    turbocharger: {
+        ref: "turbocharger", category: "cataclysm", info: {name: "?CHANGE[Turbocharger]",
+        description: "Permanently half the odds of ?DEEPRED[NOT] rolling a ?HAVOC[Havoc Modifier] after each ?ALLP[Turn Cycle Minigame]."},
+        pullCondition: NO_COND,
+        preventDoubling: false,
+        actionsOnPull: [
+            () => runAction_updateStoreValueNumeric(chanceForNoHavoc, 0.5, false, true),
+            () => runAction_sound("havoc", 0.4, 1.5),
+        ],
+        weightModifier: 0.3 // After a few pulls becomes useless, so not point being common
     },
 
     twosday: {
@@ -1075,6 +1087,22 @@ export const ALL_CARDS = {
 
     // - HAVOC MODIFIERS -
     // Major gamerule changes that don't overlap.
+    
+    cavemen: {
+        ref: "pistol_round", category: "havoc", info: {name: "?BROWN[Fight Like Caveman]",
+        description: "Give all characters 3 random ?BROWN[Pebbles]."},
+        pullCondition: NO_COND,
+        preventDoubling: true,
+        actionsOnPull: [
+            () => runAction_loopGen_charList(accessFullCharList(), 3),
+            // LOOP v
+                () => runAction_loopGen_number(3, 2),
+                // LOOP v
+                    () => runAction_loadReg_newItem(randomSingleItemRefFromWeightedPool(itemPool_pebbles)),
+                    () => runAction_editCharacterItemList(accessCurrentLoopChar(), accessItemReg()),
+        ],
+        weightModifier: 1
+    },
 
     circus: {
         ref: "circus", category: "havoc", info: {name: "?GAUNTLET[Circus Noise]",
@@ -1245,6 +1273,17 @@ export const ALL_CARDS = {
                 () => runAction_effect(accessCurrentLoopChar(), "stupidity", {}, {}, 6, false, true),
         ],
         weightModifier: 0.8
+    },
+
+    misfortune: {
+        ref: "misfortune", category: "havoc", info: {name: "?BLUE[Misfortune]",
+        description: "Using an ?RARE[Item] has a ?CHANCE[50% Chance] to apply a ?DEEPRED[random debuff] for ?TURN[2 Turns].\n\nLasts until the ?HAVOC[Havoc Modifier] is rerolled."},
+        pullCondition: NO_COND,
+        preventDoubling: true,
+        actionsOnPull: [
+            () => runAction_effect("global", "havoc_misfortune", {}, {}, -1),
+        ],
+        weightModifier: 1
     },
 
     murphys_law: {

@@ -3,7 +3,7 @@
 import { mount, tick, unmount } from "svelte";
 import { multipleElementsFromBalancedList, randomWholeNumberRange, singleElementFromBalancedList } from "./rng";
 import PlayingCardDisplay from "../lib/minigame-components/PlayingCardDisplay.svelte";
-import type { GameCharacter, Minigame, MinigameResult, PlayingCard } from "../types/types";
+import type { GameCharacter, Minigame, MinigameResult, MinigameTypes, PlayingCard } from "../types/types";
 import { toPng } from "html-to-image";
 import { ALL_MINIGAMES, type MinigameRef } from "../constants/minigames";
 import { minigameHistory, minigameTotalResults } from "../store/store";
@@ -12,12 +12,12 @@ import { fullCharListByPlacement } from "./char-utils";
 
 // If you're looking for poker/balatro-based content, look inside play-card-utils
 
-export function turnCyclePoolGen() : MinigameRef[] {
+export function minigamePoolGenFromHistory(type: MinigameTypes) : MinigameRef[] {
     // This function is used to avoid repeats in Turn Cycle Minigames unless absolutely necessary
     // By tracking how many times a minigame is played, it prioritises adding less played minigames to the pool first
     const fullHistory = get(minigameHistory)
     const allPlayerEntries = (Object.entries(ALL_MINIGAMES) as [MinigameRef, Minigame][])
-        .filter(([, minigame]) => minigame.category === "all_players")
+        .filter(([, minigame]) => minigame.category === type)
         .map(([ref]) => [ref, fullHistory[ref] ?? 0] as const)
 
     const pool: MinigameRef[] = []

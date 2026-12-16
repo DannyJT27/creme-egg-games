@@ -3,6 +3,7 @@ import { preconditionEval } from "../helpers/action-utils/action-utils"
 import { tlList_notTile, tlList_withinDist } from "../helpers/action-utils/list-filters"
 import { runAction_bot, runAction_card, runAction_choice, runAction_choiceItem, runAction_choicePlayingCard, runAction_damage, runAction_diagnosis, runAction_dialogueClose, runAction_dialogueLine, runAction_dialogueMultipleLines, runAction_editCharacterDiceList, runAction_editCharacterItemList, runAction_effect, runAction_effectFromWeightedPoolItem_ACYCLIC, runAction_ifElse_chance, runAction_ifElse_condition, runAction_itemCorrupt, runAction_loadReg_movementsRemainingUpdate, runAction_loadReg_newDice, runAction_loadReg_newItem, runAction_loadReg_newItem_ACYCLIC, runAction_loadReg_numValueReg, runAction_loadReg_playingCardList, runAction_loadReg_rollRangeRng, runAction_loopGen_number, runAction_loopGen_playingCardList, runAction_message, runAction_minigame, runAction_money, runAction_move, runAction_music, runAction_overlay, runAction_playingCardAdd, runAction_shop, runAction_sound, runAction_teleport, runAction_waitSeconds } from "../helpers/actions"
 import { botSpawnConditions, charCorruptableItems, charHasEffect, getDiceTypeStreamlinedWeightedList, isItemCorruptable } from "../helpers/char-utils"
+import { minigamePoolGenFromHistory } from "../helpers/minigame-utils"
 import { generateNewPlayingCard, getDeckSize } from "../helpers/play-card-utils"
 import { randomItemSelectionFromWeightedPool, randomNumberRange, randomWholeNumberRange, singleElementFromBalancedList, singleElementFromWeightedList } from "../helpers/rng"
 import type { Precondition, TurnStartEvent } from "../types/types"
@@ -458,7 +459,7 @@ export const ALL_EVENTS = { // butter fingers drops an item in front of you
         ]
     },
 
-    travelling_merchant: {
+    /*travelling_merchant: {
         ref: "travelling_merchant", mapSection: "global",
         repeatable: true,
         
@@ -481,7 +482,7 @@ export const ALL_EVENTS = { // butter fingers drops an item in front of you
                 corruptFrequency: 0.08, 
                 priceMult: 1.1,
                 sellMult: 1.1,
-                totalItemsMult: 0.8,
+                totalItems: 8,
                 streamlineFactor: 1.1,
                 rerollCost: 5,
             }),
@@ -493,7 +494,7 @@ export const ALL_EVENTS = { // butter fingers drops an item in front of you
             () => runAction_dialogueLine("You watch him walk away.", "narration"),
             () => runAction_dialogueClose(),
         ]
-    },
+    },*/
 
     trip_backwards: {
         ref: "trip_backwards", mapSection: "global",
@@ -627,7 +628,7 @@ export const ALL_EVENTS = { // butter fingers drops an item in front of you
                     "The stage is yours. Win this game, and the money will be yours as well.",
                 ], ALL_DIALOGUE_CHARS["mr_beast"]),
                 () => runAction_dialogueClose(),
-                () => runAction_minigame([accessCurrentTurnChar()], accessCurrentTurnChar(), "solo"),
+                () => runAction_minigame([accessCurrentTurnChar()], accessCurrentTurnChar(), "solo", undefined, minigamePoolGenFromHistory("solo")),
                 () => runAction_waitSeconds(0.2),
                 () => runAction_ifElse_condition((accessMinigameResults()[0].score ?? 0) > 0, 4, 1),
                 // TRUE v

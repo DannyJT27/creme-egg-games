@@ -1159,6 +1159,7 @@ export async function runAction_itemUse(
         () => runDynamicAction_loadReg_itemUserInfo(itemOwner),
         ...(item.durability <= 0 && item.owner ? [() => runAction_editCharacterItemList(itemOwner, item, true)] : []) ,
         ...(item.type.actionsOnUse ?? []),
+        () => runAction_waitSeconds(0.15), //Universal delay between item use
     ])
 
     // Stats
@@ -1817,6 +1818,7 @@ export async function runAction_randomItemUse(
         () => runAction_sound("spark", 0.2, randomNumberRange(1.5, 2)),
         ...(showAlert ? [() => runAction_alert("Cast " + item.type.info.name + "!", {cols: ['#d14bd4', '#983a4a', '#fed87d', '#ed633c', '#ea3cb6'], dir: 44}, false, item)] : []),
         ...(item.type.actionsOnUse ?? []),
+        () => runAction_waitSeconds(0.1),
     ])
 
     // Stats
@@ -2259,8 +2261,10 @@ export async function runAction_updateStoreValueNumeric(
     store: Writable<number>,
     val: number,
     increment: boolean = false,
+    mult: boolean = false,
 ) {
     if(increment) store.update(v => v + val)
+    else if (mult) store.update(v => v * val)
     else store.set(val)
 }
 

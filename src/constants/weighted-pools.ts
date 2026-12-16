@@ -67,6 +67,25 @@ export const itemPool_healing: WeightedItem<string>[] = [
     // Update when necessary
 ]
 
+export const itemPool_pebbles: WeightedItem<string>[] = [
+    {item: "pebble",                    w: 25},
+    {item: "pebble_blue",               w: 21},
+    {item: "pebble_gold",               w: 17},
+    {item: "pebble_green",              w: 19},
+    {item: "pebble_fire",               w: 15},
+    {item: "pebble_light",              w: 16},
+    {item: "pebble_red",                w: 14},
+    {item: "pebble_cold",               w: 10},
+    {item: "pebble_glitch",             w: 7},
+    {item: "pebble_heavy",              w: 11},
+    {item: "pebble_purple",             w: 8},
+    {item: "pebble_cursed",             w: 9},
+    {item: "pebble_ice",                w: 6},
+    {item: "pebble_osmium",             w: 7},
+    {item: "pebble_anti",               w: 1},
+    {item: "pebble_interdimensional",   w: 4},
+]
+
 export const itemPool_ror2: WeightedItem<string>[] = [
     {item: "bandages",              w: 45},
     {item: "bison_steak",           w: 45},

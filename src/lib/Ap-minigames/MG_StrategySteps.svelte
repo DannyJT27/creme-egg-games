@@ -15,15 +15,15 @@
 
     // -- Config --
     const BASE_MOVES = [1, 3, 5]
-    const BASE_TRACK_LENGTH = 35
+    const BASE_TRACK_LENGTH = 50
     const MOVES_PER_PROMPT = 3      // Each Discord prompt asks for this many moves
-    const WINNER_BONUS = 10
+    const WINNER_BONUS = 5
 
     // Extra moves and a longer track for bigger games. The highest tier that the player count reaches (and every tier
     // below it) applies
     const TIERS = [
-        { minPlayers: 5, extraMove: 7, trackLength: 40 },
-        { minPlayers: 7, extraMove: 9, trackLength: 45 },
+        { minPlayers: 5, extraMove: 7, trackLength: 60 },
+        { minPlayers: 7, extraMove: 9, trackLength: 70 },
     ]
 
     const RULES_POPUP_MS = 50000    // The rules popup closes itself after this, or sooner if it's clicked
