@@ -1,4 +1,4 @@
-/// VERSION 1.1.1 --- 17/12/2026 --- Corruption RNG for Dice + some new content and fixes
+/// VERSION 1.1.1 --- 17/12/2026 --- Corruption RNG for Dice + some new content and fixes ///
 
     Corruption Reg for Dice.
     - Added dice of every missing increment in 2 to 9.
@@ -130,7 +130,7 @@
         - Everything that it did has been replaced by console commands now.
 
 
-/// VERSION 1.1.0 --- 16/12/2026 --- Shop Overhaul Phase 1, Movement Reduction Phase 1, and Minigame Tweaks
+/// VERSION 1.1.0 --- 16/12/2026 --- Shop Overhaul Phase 1, Movement Reduction Phase 1, and Minigame Tweaks ///
 
     Major changes:
     - Minigame Cycle:
@@ -337,84 +337,3 @@
         - Reformatted CHANGELOG.txt to allow minimising version descriptions.
         - Added TODO.txt to .gitignore to avoid leaking anymore spoilers. 
             -- The current version is deleted from the Repo, but still viewable in old commits.
-
-
-/// VERSION 1.0.1 --- 9/12/2026 --- Fixes from playtest (no balance changes yet) ///
-
-    Some fixes and tweaks from problems discovered in the playtests:
-    - Cards:
-        - 'Backtracked' Curse Card no longer allows being pulled in the End.
-        - Havoc Cards are no longer pulled on Bot turns.
-        - Increased odds of a Havoc Effect from 0.4 to 0.6. Future change will make this more dynamic.
-    - Jobs:
-        - 'Savings Investor' Job no longer increases debt when money is negative
-    - Minigames:
-        - 'Balatro' 1P Minigame score required increased from 1600 to 5000. Was previously a guaranteed win and a waste of time.
-        - 'Poker' AP Minigame now applies a 100 point reduction per strike instead of 50.
-        - 'CountdownWords' AP minigame no longer hides letters when revealing player entries.
-    - Status Effects:
-        - Healing Reduction effects now have rounding applied (avoids decimals on health).
-        - 'Collapse' removed from negative status effect pool, as it is the same as end-of-turn damage and shouldn't last multiple turns.
-    - Tiles:
-        - 'Shrine of Blood' Tile no longer stops player due to incorrect ifElse value deleting move action.
-    - Traps:
-        - 'Hypno Shroom' Trap now has rounding applied (avoids decimals on remaining movement)
-    - Misc:
-        - Some description fixes
-
-    Known issues:
-    - 'Crow' Item sometimes refuses to work correctly.
-    - Dimension changing sometimes doesn't save original tile.
-    - Poker Hand Detection has some incorrect bias to hands within hands
-        - e.g. a two pair and a flush is weighted higher than a normal flush no matter what.
-    - 'Strategy Steps' is a very long minigame that will need rebalancing.
-    - 'Incoordination' has an inconsistency in the distance detection system.
-
-    Also, this change included some tweaks to allow the game to be uploaded to GitHub, including the creation of players.ts
-
-
-/// VERSION 1.0 --- 27/11/2026 --- Initial playtest build for 28+29th November 2026 ///
-
-    First "full" version of the game used for testing with players. Had it's ups and downs after two 6 hour sessions with 5 players each.
-    Initial stats:
-    - Cards:
-        - 103 Cards
-        - Distribution: blessing: 15, curse: 33, cataclysm: 19, havoc: 21, voice: 15.
-    - Diagnosis:
-        - Distribution: good: 4, bad: 10, extreme: 7.
-    - Events:
-        - 18 Global Events
-        - 13 Map Section Limited Events
-    - Items:
-        - 190 Shop Items
-        - Distribution: common: 30, uncommon: 37, rare: 46, epic: 46, legendary: 31.
-    - Map:
-        - 10 total Map Sections, including 5 filler sections: ["desert", "casino", "backrooms", "twilight", "glass"].
-    - Minigames:
-        - 6 1P Minigames
-        - 11 AP Minigames
-        - No 2P Minigames yet.
-    - Tiles:
-        - 117 Tile Types
-    - Traps:
-        - 13 Traps
-
-    Review of gameplay, with problems and proposed solutions:
-
-    Problem: Long sessions, stretching to nearly 6 hours.
-    Fix: Smaller map, shorten some minigames.
-
-    Problem: Some players got stuck with many turns of nothing happening. Others zoomed ahead after buying everything in a shop.
-    Fix: Change shop to be smaller and given every turn.
-
-    Problem: Movement is incredibly overtuned, with the clear meta being dice spam (for the case of the large map)
-    Fix: Reduce movement across the board, make dice rarer and limit equipped dice.
-
-    Problem: Very little fighting occured due to players being too spread out.
-    Fix: Like before, reduce movement a lot, then increase spawn point frequency to incentivise it more.
-
-    Problem: Debt is inescapable.
-    Fix: Events to help with it, such as bank loans. Also remove %-based -money and make job switching easier?
-
-    Problem: Turns take too long with lots of items to use.
-    Fix: Inventory size limit.
