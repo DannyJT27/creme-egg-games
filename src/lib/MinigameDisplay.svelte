@@ -20,6 +20,7 @@
     import MG_Coordinates from './Ap-minigames/MG_Coordinates.svelte'
     import MG_ImposterCategories from './Ap-minigames/MG_ImposterCategories.svelte'
     import MG_Poker from './Ap-minigames/MG_Poker.svelte'
+    import MG_FiveCardPoker from './Ap-minigames/MG_FiveCardPoker.svelte'
 
     // Register each minigame's component 
     const MINIGAME_COMPONENTS: Partial<Record<MinigameRef, Component>> = {
@@ -41,6 +42,7 @@
         limbo_keys_ffa:                 MG_LimboKeysAll,
         luggage_restrictions:           MG_LuggageRestrictions,
         poker:                          MG_Poker,
+        poker_five:                     MG_FiveCardPoker,
         russian_royale_rng:             MG_RussianRoyaleBoth, // With config
         russian_royale_loaded:          MG_RussianRoyaleBoth, // With config
         strategy_steps:                 MG_StrategySteps,

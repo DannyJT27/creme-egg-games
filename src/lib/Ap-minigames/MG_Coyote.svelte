@@ -5,7 +5,7 @@
     import CharacterSprite from '../CharacterSprite.svelte';
     import MinigameBG from '../minigame-components/MinigameBG.svelte';
     import { closeMinigameDisplay, minigameRoundResult, minigamePlayers, minigameCurrentTurnChar, practiceModeOn, minigameCurrentRoundNum } from '../../store/store'
-    import { multipleElementsFromBalancedList } from '../../helpers/rng';
+    import { randomMultipleElementsFromBalancedList } from '../../helpers/rng';
     import type { GameCharacter, PlayingCard } from '../../types/types';
     import DeckDisplay from '../minigame-components/DeckDisplay.svelte';
     import PlayingCardDisplay from '../minigame-components/PlayingCardDisplay.svelte';
@@ -177,7 +177,7 @@
         if (state.players.length === 0) return
 
         // One card per player (the balanced list shares the deck out evenly, so cards only repeat once all have been used)
-        const drawnCards = multipleElementsFromBalancedList(COYOTE_DECK, state.players.length + 1)
+        const drawnCards = randomMultipleElementsFromBalancedList(COYOTE_DECK, state.players.length + 1)
         state.playerCards = drawnCards.slice(1)
         state.spareCard = drawnCards[0] // The spare card is used when the ? card is drawn
 

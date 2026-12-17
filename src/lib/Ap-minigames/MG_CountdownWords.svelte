@@ -9,7 +9,7 @@
     import { fly } from 'svelte/transition'
     import { closeMinigameDisplay, minigameRoundResult, minigamePlayers, practiceModeOn, minigameCurrentRoundNum } from '../../store/store'
     import { sendUserMessage, getRecentUserMessages, DISCORD_SECTION_LINE_BREAK } from '../../helpers/discord/discord-utils'
-    import { randomWholeNumberRange, singleElementFromWeightedList, singleElementFromBalancedList, randomNumberRange } from '../../helpers/rng';
+    import { randomWholeNumberRange, randomSingleElementFromWeightedList, randomSingleElementFromBalancedList, randomNumberRange } from '../../helpers/rng';
     import type { GameCharacter, WeightedItem } from '../../types/types';
     import { addMusic, removeMusic } from '../../helpers/music';
     import { playSoundEffect } from '../../helpers/sfx-audio';
@@ -173,7 +173,7 @@
     function pickLetter(kind: LetterKind): string {
         return kind === 'vowel'
             ? VOWELS[randomWholeNumberRange(0, VOWELS.length - 1)]
-            : singleElementFromWeightedList(CONSONANTS)
+            : randomSingleElementFromWeightedList(CONSONANTS)
     }
 
     // The current picker chooses a vowel or a consonant. The letter itself stays hidden until all nine are in
@@ -185,7 +185,7 @@
 
         if (state.slots.length < TOTAL_LETTERS) {
             const name = state.pickers[state.slots.length].display.displayName
-            state.message = singleElementFromBalancedList([
+            state.message = randomSingleElementFromBalancedList([
                 `${name}, would you like to add a vowel or a consonant?`,
                 `... and then ${name}, a vowel or a consonant?`,
                 `Now, ${name}, would you like a vowel or a consonant?`,
@@ -288,7 +288,7 @@
             if (!(await wait(PLAYER_INTRO_MS))) return
 
             if (state.results[i].words.length === 0) {
-                state.message = singleElementFromBalancedList([
+                state.message = randomSingleElementFromBalancedList([
                     `${name} didn't send me a single word!`,
                     `${name}? Hello? You there?`,
                     `${name}... what? Nothing? You got nothing!?`,
@@ -329,21 +329,21 @@
                 `${word}... again? Didn't you just say that, ${name}?`,
             ][wordIndex % 2] // ensures non-repeat
         } else if (word.length > 9) {
-            state.message = singleElementFromBalancedList([
+            state.message = randomSingleElementFromBalancedList([
                 `${word}? I'm already seeing a bit too many letters there...`,
                 `${word}? You've made a ${word.length} letter word with the 9 given letters?`,
                 `${word} is a bit too long, don't you think?`,
                 `${word} seems to have too many letters to be valid.`,
             ])
         } else if (!canMakeWord(word)) {
-            state.message = singleElementFromBalancedList([
+            state.message = randomSingleElementFromBalancedList([
                 `${word}? Some of those letters aren't available!`,
                 `${word}? Did you even read the available letters?`,
                 `${word} isn't actually possible to spell with only the given letters...`,
                 `${word}? Maybe check the given letters again...`,
             ])
         } else if (!isDictionaryWord(word)) {
-            state.message = singleElementFromBalancedList([
+            state.message = randomSingleElementFromBalancedList([
                 `${word}... the dictionary doesn't seem to have that one.`,
                 `${word}. Dictionary corner, do we have that? No? Well then...`,
                 `${word}? Never heard of that before... must not be an actual word.`,
@@ -354,23 +354,23 @@
 
             // These cases all accept it
             if (word.length === 1) {
-                state.message = singleElementFromBalancedList([
+                state.message = randomSingleElementFromBalancedList([
                     `${word}? Just ${word}? That's it?`,
                     `${word}... a singular letter. Alright then.`,
                 ])
             } else if (word.length < 4) {
-                state.message = singleElementFromBalancedList([
+                state.message = randomSingleElementFromBalancedList([
                     `${word}? Well I guess it's good to have a safety.`,
                     `${word}... surely there's better than that but alright.`,
                 ])
             } else if (word.length === 9) {
-                state.message = singleElementFromBalancedList([
+                state.message = randomSingleElementFromBalancedList([
                     `${word}! Phenomenal! That'll be double points for the 9 letter.`,
                     `${word}... unbelievable. It's accepted, too. That's 18 points right there.`,
                 ])
             } else {
                 // Average words
-                state.message = singleElementFromBalancedList([
+                state.message = randomSingleElementFromBalancedList([
                     `${word}. Great stuff.`,
                     `${word}. That's a good one.`,
                     `${word}. I got that one too, so it must be right.`,

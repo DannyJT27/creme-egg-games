@@ -1,8 +1,8 @@
 import { accessCharListReg, accessCurrentLoopChar, accessCurrentTurnChar, accessFullCharList, accessMovementsRemainingReg, accessRngRangeRegisterVal, accessTrapNumVals, accessTrapReg } from "../helpers/action-utils/action-register-access"
 import { chList_alive, chList_notThisTurn, chList_onTile } from "../helpers/action-utils/list-filters"
-import { runAction_alert, runAction_overlay, runAction_damage, runAction_editCharacterItemList, runAction_effect, runAction_endTurn, runAction_heal, runAction_ifElse_condition, runAction_ifElse_currentTurnCharIs, runAction_ifElse_hasMoved, runAction_loadReg_charList, runAction_loadReg_movementsRemainingUpdate, runAction_loadReg_rollRangeRng, runAction_loopGen_charList, runAction_message, runAction_money, runAction_printToConsole, runAction_sound, runAction_teleport, runAction_dimension } from "../helpers/actions"
-import { randomNumberRange, randomWholeNumberRange, singleElementFromBalancedList } from "../helpers/rng"
-import { MapDimension, type Item, type TrapType } from "../types/types"
+import { runAction_alert, runAction_overlay, runAction_damage, runAction_editCharacterItemList, runAction_effect, runAction_endTurn, runAction_heal, runAction_ifElse_condition, runAction_ifElse_currentTurnCharIs, runAction_ifElse_hasMoved, runAction_loadReg_charList, runAction_loadReg_movementsRemainingUpdate, runAction_loadReg_rollRangeRng, runAction_loopGen_charList, runAction_message, runAction_money, runAction_sound, runAction_teleport, runAction_dimension } from "../helpers/actions"
+import { randomNumberRange, randomWholeNumberRange, randomSingleElementFromBalancedList } from "../helpers/rng"
+import { MapDimension, type TrapType } from "../types/types"
 
 // Definition of all Tile Types available
 // h_(trap) means hidden, being used for events rather than being actual traps
@@ -52,8 +52,8 @@ export const TRAP_TYPES = {
                 () => runAction_message("You took ?DMG[" + accessTrapNumVals().damage * 111 + " Damage]."),
             // FALSE v
                 () => runAction_sound("damage_taken", 0.4, 0.6),
-                () => runAction_loadReg_charList([singleElementFromBalancedList(chList_alive(true, chList_notThisTurn()))]),
-                () => runAction_damage(accessCurrentTurnChar(), singleElementFromBalancedList(chList_alive(true, chList_notThisTurn())), accessTrapNumVals().damage, "$name was ?DEEPRED[collateral damage] after $culprit stepped on a butterfly."),
+                () => runAction_loadReg_charList([randomSingleElementFromBalancedList(chList_alive(true, chList_notThisTurn()))]),
+                () => runAction_damage(accessCurrentTurnChar(), randomSingleElementFromBalancedList(chList_alive(true, chList_notThisTurn())), accessTrapNumVals().damage, "$name was ?DEEPRED[collateral damage] after $culprit stepped on a butterfly."),
                 () => runAction_message("You dealt ?DMG[" + accessTrapNumVals().damage + " Damage] to " + accessCharListReg()[0].display.displayName + " through a series of unknown, potentially related events.", accessCharListReg()[0]),
         ],
     },

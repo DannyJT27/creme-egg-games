@@ -1,7 +1,7 @@
 // Stores weighted pools for specific use cases
 
-import type { ItemRarity, PlayingCard, RegisterValues, StatusEffectTypeOverrides, WeightedItem } from "../types/types";
-import { ALL_ITEMS, type ItemTypeRef } from "./items";
+import type { ItemRarity, RegisterValues, StatusEffectTypeOverrides, WeightedItem } from "../types/types";
+import { ALL_ITEMS } from "./items";
 
 // ITEM POOLS
 // These do NOT take any consideration of item rarity or item weight modifiers. Only the weights specified here are considered for the use cases.
@@ -100,7 +100,8 @@ export const itemPool_ror2: WeightedItem<string>[] = [
     {item: "rusted_key",            w: 30},
     {item: "wungus",                w: 30},
     {item: "dark_alchemy",          w: 18},
-    {item: "eulogy_zero",           w: 12}, // Slightly rarer cuz lunar
+    {item: "effigy_of_grief",       w: 12}, // Slightly rarer cuz lunar
+    {item: "eulogy_zero",           w: 12}, // ^^^
     {item: "gesture",               w: 12}, // ^^^
     {item: "mercurial_rachis",      w: 12}, // ^^^
     {item: "mocha",                 w: 18},

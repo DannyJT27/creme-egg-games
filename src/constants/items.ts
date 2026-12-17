@@ -1,10 +1,10 @@
 import { generateDiceItemFrame, preconditionEval, waitSeconds } from "../helpers/action-utils/action-utils"
-import { accessBotCharReg, accessCharListReg, accessChoiceRegisterIndex, accessCurrentItemOwner, accessCurrentLoopChar, accessCurrentLoopPlayingCard, accessCurrentLoopTile, accessCurrentTurnChar, accessDamageDealtReg, accessDialogueCurrentLine, accessDiceReg, accessDroppedItemsTrapList, accessFullCharList, accessItemChoiceRegisterItem, accessItemListReg, accessItemNumVals, accessItemReg, accessItemStrVals, accessMinigameResults, accessNumValueReg, accessPlayingCardChoiceReg, accessPlayingCardDeck, accessPlayingCardListReg, accessPrecondItemNumVals, accessPrecondItemStrVals, accessRngRangeRegisterVal, accessTileChoiceRegisterTile, accessTileListReg, accessTurnNum } from "../helpers/action-utils/action-register-access"
-import { chList_alive, chList_inDimension, chList_notChar, chList_notThisTurn, chList_players, chList_withinDist, chListSort_furthest, chListSort_randomise, chListSort_reverseOrder, chListTemplate_aliveNearToChar, tlList_adjacent, tlList_inDimension, tlList_notTile, tlList_unlocked, tlList_withinDist, tlList_xPosGreaterThan, tlList_xPosGreaterThanValue, tlListJoin_addTile, tlListJoin_twoLists } from "../helpers/action-utils/list-filters"
-import { runAction_alert, runAction_card, runAction_choice, runAction_choiceItem, runAction_choiceTile, runAction_cleanseCategoryEffects, runAction_cleanseEffect, runAction_overlay, runAction_damage, runAction_editCharacterDiceList, runAction_editCharacterItemList, runAction_editDiceModifiers, runAction_editDiceValues, runAction_effect, runAction_endTurn, runAction_heal, runAction_ifElse_chance, runAction_ifElse_charHasEffect, runAction_ifElse_condition, runAction_itemCorrupt, runAction_loadReg_charList, runAction_loadReg_itemList, runAction_loadReg_newDice, runAction_loadReg_numValueReg, runAction_loadReg_rollRangeRng, runAction_loopGen_charList, runAction_loopGen_number, runAction_loopGen_tileList, runAction_maxHealth, runAction_message, runAction_money, runAction_randomItemUse, runAction_randomItemUse_ACYCLIC, runAction_scrollToCharacter, runAction_sound, runAction_teleport, runAction_trap, runAction_varianceFactor, runAction_volumeGlobal, runAction_waitSeconds, runAction_overlayRemoval, runAction_updateSpawn, runAction_job, runAction_loadReg_newItem_ACYCLIC, runAction_printToConsole, runAction_shop, runAction_dialogueLine, runAction_dialogueClose, runAction_bot, runAction_editDiceTurns, runAction_minigame, runAction_itemEditRegs, runAction_healthSet, runAction_diagnosis, runAction_trapDurabilityDecrement, runAction_event, runAction_tileTypeUpdate, runAction_tileReactivityUpdate, runAction_tileHide, runAction_loadActionsToRunInstantly, runAction_music, runAction_loadReg_tileList, runAction_playingCardReplace, runAction_loadReg_playingCardList, runAction_loopGen_playingCardList, runAction_choicePlayingCard, runAction_playingCardAdd, runAction_dimension, runAction_discordMessagePlayer, runAction_effectFromWeightedPoolItem_ACYCLIC, runAction_updateStoreValue } from "../helpers/actions"
-import { botSpawnConditions, canDiceHaveModifier, charCorruptableItems, charHasEffect, filterUsableItems, generateNewItem, getCharFromId, getCharFromRef, getDiceTypeStreamlinedWeightedList, getDiceTypeWeightedList, getFullDiceName, isCharAlive, isCharInDimension, isCharInFirst, isCharsCurrentTurn, isItemCorruptable, isUniqueItemPresent, isUniqueItemPresent_ACYCLIC } from "../helpers/char-utils"
-import { getTileDimension, getTileFromId, getTileGlobalXPos, tileEuclideanDistance } from "../helpers/map-utils"
-import { hitChance, multipleElementsFromBalancedList, multipleElementsFromWeightedList, randomItemSelectionFromWeightedPool, randomNumberRange, randomShuffleList, randomSingleItemRefFromWeightedPool, randomSingleItemRefFromWeightedPool_ACYCLIC, randomWholeNumberRange, singleElementFromBalancedList, singleElementFromWeightedList } from "../helpers/rng"
+import { accessBotCharReg, accessCharListReg, accessChoiceRegisterIndex, accessCurrentItemOwner, accessCurrentLoopChar, accessCurrentLoopPlayingCard, accessCurrentLoopTile, accessCurrentTurnChar, accessDamageDealtReg, accessDialogueCurrentLine, accessDiceReg, accessDroppedItemsTrapList, accessFullCharList, accessItemChoiceRegisterItem, accessItemListReg, accessItemNumVals, accessItemReg, accessItemStrVals, accessLastCardPulledReg, accessMinigameResults, accessNumValueReg, accessPlayingCardChoiceReg, accessPlayingCardDeck, accessPlayingCardListReg, accessPrecondItemNumVals, accessPrecondItemStrVals, accessRngRangeRegisterVal, accessTileChoiceRegisterTile, accessTileListReg, accessTurnNum } from "../helpers/action-utils/action-register-access"
+import { chList_alive, chList_inDimension, chList_notChar, chList_notThisTurn, chList_players, chList_withinDist, chList_xPosGreaterThan, chListSort_furthest, chListSort_randomise, chListTemplate_aliveNearToChar, tlList_adjacent, tlList_inDimension, tlList_notTile, tlList_unlocked, tlList_withinDist, tlList_xPosGreaterThanValue, tlListJoin_addTile, tlListJoin_twoLists } from "../helpers/action-utils/list-filters"
+import { runAction_alert, runAction_card, runAction_choice, runAction_choiceItem, runAction_choiceTile, runAction_cleanseCategoryEffects, runAction_cleanseEffect, runAction_overlay, runAction_damage, runAction_editCharacterDiceList, runAction_editCharacterItemList, runAction_editDiceModifiers, runAction_editDiceValues, runAction_effect, runAction_endTurn, runAction_heal, runAction_ifElse_chance, runAction_ifElse_charHasEffect, runAction_ifElse_condition, runAction_itemCorrupt, runAction_loadReg_charList, runAction_loadReg_itemList, runAction_loadReg_newDice, runAction_loadReg_numValueReg, runAction_loadReg_rollRangeRng, runAction_loopGen_charList, runAction_loopGen_number, runAction_loopGen_tileList, runAction_maxHealth, runAction_message, runAction_money, runAction_randomItemUse_ACYCLIC, runAction_sound, runAction_teleport, runAction_trap, runAction_varianceFactor, runAction_volumeGlobal, runAction_waitSeconds, runAction_overlayRemoval, runAction_updateSpawn, runAction_job, runAction_loadReg_newItem_ACYCLIC, runAction_shop, runAction_dialogueLine, runAction_dialogueClose, runAction_bot, runAction_editDiceTurns, runAction_minigame, runAction_itemEditRegs, runAction_healthSet, runAction_trapDurabilityDecrement, runAction_event, runAction_tileTypeUpdate, runAction_tileReactivityUpdate, runAction_tileHide, runAction_loadActionsToRunInstantly, runAction_music, runAction_loadReg_tileList, runAction_playingCardReplace, runAction_loadReg_playingCardList, runAction_loopGen_playingCardList, runAction_choicePlayingCard, runAction_playingCardAdd, runAction_discordMessagePlayer, runAction_effectFromWeightedPoolItem_ACYCLIC, runAction_voiceRule, runAction_updateStoreValueNumeric, runAction_insertCharacterToNextTurn } from "../helpers/actions"
+import { botSpawnConditions, canDiceHaveModifier, charCorruptableItems, charHasEffect, filterUsableItems, getDiceTypeStreamlinedWeightedList, getDiceTypeWeightedList, getFullDiceName, isCharAlive, isCharInDimension, isCharInFirst, isCharsCurrentTurn, isItemCorruptable, isUniqueItemPresent_ACYCLIC } from "../helpers/char-utils"
+import { getTileDimension, getTileGlobalXPos, tileEuclideanDistance } from "../helpers/map-utils"
+import { hitChance, randomMultipleElementsFromBalancedList, randomItemSelectionFromWeightedPool, randomNumberRange, randomShuffleList, randomSingleItemRefFromWeightedPool_ACYCLIC, randomWholeNumberRange, randomSingleElementFromBalancedList, randomSingleElementFromWeightedList } from "../helpers/rng"
 import { MapDimension, type ItemRarity, type ItemType, type Precondition } from "../types/types"
 import { DICE, type DiceModifierRef, type DiceTypeRef } from "./dice"
 import { DECK_CARD_MINIMUM, DECK_RANK_TOTAL_MINIMUM, IMMORTAL_MOVEMENT_CAP } from "./game-config"
@@ -14,6 +14,7 @@ import { computeEffectiveValue_chance } from "../helpers/action-utils/action-val
 import { ALL_BOT_CHARS, ALL_DIALOGUE_CHARS } from "./characters"
 import { generateNewPlayingCard, getDeckSize, getLowestTotalCardRanks, getNumberOfSuitInDeck } from "../helpers/play-card-utils"
 import { minigamePoolGenFromHistory } from "../helpers/minigame-utils"
+import { playerTurnsUntilNextMinigame } from "../store/store"
 
 // Guaranteed preconditions
 const NO_COND : Precondition = () => preconditionEval(true)
@@ -46,7 +47,7 @@ export const ALL_ITEMS = {
                 accessCurrentItemOwner(), 
                 "all_players",
                 undefined,
-                ["russian_royale_rng", "limbo_keys_ffa", "poker"]
+                ["russian_royale_rng", "poker_five", "poker"]
             ),
         ],
     },
@@ -123,7 +124,7 @@ export const ALL_ITEMS = {
             () => runAction_sound("teleport", 1, 1),
             () => runAction_loopGen_charList(accessFullCharList(), 1),
             // LOOP v
-                () => runAction_teleport(accessCurrentLoopChar(), 0, false, "teleport", singleElementFromBalancedList(tlList_notTile(accessCurrentLoopChar().onTile)))
+                () => runAction_teleport(accessCurrentLoopChar(), 0, false, "teleport", randomSingleElementFromBalancedList(tlList_notTile(accessCurrentLoopChar().onTile)))
         ],
     },
 
@@ -187,7 +188,7 @@ export const ALL_ITEMS = {
                 () => runAction_editCharacterItemList(accessCurrentItemOwner(), accessItemReg()),
                 () => runAction_message("You have gained a " + accessItemReg().type.info.name + ".", undefined, accessItemReg()),
             () => runAction_sound("pack_open", 0.3, randomNumberRange(1.2, 1.5)),
-            () => runAction_loadReg_newDice(singleElementFromWeightedList(getDiceTypeWeightedList()), "random"),
+            () => runAction_loadReg_newDice(randomSingleElementFromWeightedList(getDiceTypeWeightedList()), "random"),
             () => runAction_loadReg_newItem_ACYCLIC("dice_random", {}, hitChance(computeEffectiveValue_chance(accessNumValueReg(), accessCurrentItemOwner())), accessDiceReg()),
             () => runAction_editCharacterItemList(accessCurrentItemOwner(), accessItemReg()),
             () => runAction_message("You have gained a " + accessItemReg().type.info.name + ".", undefined, accessItemReg()),
@@ -346,7 +347,7 @@ export const ALL_ITEMS = {
         actionsOnUse: [
             () => runAction_sound("movementfx", 0.5, 1.5),
             () => runAction_alert("Dice equipped!", {cols: ['#ffffff', '#ac9ab4'], dir: 77}),
-            () => runAction_loadReg_newDice(singleElementFromWeightedList(getDiceTypeStreamlinedWeightedList()), "random", accessItemNumVals().turns),
+            () => runAction_loadReg_newDice(randomSingleElementFromWeightedList(getDiceTypeStreamlinedWeightedList()), "random", accessItemNumVals().turns),
             () => runAction_editCharacterDiceList(accessCurrentItemOwner(), accessDiceReg()),
             () => runAction_message("You've equipped a " + getFullDiceName(accessDiceReg()), undefined, generateDiceItemFrame(accessDiceReg())),
         ],
@@ -394,159 +395,6 @@ export const ALL_ITEMS = {
             () => runAction_cleanseEffect(accessCurrentItemOwner(), "blindness"),
             () => runAction_overlayRemoval("blindness")
         ],
-    },
-
-    genesisterminal: {
-        // Appearance:
-        ref: "genesisterminal", rarity: "common", info: {name: "Sealed Genesis Terminal",
-        description: "$nreg_items ?RARE[Items] will be offered ?TURN[one at a time] to buy at ?MONEY[Half Price] plus a ?NRANGE[(90 -> 110)]?MONEY[% price modifier]." + 
-            "\nYou can only buy one Item. If you deny all of them, you will take ?DMG[8 Damage]."},
-
-        // Shop Details:
-        cost: 0.7, weightModifier: 0.8,
-        unique: false,
-
-        // Behaviour:
-        startDurability: 1,
-        regs: {numRegs: {items: 5}},
-        numRegRngs: {
-            items: {min: 6, max: 15, luck: -1},
-            //priceMult: {min: 0.5, max: 0.9, dec: 2}, <- I was originally going to have this, but Item generation overrides the ItemReg and removes its existence
-        },
-        useCondition: () => preconditionEval( 
-            // This somewhat makes sense but also prevents random item cast during puzzle box since its a lot of actions.
-            // It's also anti-bot.
-            !charHasEffect(accessCurrentItemOwner(), "stupidity") && 
-            !charHasEffect(accessCurrentItemOwner(), "stupidity_instant_other_choice_hidden") && 
-            !charHasEffect(accessCurrentItemOwner(), "stupidity_instant_tile_choice_hidden") &&
-            accessCurrentItemOwner().money > 1 // Ensure they can potentially afford something
-        ),
-        actionsOnUse: [
-            () => runAction_sound("ding", 0.5, 1.5),
-            () => runAction_dialogueLine("Got some offers for ya'. I've got other buyers though, so one final deal's the most you'll get. Take a look.", ALL_DIALOGUE_CHARS["number_k"]),
-            // To simulate a numbered loop that can break early, an ifElse is used to conditionally queue the loop's contents.
-            () => runAction_loadReg_numValueReg(accessItemNumVals().items), // Tracks number of deals remaining
-            () => runAction_loopGen_number(accessItemNumVals().items, 3),
-            // LOOP v
-                // First, decrement Items remaining no matter what.
-                () => runAction_loadReg_numValueReg(accessNumValueReg() - 1),
-                // Now check if it's negative. In the case that a deal is made early, it will be set to -1 (-2 after above decrement).
-                () => runAction_ifElse_condition(accessNumValueReg() >= 0, 1, 0),
-                // TRUE v
-                    // Here, we use the wrapper runAction_loadActionsToRunInstantly to store the hefty contents of each loop.
-                    // Makes things easier to debug + reduces the amount of actions being removed after taking a deal early.
-                    // The full contents of this one action is the entire process for a single item being offered.
-                    () => runAction_loadActionsToRunInstantly([
-                        // Choose random dialogue line
-                        () => runAction_dialogueLine(singleElementFromBalancedList([
-                            "This one's yours if you want it. If not, your loss.",
-                            "I think you'll like this.",
-                            "This one's got your name all over it.",
-                            "There's high demand for stuff like this so I'd consider taking this chance.",
-                            "This is the lowest I'll go for one of these... at least for now.",
-                            "I'd consider myself lucky for being offered something like this.",
-                            "How about this?",
-                            "Let's see what I have in stock...",
-                            "I'll throw out a random one real quick.",
-                            "I'm interested to hear your thoughts on this one.",
-                            "This one's a good deal if you ask me.",
-                        ].filter(s => s !== accessDialogueCurrentLine())), ALL_DIALOGUE_CHARS["number_k"]),
-                        () => runAction_dialogueClose(),
-                        // Generate the Item and the price tag. Item gen uses non-streamlined for balancing (and to be similar to actual CS terminal)
-                        () => runAction_sound("pack_open", 0.5, randomNumberRange(0.8, 1.2)),
-                        () => runAction_loadReg_newItem_ACYCLIC(
-                            randomSingleItemRefFromWeightedPool_ACYCLIC(getStreamlinedFullItemPoolWithRarityWeightings().filter(i => i.item !== "genesisterminal")), 
-                            {}, 
-                            hitChance(computeEffectiveValue_chance(0.05, accessCurrentItemOwner()) // 5% chance to corrupt
-                        )),
-                        () => runAction_loadReg_rollRangeRng(accessCurrentItemOwner(), 90, 110, 10), // For RNG price multiplier
-                        // Show Item offer in a message before giving choice to buy
-                        () => runAction_message(
-                            "Number K is offering this '" + accessItemReg().type.info.name + "' for ?MONEY[$" + 
-                            // Price calc (note that the *100 pre round isn't needed due to accessRngRangeRegisterVal):
-                            (Math.round(accessItemReg().type.cost * 0.5 /* half price */ * accessRngRangeRegisterVal()) / 100) + "].",
-                            undefined, 
-                            accessItemReg()
-                        ),
-                        () => runAction_choice(
-                            "Purchase the " + accessItemReg().type.info.name + " for ?MONEY[$" + (Math.round(accessItemReg().type.cost * 0.5 * accessRngRangeRegisterVal()) / 100) + "]?",
-                            [
-                                // YES - Changes depending on whether the player can afford it
-                                "Yes.\n" + 
-                            
-                                "\n<i>?RESULT[- Results: -]</i>\n" + (
-                                    accessCurrentItemOwner().money >= (Math.round(accessItemReg().type.cost * 0.5 * accessRngRangeRegisterVal()) / 100)
-                                    ? (
-                                        "-?MONEY[$" + (Math.round(accessItemReg().type.cost * 0.5 * accessRngRangeRegisterVal()) / 100) + "].\n" + 
-                                        "Gain " + accessItemReg().type.info.name + "."
-                                    )
-                                    : (
-                                        "?DEEPRED[You do not have enough] ?MONEY[Money] ?DEEPRED[to afford this] ?RARE[Item]?DEEPRED[.] 'No' will be selected instead."
-                                    )
-                                ),
-                            
-                                // NO - Changes depending on how many offers are left
-                                "No.\n" + 
-                                
-                                "\n<i>?RESULT[- Results: -]</i>\n" + (
-                                    accessNumValueReg() == 0
-                                    ? (
-                                        "?DEEPRED[This tablet will explode.] Take ?DMG[8 Damage]."
-                                    )
-                                    : (
-                                        "Move onto the next offer.\n" + 
-                                        "?TURN[" + accessNumValueReg() + " offer" + (accessNumValueReg() == 1 ? "" : "s") + " remaining]."
-                                    )
-                                ),
-                            ]
-                        ),
-                        // Finally, analyse the choice made and act based off it.
-                        () => runAction_ifElse_condition(accessChoiceRegisterIndex() === 0, 6, 0), // Check if player chose yes
-                        // TRUE v
-                            // If player selected yes, it then checks whether they can actually afford the Item.
-                            () => runAction_ifElse_condition(accessCurrentItemOwner().money >= (Math.round(accessItemReg().type.cost * 0.5 * accessRngRangeRegisterVal()) / 100), 4, 1),
-                            // TRUE v
-                                // This is where the purchase is actually made. Take the money and give the item, then indicate the offer has been taken.
-                                () => runAction_sound("money", 0.8, 1.2),
-                                () => runAction_money(accessCurrentItemOwner(), 0 - (Math.round(accessItemReg().type.cost * 0.5 * accessRngRangeRegisterVal()) / 100)),
-                                () => runAction_editCharacterItemList(accessCurrentItemOwner(), accessItemReg(), false, true),
-                                () => runAction_loadReg_numValueReg(-1), // Indicates offer has been taken
-                                // The rest of the 'offer made' logic is outside of this loop
-                            // FALSE v
-                                // Displays some custom dialogue, then also just does nothing
-                                () => runAction_dialogueLine(accessNumValueReg() === 0
-                                    ? "My final offer... and you can't even afford it." // Just for consistency
-                                    : singleElementFromBalancedList([
-                                        "Nice try. I'll offer something cheaper.",
-                                        "On second thought, let me find something more in your tax bracket.",
-                                        "Maybe I was a bit overconfident there. Let's look at something else.",
-                                    ]
-                                ), ALL_DIALOGUE_CHARS["number_k"]), // No need to close after since it goes straight to another dialogue line.
-                        // FALSE v
-                            // If the player selected no, just do nothing and skip to the next Item
-                    ]),
-                // FALSE v
-                // Do nothing when false, meaning the loop just skips and does nothing until its done
-            // LOOP ends here.
-            // Now we just check the outcome through numValueReg. If it's 0, no offer was taken
-            () => runAction_ifElse_condition(accessNumValueReg() === 0, 7, 5),
-            // TRUE v
-                () => runAction_dialogueLine("What a waste of time for both of us, eh?"),
-                () => runAction_dialogueLine("I'll see you around. Or not."),
-                () => runAction_dialogueLine("Oh right, about the compute-", ALL_DIALOGUE_CHARS["number_k"], true), // Instant close, no need for dialogueClose
-                () => runAction_overlay("terminalselfdestruct", "#e8a03b", 0.7, 10, 10, 500),
-                () => runAction_sound("explosion", 0.5, 1.8),
-                () => runAction_damage(accessCurrentItemOwner(), accessCurrentItemOwner(), 8, "$name had a computer ?DEEPRED[self destruct] in their face."),
-                () => runAction_message("The terminal self-destructed and dealt ?DMG[8 Damage] to you."),
-            // FALSE v
-                // An Item was bought
-                () => runAction_dialogueLine("A pleasure doing business with you. Make sure you throw this computer away. Fast."),
-                () => runAction_dialogueLine("Seriously. It's about to expl-", ALL_DIALOGUE_CHARS["number_k"], true),
-                () => runAction_overlay("terminalselfdestruct", "#e8a03b", 0.4, 10, 10, 500),
-                () => runAction_sound("explosion", 0.3, 1.7),
-                () => runAction_waitSeconds(0.2),
-        ],
-        // All that for a common item bro...
     },
 
     heart_fragment: {
@@ -863,6 +711,32 @@ export const ALL_ITEMS = {
         ],
     },
 
+    riff_raff: {
+        // Appearance:
+        ref: "riff_raff", rarity: "common", info: {name: "Riff-Raff",
+        description: "Gain $nreg_items random ?COMMON[Common] Items."},
+
+        // Shop Details:
+        cost: 6, weightModifier: 0.8,
+        unique: false,
+
+        // Behaviour:
+        startDurability: 1,
+        regs: {numRegs: {items: 2}},
+        numRegRngs: {
+            items: {min: 2, max: 6, luck: -2},
+        },
+        useCondition: NO_COND,
+        actionsOnUse: [
+            () => runAction_loopGen_number(accessItemNumVals().items ?? 2, 4),
+            // LOOP v
+                () => runAction_sound("pack_open", 0.3, randomNumberRange(1.2, 1.5)),
+                () => runAction_loadReg_newItem_ACYCLIC(randomSingleItemRefFromWeightedPool_ACYCLIC(getFullItemPoolWithRarityWeightings(false, false, ["epic", "legendary", "rare", 'uncommon'])), {}, hitChance(computeEffectiveValue_chance(accessNumValueReg(), accessCurrentItemOwner()))),
+                () => runAction_editCharacterItemList(accessCurrentItemOwner(), accessItemReg()),
+                () => runAction_message("You have gained a " + accessItemReg().type.info.name + ".", undefined, accessItemReg()),
+        ],
+    },
+
     roll_of_pennies: {
         // Appearance:
         ref: "roll_of_pennies", rarity: "common", info: {name: "Roll of Pennies",
@@ -1045,7 +919,7 @@ export const ALL_ITEMS = {
     queens_gland: {
         // Appearance:
         ref: "queens_gland", rarity: "common", info: {name: "Queen's Gland",
-        description: "?METAL[Summon] a Beetle Guard with $nreg_diceCount D4s that does ?DEEPRED[nothing of use] and perishes after ?TURN[$nreg_turns Turns].",
+        description: "?METAL[Summon] a Beetle Guard with $nreg_diceCount D$nreg_diceRange's that does ?DEEPRED[nothing of use] and perishes after ?TURN[$nreg_turns Turns].",
         quip: "It's just like the actual game."},
 
         // Shop Details:
@@ -1054,9 +928,10 @@ export const ALL_ITEMS = {
 
         // Behaviour:
         startDurability: 1,
-        regs: {numRegs: {diceCount: 2, turns: 5}},
+        regs: {numRegs: {diceCount: 2, diceRange: 4, turns: 5}},
         numRegRngs: {
             diceCount: {min: 2, max: 6, luck: -1},
+            diceRange: {min: 2, max: 10, luck: 2}, // Fine to be higher since its on the bot
             turns: {min: 3, max: 10, luck: -1},
         },
         useCondition: () => preconditionEval(
@@ -1069,7 +944,7 @@ export const ALL_ITEMS = {
             () => runAction_bot("beetle_guard", accessCurrentItemOwner().onTile.prevTiles[0]),
             () => runAction_loopGen_number(accessItemNumVals().diceCount ?? 2, 2),
             // LOOP v
-                () => runAction_loadReg_newDice("d4", ["eternal"], 1),
+                () => runAction_loadReg_newDice(("d" + accessItemNumVals().diceRange) as DiceTypeRef, ["eternal"], 1),
                 () => runAction_editCharacterDiceList(accessBotCharReg(), accessDiceReg(), false, false, true),
             () => runAction_loadReg_newItem_ACYCLIC("pebble"), // Secret funny
             () => runAction_editCharacterItemList(accessBotCharReg(), accessItemReg(), false, true),
@@ -1100,13 +975,13 @@ export const ALL_ITEMS = {
             // TRUE v
                 () => runAction_effectFromWeightedPoolItem_ACYCLIC(
                     accessCurrentItemOwner(),
-                    singleElementFromWeightedList(effectPool_negative),
+                    randomSingleElementFromWeightedList(effectPool_negative),
                     accessItemNumVals().turns
                 ),
             // FALSE v
                 () => runAction_effectFromWeightedPoolItem_ACYCLIC(
                     accessCurrentItemOwner(),
-                    singleElementFromWeightedList(effectPool_positive),
+                    randomSingleElementFromWeightedList(effectPool_positive),
                     accessItemNumVals().turns
                 ),
             
@@ -1181,7 +1056,7 @@ export const ALL_ITEMS = {
             () => runAction_loadReg_numValueReg(randomWholeNumberRange(1, accessCurrentItemOwner().dice.filter(d => modifierPool_randomEquippedStreamlined.some(m => canDiceHaveModifier(d, m.item as DiceModifierRef))).length - 1)),
             () => runAction_editDiceModifiers(
                 accessCurrentItemOwner().dice.filter(d => modifierPool_randomEquippedStreamlined.some(m => canDiceHaveModifier(d, m.item as DiceModifierRef)))[accessNumValueReg()], 
-                [singleElementFromWeightedList(modifierPool_randomEquippedStreamlined.filter(i => canDiceHaveModifier(accessCurrentItemOwner().dice.filter(d => modifierPool_randomEquippedStreamlined.some(m => canDiceHaveModifier(d, m.item as DiceModifierRef)))[accessNumValueReg()], i.item as DiceModifierRef))) as DiceModifierRef]),
+                [randomSingleElementFromWeightedList(modifierPool_randomEquippedStreamlined.filter(i => canDiceHaveModifier(accessCurrentItemOwner().dice.filter(d => modifierPool_randomEquippedStreamlined.some(m => canDiceHaveModifier(d, m.item as DiceModifierRef)))[accessNumValueReg()], i.item as DiceModifierRef))) as DiceModifierRef]),
             // The abhorrent code above ensures that there is always a modifier added by filtering out modifiers that are invalid
         ],
     },
@@ -1350,7 +1225,7 @@ export const ALL_ITEMS = {
         useCondition: NO_COND,
         actionsOnUse: [
             () => runAction_sound("card_flip", 0.8, randomNumberRange(1, 1.2)),
-            () => runAction_loadReg_playingCardList([singleElementFromBalancedList(accessPlayingCardDeck())]),
+            () => runAction_loadReg_playingCardList([randomSingleElementFromBalancedList(accessPlayingCardDeck())]),
             () => runAction_choicePlayingCard("You've drawn this card.", accessPlayingCardListReg()),
             () => runAction_loadReg_numValueReg(0),
             () => runAction_loopGen_number(accessPlayingCardChoiceReg().values.length, 21),
@@ -1442,6 +1317,159 @@ export const ALL_ITEMS = {
         ],
     },
 
+    genesisterminal: {
+        // Appearance:
+        ref: "genesisterminal", rarity: "uncommon", info: {name: "Sealed Genesis Terminal",
+        description: "$nreg_items ?RARE[Items] will be offered ?TURN[one at a time] to buy at ?MONEY[Half Price] plus a ?NRANGE[(90 -> 110)]?MONEY[% price modifier]." + 
+            "\nYou can only buy one Item. If you deny all of them, you will take ?DMG[8 Damage]."},
+
+        // Shop Details:
+        cost: 0.7, weightModifier: 0.6,
+        unique: false,
+
+        // Behaviour:
+        startDurability: 1,
+        regs: {numRegs: {items: 5}},
+        numRegRngs: {
+            items: {min: 6, max: 15, luck: -1},
+            //priceMult: {min: 0.5, max: 0.9, dec: 2}, <- I was originally going to have this, but Item generation overrides the ItemReg and removes its existence
+        },
+        useCondition: () => preconditionEval( 
+            // This somewhat makes sense but also prevents random item cast during puzzle box since its a lot of actions.
+            // It's also anti-bot.
+            !charHasEffect(accessCurrentItemOwner(), "stupidity") && 
+            !charHasEffect(accessCurrentItemOwner(), "stupidity_instant_other_choice_hidden") && 
+            !charHasEffect(accessCurrentItemOwner(), "stupidity_instant_tile_choice_hidden") &&
+            accessCurrentItemOwner().money > 1 // Ensure they can potentially afford something
+        ),
+        actionsOnUse: [
+            () => runAction_sound("ding", 0.5, 1.5),
+            () => runAction_dialogueLine("Got some offers for ya'. I've got other buyers though, so one final deal's the most you'll get. Take a look.", ALL_DIALOGUE_CHARS["number_k"]),
+            // To simulate a numbered loop that can break early, an ifElse is used to conditionally queue the loop's contents.
+            () => runAction_loadReg_numValueReg(accessItemNumVals().items), // Tracks number of deals remaining
+            () => runAction_loopGen_number(accessItemNumVals().items, 3),
+            // LOOP v
+                // First, decrement Items remaining no matter what.
+                () => runAction_loadReg_numValueReg(accessNumValueReg() - 1),
+                // Now check if it's negative. In the case that a deal is made early, it will be set to -1 (-2 after above decrement).
+                () => runAction_ifElse_condition(accessNumValueReg() >= 0, 1, 0),
+                // TRUE v
+                    // Here, we use the wrapper runAction_loadActionsToRunInstantly to store the hefty contents of each loop.
+                    // Makes things easier to debug + reduces the amount of actions being removed after taking a deal early.
+                    // The full contents of this one action is the entire process for a single item being offered.
+                    () => runAction_loadActionsToRunInstantly([
+                        // Choose random dialogue line
+                        () => runAction_dialogueLine(randomSingleElementFromBalancedList([
+                            "This one's yours if you want it. If not, your loss.",
+                            "I think you'll like this.",
+                            "This one's got your name all over it.",
+                            "There's high demand for stuff like this so I'd consider taking this chance.",
+                            "This is the lowest I'll go for one of these... at least for now.",
+                            "I'd consider myself lucky for being offered something like this.",
+                            "How about this?",
+                            "Let's see what I have in stock...",
+                            "I'll throw out a random one real quick.",
+                            "I'm interested to hear your thoughts on this one.",
+                            "This one's a good deal if you ask me.",
+                        ].filter(s => s !== accessDialogueCurrentLine())), ALL_DIALOGUE_CHARS["number_k"]),
+                        () => runAction_dialogueClose(),
+                        // Generate the Item and the price tag. Item gen uses non-streamlined for balancing (and to be similar to actual CS terminal)
+                        () => runAction_sound("pack_open", 0.5, randomNumberRange(0.8, 1.2)),
+                        () => runAction_loadReg_newItem_ACYCLIC(
+                            randomSingleItemRefFromWeightedPool_ACYCLIC(getStreamlinedFullItemPoolWithRarityWeightings().filter(i => i.item !== "genesisterminal")), 
+                            {}, 
+                            hitChance(computeEffectiveValue_chance(0.05, accessCurrentItemOwner()) // 5% chance to corrupt
+                        )),
+                        () => runAction_loadReg_rollRangeRng(accessCurrentItemOwner(), 90, 110, 10), // For RNG price multiplier
+                        // Show Item offer in a message before giving choice to buy
+                        () => runAction_message(
+                            "Number K is offering this '" + accessItemReg().type.info.name + "' for ?MONEY[$" + 
+                            // Price calc (note that the *100 pre round isn't needed due to accessRngRangeRegisterVal):
+                            (Math.round(accessItemReg().type.cost * 0.5 /* half price */ * accessRngRangeRegisterVal()) / 100) + "].",
+                            undefined, 
+                            accessItemReg()
+                        ),
+                        () => runAction_choice(
+                            "Purchase the " + accessItemReg().type.info.name + " for ?MONEY[$" + (Math.round(accessItemReg().type.cost * 0.5 * accessRngRangeRegisterVal()) / 100) + "]?",
+                            [
+                                // YES - Changes depending on whether the player can afford it
+                                "Yes.\n" + 
+                            
+                                "\n<i>?RESULT[- Results: -]</i>\n" + (
+                                    accessCurrentItemOwner().money >= (Math.round(accessItemReg().type.cost * 0.5 * accessRngRangeRegisterVal()) / 100)
+                                    ? (
+                                        "-?MONEY[$" + (Math.round(accessItemReg().type.cost * 0.5 * accessRngRangeRegisterVal()) / 100) + "].\n" + 
+                                        "Gain " + accessItemReg().type.info.name + "."
+                                    )
+                                    : (
+                                        "?DEEPRED[You do not have enough] ?MONEY[Money] ?DEEPRED[to afford this] ?RARE[Item]?DEEPRED[.] 'No' will be selected instead."
+                                    )
+                                ),
+                            
+                                // NO - Changes depending on how many offers are left
+                                "No.\n" + 
+                                
+                                "\n<i>?RESULT[- Results: -]</i>\n" + (
+                                    accessNumValueReg() == 0
+                                    ? (
+                                        "?DEEPRED[This tablet will explode.] Take ?DMG[8 Damage]."
+                                    )
+                                    : (
+                                        "Move onto the next offer.\n" + 
+                                        "?TURN[" + accessNumValueReg() + " offer" + (accessNumValueReg() == 1 ? "" : "s") + " remaining]."
+                                    )
+                                ),
+                            ]
+                        ),
+                        // Finally, analyse the choice made and act based off it.
+                        () => runAction_ifElse_condition(accessChoiceRegisterIndex() === 0, 6, 0), // Check if player chose yes
+                        // TRUE v
+                            // If player selected yes, it then checks whether they can actually afford the Item.
+                            () => runAction_ifElse_condition(accessCurrentItemOwner().money >= (Math.round(accessItemReg().type.cost * 0.5 * accessRngRangeRegisterVal()) / 100), 4, 1),
+                            // TRUE v
+                                // This is where the purchase is actually made. Take the money and give the item, then indicate the offer has been taken.
+                                () => runAction_sound("money", 0.8, 1.2),
+                                () => runAction_money(accessCurrentItemOwner(), 0 - (Math.round(accessItemReg().type.cost * 0.5 * accessRngRangeRegisterVal()) / 100)),
+                                () => runAction_editCharacterItemList(accessCurrentItemOwner(), accessItemReg(), false, true),
+                                () => runAction_loadReg_numValueReg(-1), // Indicates offer has been taken
+                                // The rest of the 'offer made' logic is outside of this loop
+                            // FALSE v
+                                // Displays some custom dialogue, then also just does nothing
+                                () => runAction_dialogueLine(accessNumValueReg() === 0
+                                    ? "My final offer... and you can't even afford it." // Just for consistency
+                                    : randomSingleElementFromBalancedList([
+                                        "Nice try. I'll offer something cheaper.",
+                                        "On second thought, let me find something more in your tax bracket.",
+                                        "Maybe I was a bit overconfident there. Let's look at something else.",
+                                    ]
+                                ), ALL_DIALOGUE_CHARS["number_k"]), // No need to close after since it goes straight to another dialogue line.
+                        // FALSE v
+                            // If the player selected no, just do nothing and skip to the next Item
+                    ]),
+                // FALSE v
+                // Do nothing when false, meaning the loop just skips and does nothing until its done
+            // LOOP ends here.
+            // Now we just check the outcome through numValueReg. If it's 0, no offer was taken
+            () => runAction_ifElse_condition(accessNumValueReg() === 0, 7, 5),
+            // TRUE v
+                () => runAction_dialogueLine("What a waste of time for both of us, eh?"),
+                () => runAction_dialogueLine("I'll see you around. Or not."),
+                () => runAction_dialogueLine("Oh right, about the compute-", ALL_DIALOGUE_CHARS["number_k"], true), // Instant close, no need for dialogueClose
+                () => runAction_overlay("terminalselfdestruct", "#e8a03b", 0.7, 10, 10, 500),
+                () => runAction_sound("explosion", 0.5, 1.8),
+                () => runAction_damage(accessCurrentItemOwner(), accessCurrentItemOwner(), 8, "$name had a computer ?DEEPRED[self destruct] in their face."),
+                () => runAction_message("The terminal self-destructed and dealt ?DMG[8 Damage] to you."),
+            // FALSE v
+                // An Item was bought
+                () => runAction_dialogueLine("A pleasure doing business with you. Make sure you throw this computer away. Fast."),
+                () => runAction_dialogueLine("Seriously. It's about to expl-", ALL_DIALOGUE_CHARS["number_k"], true),
+                () => runAction_overlay("terminalselfdestruct", "#e8a03b", 0.4, 10, 10, 500),
+                () => runAction_sound("explosion", 0.3, 1.7),
+                () => runAction_waitSeconds(0.2),
+        ],
+        // All that for a single item bro...
+    },
+
     he_grenade: {
         // Appearance:
         ref: "he_grenade", rarity: "uncommon", info: {name: "?FIRE[High Explosive] Grenade",
@@ -1500,18 +1528,20 @@ export const ALL_ITEMS = {
 
         // Behaviour:
         startDurability: 1,
-        regs: {numRegs: {money: 20}},
+        regs: {numRegs: {money: 25}},
         numRegRngs: {
-            money: {min: 1, max: 50},
+            money: {min: 20, max: 60, luck: -1},
         },
         useCondition: () => preconditionEval(accessCurrentItemOwner().dice.length > 1),
         actionsOnUse: [
             () => runAction_sound("balatrohit", 1, 0.7),
             () => runAction_sound("money", 1, 1.2),
-            () => runAction_money(accessCurrentItemOwner(), accessItemNumVals().money * (accessCurrentItemOwner().dice.length - 1)),
-            () => runAction_loopGen_number(accessCurrentItemOwner().dice.length - 1, 1),
+            () => runAction_loadReg_numValueReg(accessCurrentItemOwner().dice.length - 1), // Save number of dice
+            () => runAction_money(accessCurrentItemOwner(), accessItemNumVals().money * accessNumValueReg()),
+            () => runAction_loopGen_number(accessNumValueReg(), 1),
             // LOOP v
                 () => runAction_editCharacterDiceList(accessCurrentItemOwner(), accessCurrentItemOwner().dice[1], true),
+            () => runAction_message("You destroyed " + accessNumValueReg() + " Dice and gained ?MONEY[$" + (accessItemNumVals().money * accessNumValueReg()) + "]."),
         ],
     },
 
@@ -1538,6 +1568,34 @@ export const ALL_ITEMS = {
             () => runAction_effect(accessCurrentItemOwner(), "t_damage_fixed_to_others_on_turn_end", {}, {
                 numRegs: {damage: accessItemNumVals().damage, radius: accessItemNumVals().radius}
             }, accessItemNumVals().turns),
+        ],
+    },
+
+    investment_tag: {
+        // Appearance:
+        ref: "investment_tag", rarity: "uncommon", info: {name: "?MONEY[Investment] Tag",
+        description: "Gain the ?MONEY[Investment] effect for ?TURN[$nreg_turns Turns]. Once it expires, you gain ?MONEY[$$nreg_money].",
+        quip: "If you ?DEEPRED[die] before it expires, the money will ?DEEPRED[not] be delivered."},
+
+        // Shop Details:
+        cost: 5, weightModifier: 0.7,
+        unique: false,
+
+        // Behaviour:
+        startDurability: 1,
+        regs: {numRegs: {turns: 2, money: 50}},
+        numRegRngs: {
+            turns: {min: 3, max: 6},
+            money: {min: 40, max: 100},
+        },
+        useCondition: NO_COND,
+        actionsOnUse: [
+            () => runAction_sound("balatrohit", 0.7, randomNumberRange(1.3, 1.5)),
+            () => runAction_effect(accessCurrentItemOwner(), "t_money_on_effect_end", 
+                {name: "?MONEY[Investment] Tag"},
+                {numRegs: {money: accessItemNumVals().money ?? 50}},
+                accessItemNumVals().turns ?? 2,
+            ),
         ],
     },
 
@@ -1756,7 +1814,7 @@ export const ALL_ITEMS = {
         useCondition: () => preconditionEval(accessCurrentItemOwner().statusEffects.some(e => !e.type.uncurable && e.type.category == "negative")),
         actionsOnUse: [
             () => runAction_sound("heal", 0.4, randomNumberRange(2, 2.2)),
-            () => runAction_cleanseEffect(accessCurrentItemOwner(), singleElementFromBalancedList(accessCurrentItemOwner().statusEffects.filter(e => !e.type.uncurable && e.type.category == "negative")).type.ref, true)
+            () => runAction_cleanseEffect(accessCurrentItemOwner(), randomSingleElementFromBalancedList(accessCurrentItemOwner().statusEffects.filter(e => !e.type.uncurable && e.type.category == "negative")).type.ref, true)
         ],
     },
 
@@ -2021,7 +2079,7 @@ export const ALL_ITEMS = {
     snake_eyes: {
         // Appearance:
         ref: "snake_eyes", rarity: "uncommon", info: {name: "Snake Eyes",
-        description: "Equip $nreg_totalDice D1s which last ?TURN[$nreg_turns Turns].",
+        description: "Equip $nreg_totalDice D$nreg_diceRange's which last ?TURN[$nreg_turns Turns].",
         quip: "The dice can potentially have random modifiers."},
         imgOverride: "snake",
 
@@ -2031,16 +2089,17 @@ export const ALL_ITEMS = {
 
         // Behaviour:
         startDurability: 1,
-        regs: {numRegs: {totalDice: 2, turns: 7}},
+        regs: {numRegs: {totalDice: 2, turns: 7, diceRange: 1}},
         numRegRngs: {
             totalDice: {min: 2, max: 15, luck: -3},
             turns: {min: 1, max: 20, luck: -1},
+            diceRange: {min: 2, max: 5, luck: -2},
         },
         useCondition: NO_COND,
         actionsOnUse: [
             () => runAction_loopGen_number(accessItemNumVals().totalDice, 2),
             // LOOP v
-                () => runAction_loadReg_newDice("d1", "random", 7),
+                () => runAction_loadReg_newDice("d" + accessItemNumVals().diceRange as DiceTypeRef, "random", 7),
                 () => runAction_editCharacterDiceList(accessCurrentItemOwner(), accessDiceReg()),
             () => runAction_sound("plague", 0.5, 1.5),
             () => runAction_alert("Dice equipped!", {cols: ['#13de80', '#1aab28'], dir: 7}),
@@ -2102,11 +2161,11 @@ export const ALL_ITEMS = {
     talisman: {
         // Appearance:
         ref: "talisman", rarity: "uncommon", info: {name: "Talisman",
-        description: "Apply ?GOLDEN[Gilded] to a random custom dice that you currently have equipped. ?GOLDEN[Gilded] dice give money equal to the rolled value.",
+        description: "Apply ?GOLDEN[Gilded] to a random custom dice that you currently have equipped. ?GOLDEN[Gilded] dice give money equal to twice the rolled value.",
         quip: "(Default D6 and already ?GOLDEN[Gilded] dice don't count)"},
 
         // Shop Details:
-        cost: 20, weightModifier: 1,
+        cost: 16, weightModifier: 1,
         unique: false,
 
         // Behaviour:
@@ -2118,6 +2177,29 @@ export const ALL_ITEMS = {
             () => runAction_sound("money", 1, 0.8),
             () => runAction_loadReg_numValueReg(randomWholeNumberRange(1, accessCurrentItemOwner().dice.filter(d => !d.modifiers.some(m => m === "gilded")).length - 1)),
             () => runAction_editDiceModifiers(accessCurrentItemOwner().dice.filter(d => !d.modifiers.some(m => m === "gilded"))[accessNumValueReg()], ["gilded"]),
+        ],
+    },
+
+    the_duet: {
+        // Appearance:
+        ref: "the_duet", rarity: "uncommon", info: {name: "The ?VOICE[Duet]",
+        description: "Choose another player, then pull a new ?VOICE[Voice Rule] and apply it to both yourself and the chosen player."},
+        imgOverride: "microphone",
+
+        // Shop Details:
+        cost: 12, weightModifier: 0.7,
+        unique: false,
+
+        // Behaviour:
+        startDurability: 1,
+        regs: {},
+        numRegRngs: {},
+        useCondition: NO_COND,
+        actionsOnUse: [
+            () => runAction_loadReg_charList(chList_players(true, chList_notChar(accessCurrentItemOwner()))), // Despite precond, you can throw it at yourself
+            () => runAction_choice("Choose a player to start your ?VOICE[Duet] with!", accessCharListReg().map(c => c.display.displayName)),
+            () => runAction_card("voice"),
+            () => runAction_voiceRule(accessCharListReg()[accessChoiceRegisterIndex()], accessLastCardPulledReg().ref)
         ],
     },
 
@@ -2606,6 +2688,53 @@ export const ALL_ITEMS = {
         ],
     },
 
+    eraser: {
+        // Appearance:
+        ref: "eraser", rarity: "rare", info: {name: "Comically Large Eraser",
+        description: "Select a non-?DEEPRED[Locked] tile within ?DIST[$nreg_distance ETu] and convert it to an ?GRAY[Empty Tile]."},
+
+        // Shop Details:
+        cost: 45, weightModifier: 0.9,
+        unique: false,
+
+        // Behaviour:
+        startDurability: 3,
+        regs: {numRegs: {distance: 5}},
+        numRegRngs: {
+            startDurability: {min: 2, max: 6},
+            distance: {min: 1, max: 12, dec: 1},
+        },
+        useCondition: () => preconditionEval(tlList_unlocked(true, tlList_withinDist(accessCurrentItemOwner().onTile, tileUnitsToDist(accessItemNumVals().distance) + 10)).length > 0),
+        actionsOnUse: [
+            () => runAction_choiceTile("?GRAY[Choose a tile to convert]", tlList_unlocked(true, tlList_withinDist(accessCurrentItemOwner().onTile, tileUnitsToDist(accessItemNumVals().distance) + 10))),
+            () => runAction_sound("bathbomb", 0.3, 2),
+            () => runAction_tileTypeUpdate(accessTileChoiceRegisterTile(), "empty"),
+            () => runAction_tileReactivityUpdate(),
+        ],
+    },
+
+    effigy_of_grief: {
+        // Appearance:
+        ref: "effigy_of_grief", rarity: "rare", info: {name: "?LUNAR[Effigy Of Grief]",
+        description: "?LUNAR[Whilst held], all characters within a ?DIST[$nreg_radius ETu] radius of you have ?MOVE[-$nreg_movementDecrease% Turn Movement] (applied only when rolling Dice).",
+        quip: "?LUNAR[The Newt isn't a fan of its designs being] ?CORRUPT[tampered with]."},
+
+        // Shop Details:
+        cost: 33, weightModifier: 0.6,
+        unique: true, // only to prevent its effect being stacked too much
+
+        // Behaviour:
+        startDurability: 1,
+        regs: {numRegs: {radius: 13, movementDecrease: 0.4}},
+        numRegRngs: {
+            radius: {min: 0.01, max: 0.3, dec: 12, luck: -1},
+            movementDecrease: {min: 0.8, max: 0.99, dec: 2}, // Insane debuff applied to basically only you due to the radius
+        },
+        useCondition: CANNOT_USE,
+        actionsOnUse: [],
+        // No actions - presence is used in computeEffectiveValue_movement
+    },
+
     egocentrism: {
         // Appearance:
         ref: "egocentrism", rarity: "rare", info: {name: "?LUNAR[Egocentrism]",
@@ -2753,7 +2882,7 @@ export const ALL_ITEMS = {
         ),
         actionsOnUse: [
             () => runAction_sound("card_flip", 1, 0.7),
-            () => runAction_loadReg_playingCardList(multipleElementsFromBalancedList(accessPlayingCardDeck(), accessItemNumVals().choices)),
+            () => runAction_loadReg_playingCardList(randomMultipleElementsFromBalancedList(accessPlayingCardDeck(), accessItemNumVals().choices)),
             () => runAction_choicePlayingCard("Choose a card to keep, ?DEEPRED[destroying] the rest.", accessPlayingCardListReg()),
             // To avoid card equality issues, add a copy of the chosen card to the deck and then destory all cards in the list
             () => runAction_playingCardAdd({...accessPlayingCardChoiceReg()}),
@@ -2835,6 +2964,39 @@ export const ALL_ITEMS = {
                     pokerValues: [2 * accessPlayingCardDeck().filter(c => c.charOverride === "")[accessNumValueReg()].pokerValues[0]]
                 }
             ),
+        ],
+    },
+
+    karambit: {
+        // Appearance:
+        ref: "karambit", rarity: "rare", info: {name: "?CSGO[Karambit]",
+        description: "Deal ?DMG[$nreg_damage Damage] to another chosen character within ?DIST[$nreg_distance ETu]. " + 
+        "If the character is on your Tile, ?DEEPRED[backstab] them for ?DMG[$nreg_backstabDamage Damage] instead."},
+
+        // Shop Details:
+        cost: 90, weightModifier: 1,
+        unique: false,
+
+        // Behaviour:
+        startDurability: 4,
+        regs: {numRegs: {damage: 3, distance: 2.5, backstabDamage: 40}},
+        numRegRngs: {
+            startDurability: {min: 2, max: 8},
+            damage: {min: 1, max: 8, luck: -1},
+            distance: {min: 1.5, max: 6, dec: 2},
+            backstabDamage: {min: 30, max: 60, luck: 1},
+        },
+        useCondition: () => preconditionEval(chListTemplate_aliveNearToChar(accessCurrentItemOwner(), tileUnitsToDist(accessPrecondItemNumVals().distance)).length > 0),
+        actionsOnUse: [
+            () => runAction_loadReg_charList(chListTemplate_aliveNearToChar(accessCurrentItemOwner(), tileUnitsToDist(accessItemNumVals().distance))),
+            () => runAction_choice("Choose a character to ?METAL[shank].", accessCharListReg().map(c => c.display.displayName + (c.onTile === accessCurrentItemOwner().onTile ? " ?DEEPRED[(Backstab)]" : ""))),
+            () => runAction_sound("knife", 1, 1),
+            () => runAction_waitSeconds(0.2),
+            () => runAction_ifElse_condition(accessCharListReg()[accessChoiceRegisterIndex()].onTile ===  accessCurrentItemOwner().onTile, 1, 1),
+            // TRUE v
+                () => runAction_damage(accessCurrentItemOwner(), accessCharListReg()[accessChoiceRegisterIndex()], accessItemNumVals().backstabDamage, "$name got ?DEEPRED[backstabbed] by $culprit's ?CSGO[Karambit].", {sfx: "knife_stab", vol: 0.7}),
+            // FALSE v
+                () => runAction_damage(accessCurrentItemOwner(), accessCharListReg()[accessChoiceRegisterIndex()], accessItemNumVals().damage, "$name was ?DEEPRED[diced] by $culprit's ?CSGO[Karambit].", {sfx: "knife_stab", vol: 0.7}),
         ],
     },
 
@@ -3246,7 +3408,7 @@ export const ALL_ITEMS = {
             () => runAction_alert("Dice equipped!", {cols: ['#8613de', '#1a1cab'], dir: 77}),
             () => runAction_loopGen_number(accessItemNumVals().totalDice, 3),
             // LOOP v
-                () => runAction_loadReg_newDice(singleElementFromWeightedList(getDiceTypeStreamlinedWeightedList()), "random", accessItemNumVals().turns),
+                () => runAction_loadReg_newDice(randomSingleElementFromWeightedList(getDiceTypeStreamlinedWeightedList()), "random", accessItemNumVals().turns),
                 () => runAction_editCharacterDiceList(accessCurrentItemOwner(), accessDiceReg()),
                 () => runAction_message("You've equipped a " + getFullDiceName(accessDiceReg()), undefined, generateDiceItemFrame(accessDiceReg())),
         ],
@@ -3518,7 +3680,7 @@ export const ALL_ITEMS = {
         actionsOnUse: [
             () => runAction_sound("card_flip", 1, 0.7),
             () => runAction_sound("mult", 0.7, 1.4),
-            () => runAction_loopGen_playingCardList(multipleElementsFromBalancedList(accessPlayingCardDeck().filter(c => c.charOverride === ""), accessItemNumVals().cards), 1),
+            () => runAction_loopGen_playingCardList(randomMultipleElementsFromBalancedList(accessPlayingCardDeck().filter(c => c.charOverride === ""), accessItemNumVals().cards), 1),
             // LOOP v
                 () => runAction_playingCardReplace(
                     accessCurrentLoopPlayingCard(), 
@@ -3923,7 +4085,7 @@ export const ALL_ITEMS = {
             () => runAction_overlay("bathbomb", "#c891ff", 0.8, 10, 10, 1000),
             () => runAction_loopGen_tileList(tlList_unlocked(true, tlList_withinDist(accessTileChoiceRegisterTile(), tileUnitsToDist(accessItemNumVals().radius ?? 3) + 10)), 1),
             // LOOP v
-                () => runAction_tileTypeUpdate(accessCurrentLoopTile(), singleElementFromWeightedList(tilePool_generalRandom)),
+                () => runAction_tileTypeUpdate(accessCurrentLoopTile(), randomSingleElementFromWeightedList(tilePool_generalRandom)),
             () => runAction_tileReactivityUpdate(),
         ],
     },
@@ -4067,7 +4229,7 @@ export const ALL_ITEMS = {
         ),
         actionsOnUse: [
             () => runAction_sound("card_flip", 1, 0.7),
-            () => runAction_loadReg_playingCardList(multipleElementsFromBalancedList(accessPlayingCardDeck(), accessItemNumVals().choices)),
+            () => runAction_loadReg_playingCardList(randomMultipleElementsFromBalancedList(accessPlayingCardDeck(), accessItemNumVals().choices)),
             () => runAction_choicePlayingCard("Choose a card to make the others ?SPECTRAL[copy].", accessPlayingCardListReg()),
             () => runAction_loopGen_playingCardList(accessPlayingCardListReg(), 1), // Just go through all the cards since its fine to overrite the template with itself
             // LOOP v
@@ -4355,6 +4517,43 @@ export const ALL_ITEMS = {
         ],
     },
 
+    hesitant: {
+        // Appearance:
+        ref: "hesitant", rarity: "epic", info: {name: "Hesitant Front Runners",
+        description: "Apply Slowness to all characters in front of you for their ?TURN[next Turn], giving them ?MOVE[-$nreg_movementDecrease% Turn Movement]."},
+        imgOverride: "red_skill",
+
+        // Shop Details:
+        cost: 39, weightModifier: 1,
+        unique: false,
+
+        // Behaviour:
+        startDurability: 1,
+        regs: {numRegs: {movementDecrease: 0.25}},
+        numRegRngs: {
+            movementDecrease: {min: 0.2, max: 0.5, luck: -1, dec: 2},
+        },
+        useCondition: () => preconditionEval(
+            chList_xPosGreaterThan(getTileGlobalXPos(accessCurrentItemOwner().onTile), true, 
+                chList_inDimension(getTileDimension(accessCurrentItemOwner().onTile))).length > 0
+        ),
+        actionsOnUse: [
+            () => runAction_loadReg_charList(
+                chList_xPosGreaterThan(getTileGlobalXPos(accessCurrentItemOwner().onTile), true, 
+                    chList_inDimension(getTileDimension(accessCurrentItemOwner().onTile)))
+            ), 
+            () => runAction_sound("whoosh", 0.4, 0.5),
+            () => runAction_loopGen_charList(accessCharListReg(), 1),
+            // LOOP v
+                () => runAction_effect(accessCurrentLoopChar(), "t_movement_reduction_modifier", {
+                    name: "Decreased Velocity",
+                    colourOverride: "#bb5a5a",
+                }, {
+                    numRegs: {percentDecrease: accessItemNumVals().movementDecrease},
+                }, 1),
+        ],
+    },
+
     hypno_shroom: {
         // Appearance:
         ref: "hypno_shroom", rarity: "epic", info: {name: "?UNIQUE[Hypno-shroom]",
@@ -4492,7 +4691,9 @@ export const ALL_ITEMS = {
     monopoly: {
         // Appearance:
         ref: "monopoly", rarity: "epic", info: {name: "?MONEY[The Monopoly]",
-        description: "Place a ?MONEY[Monopoly Hotel] ?TRAP[Trap] on a chosen Tile within ?DIST[$nreg_distance ETu], as well as on all of its Adjacent Tiles.\nThe ?MONEY[Monopoly Hotel] ?TRAP[Trap] charges characters who land on it ?MONEY[$$nreg_money], and ?DEEPRED[punishes] those who cannot pay. The owner of the trap will receive all of the money spent.",
+        description: "Place a ?MONEY[Monopoly Hotel] ?TRAP[Trap] on a chosen Tile within ?DIST[$nreg_distance ETu], as well as on all of its Adjacent Tiles." + 
+        "\nThe ?MONEY[Monopoly Hotel] ?TRAP[Trap] charges characters who land on it ?MONEY[$$nreg_money], and ?DEEPRED[punishes] those who cannot pay. " + 
+        "The owner of the trap will receive all of the money spent.",
         quip: "?MONEY[\"Now, I could pay you the rent... or we could make a deal...\"]"},
 
         // Shop Details:
@@ -4750,13 +4951,13 @@ export const ALL_ITEMS = {
                 // TRUE v
                     () => runAction_effectFromWeightedPoolItem_ACYCLIC(
                         accessCurrentItemOwner(),
-                        singleElementFromWeightedList(effectPool_positive),
+                        randomSingleElementFromWeightedList(effectPool_positive),
                         accessRngRangeRegisterVal()
                     ),
                 // FALSE v
                     () => runAction_effectFromWeightedPoolItem_ACYCLIC(
                         accessCurrentItemOwner(),
-                        singleElementFromWeightedList(effectPool_negative),
+                        randomSingleElementFromWeightedList(effectPool_negative),
                         accessRngRangeRegisterVal()
                     ),
         ],
@@ -4813,6 +5014,42 @@ export const ALL_ITEMS = {
                 () => runAction_teleport(accessCharListReg()[accessChoiceRegisterIndex()], accessItemNumVals().move, true, "jump"),
             // FALSE v
                 () => runAction_teleport(accessCharListReg()[accessChoiceRegisterIndex()], 0 - accessItemNumVals().move, false, "jump"),
+        ],
+    },
+
+    safe: {
+        // Appearance:
+        ref: "safe", rarity: "epic", info: {name: "Locked Safe",
+        description: "?CHANCE[$nreg_chance% Chance] to gain a random ?LEGENDARY[Legendary Item]."},
+
+        // Shop Details:
+        cost: 89, weightModifier: 0.9,
+        unique: true,
+
+        // Behaviour:
+        startDurability: 5,
+        regs: {
+            numRegs: {chance: 0.05}
+        },
+        numRegRngs: {
+            startDurability: {min: 3, max: 12},
+            chance: {min: 0.02, max: 0.2, dec: 2, luck: -1}
+        },
+        useCondition: NO_COND,
+        actionsOnUse: [
+            () => runAction_loopGen_number(4, 2),
+            // LOOP v
+                () => runAction_sound("parry", 0.2, randomNumberRange(2.9, 3.1)),
+                () => runAction_waitSeconds(0.11),
+            () => runAction_ifElse_chance(accessCurrentItemOwner(), accessItemNumVals().chance, 4, 2),
+            // TRUE v
+                () => runAction_sound("pack_open", 0.3, randomNumberRange(1.2, 1.5)),
+                () => runAction_loadReg_newItem_ACYCLIC(randomSingleItemRefFromWeightedPool_ACYCLIC(getFullItemPoolWithRarityWeightings(false, false, ["common", "uncommon", "rare", "epic"]))),
+                () => runAction_editCharacterItemList(accessCurrentItemOwner(), accessItemReg()),
+                () => runAction_message("You have gained a " + accessItemReg().type.info.name + ".", undefined, accessItemReg()),
+            // FALSE v
+                () => runAction_sound("fail", 0.4, 1),
+                () => runAction_alert("Nope!", {cols: ["#843636"], dir: 0}, false),
         ],
     },
 
@@ -4896,18 +5133,19 @@ export const ALL_ITEMS = {
     sigil: {
         // Appearance:
         ref: "sigil", rarity: "epic", info: {name: "Sigil",
-        description: "Destroy every custom dice that you currently have equipped. Receive a regular D6 per dice destroyed that lasts ?TURN[$nreg_turns Turns].",
+        description: "Destroy every custom dice that you currently have equipped. Receive a regular D$nreg_diceRange per dice destroyed that lasts ?TURN[$nreg_turns Turns].",
         quip: "(Default D6 doesn't count)"},
 
         // Shop Details:
-        cost: 18, weightModifier: 1,
+        cost: 23, weightModifier: 1,
         unique: false,
 
         // Behaviour:
         startDurability: 1,
-        regs: {numRegs: {turns: 3}},
+        regs: {numRegs: {turns: 2, diceRange: 6}},
         numRegRngs: {
-            turns: {min: 1, max: 8},
+            turns: {min: 3, max: 6, luck: -1},
+            diceRange: {min: 3, max: 10, luck: -2},
         },
         useCondition: () => preconditionEval(accessCurrentItemOwner().dice.length > 1),
         actionsOnUse: [
@@ -4915,7 +5153,7 @@ export const ALL_ITEMS = {
             () => runAction_loopGen_number(accessCurrentItemOwner().dice.length - 1, 3),
             // LOOP v
                 () => runAction_editCharacterDiceList(accessCurrentItemOwner(), accessCurrentItemOwner().dice[1], true),
-                () => runAction_loadReg_newDice("d6", [], accessItemNumVals().turns),
+                () => runAction_loadReg_newDice(("d" + accessItemNumVals().diceRange) as DiceTypeRef, [], accessItemNumVals().turns),
                 () => runAction_editCharacterDiceList(accessCurrentItemOwner(), accessDiceReg()),
         ],
     },
@@ -4965,7 +5203,7 @@ export const ALL_ITEMS = {
                 // Spawn on a random Tile near the target which isn't too close to them
                 tlList_withinDist(accessCharListReg()[accessChoiceRegisterIndex()].onTile, 5000, true, tlList_withinDist(accessCharListReg()[accessChoiceRegisterIndex()].onTile, 1500, false))
             ),
-            () => runAction_bot("john_wick", accessTileListReg().length == 0 ? accessCurrentItemOwner().onTile : singleElementFromBalancedList(accessTileListReg())),
+            () => runAction_bot("john_wick", accessTileListReg().length == 0 ? accessCurrentItemOwner().onTile : randomSingleElementFromBalancedList(accessTileListReg())),
             () => runAction_loadReg_newDice("d20", ["eternal", "gilded", "loaded"], 1),
             () => runAction_editCharacterDiceList(accessBotCharReg(), accessDiceReg(), false, false, true),
             // Most of his behaviour is denoted by the slider_phone_wick_pistol item (below) and his special effects
@@ -5164,6 +5402,32 @@ export const ALL_ITEMS = {
     },
 
     // LEGENDARY
+
+    agamotto: {
+        // Appearance:
+        ref: "agamotto", rarity: "legendary", info: {name: "?OHEAL[The Eye of Agamotto]",
+        description: "After this ?TURN[Turn] ends, gain another ?TURN[Turn]. Works even if you ?DEEPRED[die].",
+        quip: "?HSHRINE[\"I've come to bargain.\"]"},
+
+        // Shop Details:
+        cost: 142, weightModifier: 0.6,
+        unique: false,
+
+        // Behaviour:
+        startDurability: 1,
+        regs: {},
+        numRegRngs: {},
+        useCondition: () => preconditionEval(!charHasEffect(accessCurrentItemOwner(), "agamotto")),
+        actionsOnUse: [
+            () => runAction_sound("dimension", 0.3, 2),
+            () => runAction_overlay("agamotto", "#456a32", 1, 0, 300, 3000),
+            () => runAction_overlay("agamotto", "#a0db83", 0.7, 10, 100, 1000),
+            () => runAction_effect(accessCurrentItemOwner(), "agamotto", {}, {}, 1, false),
+            () => runAction_updateStoreValueNumeric(playerTurnsUntilNextMinigame, 1, true), // Counteracts current turn change
+            () => runAction_insertCharacterToNextTurn(accessCurrentItemOwner()),
+            () => runAction_sound("timeshift", 0.9, 1.2),
+        ],
+    },
 
     altar_of_the_accursed: {
         // Appearance:
@@ -5502,10 +5766,10 @@ export const ALL_ITEMS = {
 
         // Behaviour:
         startDurability: 1,
-        regs: {numRegs: {turns: 7, luck: 2}},
+        regs: {numRegs: {turns: 7, luck: 3}},
         numRegRngs: {
-            turns: {min: 2, max: 20, luck: -2},
-            luck: {min: 1, max: 5},
+            turns: {min: 4, max: 10, luck: 1},
+            luck: {min: 2, max: 6},
         },
         useCondition: NO_COND,
         actionsOnUse: [
@@ -5520,7 +5784,7 @@ export const ALL_ITEMS = {
     creme_egg: {
         // Appearance:
         ref: "creme_egg", rarity: "legendary", info: {name: "?CREME[The Creme Egg]",
-        description: "?OHEAL[Overheal $nreg_heal Health] and cure all negative Status Effects. Gain ?MOVE[+$nreg_movementIncrease% Turn Movement] for ?TURN[$nreg_turns Turns].",
+        description: "?OHEAL[Overheal $nreg_heal HP] and cure all negative Status Effects. Gain ?MOVE[+$nreg_movementIncrease% Turn Movement] for ?TURN[$nreg_turns Turns].",
         quip: "?CREME[Thank you all :)]"},
 
         // Shop Details:
@@ -5607,6 +5871,57 @@ export const ALL_ITEMS = {
         ],
     },
 
+    four: {
+        // Appearance:
+        ref: "four", rarity: "legendary", info: {name: "?DANCE[Four]",
+        description: "Deal ?DMG[$nreg_val AoE Damage] to all other characters within ?DIST[$nreg_val ETu]. " + 
+        "?OHEAL[Overheal $nreg_val HP]. Gain ?MONEY[$$nreg_val$nreg_val]. Equip a D$nreg_val that lasts ?TURN[$nreg_val Turns]. " + 
+        "Gain a random positive Status Effect that lasts ?TURN[$nreg_val Turns]. Increase your ?NRANGE[Variance Factor] by ?CHAOS[$nreg_val]. " + 
+        "?MOVE[Jump forward] $nreg_val Tiles and trigger the Tile's effects upon landing.",
+        quip: "Ain't that fantastic..."},
+
+        // Shop Details:
+        cost: 444.44, weightModifier: 0.4,
+        unique: true,
+
+        // Behaviour:
+        startDurability: 4,
+        regs: {numRegs: {val: 4}},
+        numRegRngs: {
+            val: {min: 2, max: 7, luck: -1}, // One reg effects everything
+        },
+        useCondition: NO_COND,
+        actionsOnUse: [
+            // All effects are triggered in the order they are written in the Item desc
+            () => runAction_sound("spark", 0.8, 1.1),
+            () => runAction_overlay("four", "#ffffff", 0.3, 10, 10, 500),
+
+            // Damage
+            () => runAction_loopGen_charList(chListTemplate_aliveNearToChar(accessCurrentItemOwner(), tileUnitsToDist(accessItemNumVals().val), true, chList_notChar(accessCurrentItemOwner())), 1),
+            // LOOP v
+                () => runAction_damage(accessCurrentItemOwner(), accessCurrentLoopChar(), accessItemNumVals().val, "$name ?DEEPRED[wasn't ba-ball-ballin'].", undefined, false, false),
+
+            // Heal
+            () => runAction_heal(accessCurrentItemOwner(), accessItemNumVals().val, true),
+
+            // Money
+            () => runAction_money(accessCurrentItemOwner(), accessItemNumVals().val * 11),
+
+            // Dice
+            () => runAction_loadReg_newDice("d" + accessItemNumVals().val as DiceTypeRef, "random", accessItemNumVals().val),
+            () => runAction_editCharacterDiceList(accessCurrentItemOwner(), accessDiceReg(), false, false, true),
+
+            // Status Effect
+            () => runAction_effectFromWeightedPoolItem_ACYCLIC(accessCurrentItemOwner(), randomSingleElementFromWeightedList(effectPool_positive), accessItemNumVals().val),
+
+            // Variance
+            () => runAction_varianceFactor(accessCurrentItemOwner(), accessItemNumVals().val),
+
+            // Move
+            () => runAction_teleport(accessCurrentItemOwner(), accessItemNumVals().val, true, "jump"),
+        ],
+    },
+
     havoc_void_potential: {
         // Appearance:
         ref: "havoc_void_potential", rarity: "legendary", info: {name: "?LEGENDARY[Mythic] ?VIOLET[Void Potential]",
@@ -5655,7 +5970,7 @@ export const ALL_ITEMS = {
             () => runAction_alert("Dice equipped!", {cols: ['#aa821e', '#f3f388', '#f9f2df', '#946c22'], dir: 55}),
             () => runAction_loopGen_number(accessItemNumVals().dice, 3),
             // LOOP v
-                () => runAction_loadReg_newDice(singleElementFromWeightedList(getDiceTypeStreamlinedWeightedList()), ["heirloom"], accessItemNumVals().turns + 1 /* counteract heirloom -1 */),
+                () => runAction_loadReg_newDice(randomSingleElementFromWeightedList(getDiceTypeStreamlinedWeightedList()), ["heirloom"], accessItemNumVals().turns + 1 /* counteract heirloom -1 */),
                 () => runAction_editCharacterDiceList(accessCurrentItemOwner(), accessDiceReg()),
                 () => runAction_message("You've equipped a " + getFullDiceName(accessDiceReg()), undefined, generateDiceItemFrame(accessDiceReg())),
         ],
@@ -5668,7 +5983,7 @@ export const ALL_ITEMS = {
         quip: "Stacks exponentially. Note that some Dice types have some incompatible Modifiers that will never appear."},
 
         // Shop Details:
-        cost: 70, weightModifier: 1.1,
+        cost: 50, weightModifier: 1.1,
         unique: false,
 
         // Behaviour:
@@ -5705,12 +6020,12 @@ export const ALL_ITEMS = {
 
     liquidation: {
         // Appearance:
-        ref: "liquidation", rarity: "epic", info: {name: "?CHANGE[Liquidation]",
+        ref: "liquidation", rarity: "legendary", info: {name: "?CHANGE[Liquidation]",
         description: "Permanently reduce the ?MONEY[prices] of your ?RARE[Shop] Items by $nreg_percentDecrease%. Effect can be stacked.",
         quip: "Stacks logarithmically, not linearly.\nE.g. three instances of -15% is (P * 0.85 * 0.85 * 0.85), and not (P * 0.55)."},
 
         // Shop Details:
-        cost: 70, weightModifier: 0.9,
+        cost: 50, weightModifier: 0.9,
         unique: false,
 
         // Behaviour:
@@ -5897,14 +6212,14 @@ export const ALL_ITEMS = {
         description: "Permanently increase the number of Items in your ?RARE[Shops] by $nreg_increase. Effect can be stacked."},
 
         // Shop Details:
-        cost: 70, weightModifier: 1,
+        cost: 50, weightModifier: 1,
         unique: false,
 
         // Behaviour:
         startDurability: 1,
-        regs: {numRegs: {increase: 1}},
+        regs: {numRegs: {increase: 2}},
         numRegRngs: {
-            increase: {min: 2, max: 4, luck: -1},
+            increase: {min: 3, max: 5, luck: -1},
         },
         useCondition: NO_COND,
         actionsOnUse: [
@@ -6059,19 +6374,19 @@ export const ALL_ITEMS = {
         quip: "?YOGG[\"Hope's End\"]."},
 
         // Shop Details:
-        cost: 111.11, weightModifier: 0.8,
+        cost: 123.45, weightModifier: 0.8,
         unique: true, // Prevents it from casting itself or any other potentially OP items.
 
         // Behaviour:
         startDurability: 1,
-        regs: {numRegs: {items: 10}},
+        regs: {numRegs: {items: 13}},
         numRegRngs: {
-            items: {min: 5, max: 25},
+            items: {min: 9, max: 25},
         },
         useCondition: NO_COND,
         actionsOnUse: [
             () => runAction_sound("yoggsaron", 0.6, 0.9),
-            () => runAction_overlay("yoggsaron", "#9a3266", 0.3, 1500, accessItemNumVals().items * 1000, accessItemNumVals().items * 1000),
+            () => runAction_overlay("yoggsaron", "#9a3266", 0.3, 1500, accessItemNumVals().items * 1100, accessItemNumVals().items * 1000),
             () => runAction_effect(accessCurrentItemOwner(), "stupidity_instant_other_choice_hidden", {persistThroughDeath: false}, {}, 1),
             () => runAction_effect(accessCurrentItemOwner(), "stupidity_instant_tile_choice_hidden", {persistThroughDeath: false}, {}, 1),
             () => runAction_waitSeconds(1),
@@ -6128,7 +6443,7 @@ export const ALL_ITEMS = {
         description: "Permanently increase the number of available Rerolls in your ?RARE[Shops] by $nreg_increase. Effect can be stacked."},
 
         // Shop Details:
-        cost: 70, weightModifier: 1.1,
+        cost: 50, weightModifier: 1.1,
         unique: false,
 
         // Behaviour:
@@ -6275,7 +6590,7 @@ export const ALL_ITEMS = {
             () => runAction_waitSeconds(0.1),
             () => runAction_sound("tp_terraria", 0.8, 1),
             () => runAction_overlay("tp", "#6494d3", 0.5, 10, 0, 400),
-            () => runAction_teleport(accessCurrentItemOwner(), 0, true, "teleport", singleElementFromBalancedList(
+            () => runAction_teleport(accessCurrentItemOwner(), 0, true, "teleport", randomSingleElementFromBalancedList(
                 tlListJoin_twoLists(
                     // Overworld tiles behind player in first
                     tlList_inDimension(MapDimension.overworld, true, 
@@ -6332,11 +6647,11 @@ export const ALL_ITEMS = {
         // Behaviour:
         startDurability: 1,
         regs: {
-            numRegs: {turns: 3, dice: 1}
+            numRegs: {turns: 4, dice: 1}
         },
         numRegRngs: {
-            turns: {min: 2, max: 10},
-            dice: {min: 2, max: 4, luck: -1},
+            turns: {min: 3, max: 7},
+            dice: {min: 2, max: 5, luck: -3},
         },
         useCondition: NO_COND,
         actionsOnUse: [
@@ -6344,7 +6659,7 @@ export const ALL_ITEMS = {
             () => runAction_alert("Dice equipped!", {cols: ['#1e30aa', '#88acf3', '#dfe4f9', '#223194'], dir: -55}),
             () => runAction_loopGen_number(accessItemNumVals().dice, 3),
             // LOOP v
-                () => runAction_loadReg_newDice(singleElementFromWeightedList(getDiceTypeStreamlinedWeightedList().filter(d => DICE[d.item].weight < 18)), ["lucky"], accessItemNumVals().turns),
+                () => runAction_loadReg_newDice(randomSingleElementFromWeightedList(getDiceTypeStreamlinedWeightedList().filter(d => DICE[d.item].weight < 18)), ["lucky"], accessItemNumVals().turns),
                 () => runAction_editCharacterDiceList(accessCurrentItemOwner(), accessDiceReg()),
                 () => runAction_message("You've equipped a " + getFullDiceName(accessDiceReg()), undefined, generateDiceItemFrame(accessDiceReg())),
         ],

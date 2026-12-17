@@ -4,7 +4,6 @@ import type { Dice, GameCharacter, Item, WeightedItem } from "../types/types";
 import { characterList, currentShopConfig } from "../store/store";
 import { computeEffectiveValue_diceLuck, computeEffectiveValue_diceValueModifier, computeEffectiveValue_modifierOdds, computeEffectiveValue_numRangeOutput, computeEffectiveValue_shopBonusItems } from "./action-utils/action-value-effects";
 import { DICE_MODIFIERS, type DiceModifierRef } from "../constants/dice";
-import { DICE_DEFAULT_DURABILITY } from "../constants/game-config";
 import { ALL_ITEMS, type ItemTypeRef } from "../constants/items";
 import { generateNewItem, getCurrentTurnCharObj, isItemCorruptable, isUniqueItemPresent } from "./char-utils";
 import { getFullItemPoolWithRarityWeightings } from "../constants/weighted-pools";
@@ -60,7 +59,7 @@ export function randomWholeNumberRangeWithLuck(min: number, max: number, luck: n
 export function randomNumberFromListWithLuck(numbers: number[], luck: number): number {
     const results: number[] = []
     for(let i = 0; i < Math.abs(luck) + 1; i++) {
-        results.push(singleElementFromBalancedList(numbers))
+        results.push(randomSingleElementFromBalancedList(numbers))
     }
     if(luck == 0) return results[0] // Luck 0 is a normal roll
 
@@ -71,15 +70,15 @@ export function randomNumberFromListWithLuck(numbers: number[], luck: number): n
 
 export function randomCharacter(onlyPlayers?: boolean) {
     const charList = get(characterList)
-    return singleElementFromBalancedList(onlyPlayers ? charList.filter(ch => ch.player) : charList)
+    return randomSingleElementFromBalancedList(onlyPlayers ? charList.filter(ch => ch.player) : charList)
 }
 
-export function singleElementFromBalancedList<T>(items: T[]) : T {
+export function randomSingleElementFromBalancedList<T>(items: T[]) : T {
     if(items.length == 1) return items[0]
     return items[Math.floor(Math.random() * items.length)]
 }
 
-export function multipleElementsFromBalancedList<T>(items: T[], count: number) : T[] {
+export function randomMultipleElementsFromBalancedList<T>(items: T[], count: number) : T[] {
     const remaining = [...items] // copy so we don't mutate the original
     const results: T[] = []
     count = Math.min(count, items.length) // in case I mistype a count higher than number of options
@@ -93,7 +92,7 @@ export function multipleElementsFromBalancedList<T>(items: T[], count: number) :
     return results
 }
 
-export function singleElementFromWeightedList<T>(items: WeightedItem<T>[]) : T {
+export function randomSingleElementFromWeightedList<T>(items: WeightedItem<T>[]) : T {
     const total = items.reduce((sum, item) => sum + item.w, 0)
     let roll = Math.random() * total
 
@@ -105,7 +104,7 @@ export function singleElementFromWeightedList<T>(items: WeightedItem<T>[]) : T {
     return items[items.length - 1].item // just in case
 }
 
-export function multipleElementsFromWeightedList<T>(items: WeightedItem<T>[], count: number): T[] {
+export function randomMultipleElementsFromWeightedList<T>(items: WeightedItem<T>[], count: number): T[] {
     const remaining = [...items] // copy so we don't mutate the original
     const results: T[] = []
     count = Math.min(count, items.length) // in case I mistype a count higher than number of options
@@ -154,11 +153,11 @@ export function randomDerangementShuffleList<T>(list: T[]) : T[] {
 
 // Generates a single item with coherence to unique item rules.
 export function randomSingleItemRefFromWeightedPool(pool: WeightedItem<string>[]) : ItemTypeRef {
-    return singleElementFromWeightedList(pool.filter(wi => !isUniqueItemPresent(wi.item as ItemTypeRef))) as ItemTypeRef
+    return randomSingleElementFromWeightedList(pool.filter(wi => !isUniqueItemPresent(wi.item as ItemTypeRef))) as ItemTypeRef
 }
 
 export function randomSingleItemRefFromWeightedPool_ACYCLIC(pool: WeightedItem<string>[]) : string {
-    return singleElementFromWeightedList(pool.filter(wi => !isUniqueItemPresent(wi.item as ItemTypeRef)))
+    return randomSingleElementFromWeightedList(pool.filter(wi => !isUniqueItemPresent(wi.item as ItemTypeRef)))
 }
 
 export function randomSingleItemFromWeightedPool(pool: WeightedItem<string>[]) : Item {
@@ -167,7 +166,7 @@ export function randomSingleItemFromWeightedPool(pool: WeightedItem<string>[]) :
 
 // Generates a list of random items for the user to choose from.
 export function randomItemSelectionFromWeightedPool(pool: WeightedItem<string>[], itemCount: number, corruptFrequency: number = 0) : Item[] {
-    return multipleElementsFromWeightedList(pool.filter(wi => !isUniqueItemPresent(wi.item as ItemTypeRef)), itemCount).map(i => generateNewItem(i as ItemTypeRef, {}, hitChance(corruptFrequency)))
+    return randomMultipleElementsFromWeightedList(pool.filter(wi => !isUniqueItemPresent(wi.item as ItemTypeRef)), itemCount).map(i => generateNewItem(i as ItemTypeRef, {}, hitChance(corruptFrequency)))
 }
 
 // Corrupt numReg roller

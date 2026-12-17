@@ -1,22 +1,20 @@
-import { accessBotCharReg, accessCharListReg, accessChoiceRegisterIndex, accessChoiceRegisterString, accessCurrentLoopChar, accessCurrentLoopTile, accessCurrentTurnChar, accessDamageDealtReg, accessDiceReg, accessFullCharList, accessGameWinnerId, accessItemChoiceRegisterItem, accessItemReg, accessMinigameResults, accessMovementsRemainingReg, accessNumValueReg, accessPlayingCardChoiceReg, accessPlayingCardDeck, accessPlayingCardListReg, accessRngRangeRegisterVal, accessTileListReg, accessTileNumVals, accessTileReg, accessTurnNum } from "../helpers/action-utils/action-register-access"
+import { accessBotCharReg, accessCharListReg, accessChoiceRegisterIndex, accessCurrentLoopChar, accessCurrentLoopTile, accessCurrentTurnChar, accessDamageDealtReg, accessDiceReg, accessFullCharList, accessGameWinnerId, accessItemReg, accessMinigameResults, accessMovementsRemainingReg, accessNumValueReg, accessPlayingCardChoiceReg, accessPlayingCardDeck, accessPlayingCardListReg, accessRngRangeRegisterVal, accessTileListReg, accessTileNumVals, accessTileReg, accessTurnNum } from "../helpers/action-utils/action-register-access"
 import { generateDiceItemFrame } from "../helpers/action-utils/action-utils"
 import { computeEffectiveValue_chance } from "../helpers/action-utils/action-value-effects"
-import { chList_notThisTurn, chList_players, tlList_dance, tlList_inDimension, tlList_mapSection, tlList_notTile, tlList_type, tlList_unlocked, tlList_withinDist, tlListSort_furthest } from "../helpers/action-utils/list-filters"
-import { runAction_alert, runAction_card, runAction_choice, runAction_choiceItem, runAction_overlay, runAction_damage, runAction_diagnosis, runAction_editCharacterItemList, runAction_effect, runAction_ifElse_chance, runAction_ifElse_condition, runAction_loadActionsToRunInstantly, runAction_loadReg_movementsRemainingUpdate, runAction_loadReg_newDice, runAction_loadReg_newItem, runAction_loadReg_rollRangeRng, runAction_loopGen_number, runAction_message, runAction_minigame, runAction_money, runAction_printToConsole, runAction_sound, runAction_throwError, runAction_tileRegValueUpdate, runAction_updateSpawn, runAction_waitSeconds, runAction_teleport, runAction_job, runAction_shop, runAction_heal, runAction_loopGen_tileList, runAction_loadReg_tileList, runAction_varianceFactor, runAction_randomItemUse, runAction_randomItemUse_ACYCLIC, runAction_cleanseEffect, runAction_editCharacterDiceList, runAction_tileTypeUpdate, runAction_tileReactivityUpdate, runAction_killPlayer, runAction_deleteTile, runAction_loadReg_numValueReg, runAction_dimension, runAction_loadReg_charList, runAction_loopGen_charList, runAction_bot, runAction_music, runAction_loadReg_playingCardList, runAction_choicePlayingCard, runAction_cleanseCategoryEffects, runAction_updateStoreValue, runAction_awaitStoreValue, runAction_transitionIn, runAction_transitionOut, runAction_overlayRemoval, runAction_discordMessagePlayer, runAction_discordMessageServer, runAction_effectUpdateRegValue, runAction_maxHealth } from "../helpers/actions"
-import { charHasEffect, getDicePercentChanceOfAppearing, getDiceTypeStreamlinedWeightedList, getFullDiceName, isItemCorruptable } from "../helpers/char-utils"
+import { chList_notThisTurn, chList_players, tlList_dance, tlList_inDimension, tlList_notTile, tlList_unlocked, tlList_withinDist } from "../helpers/action-utils/list-filters"
+import { runAction_card, runAction_choice, runAction_overlay, runAction_damage, runAction_editCharacterItemList, runAction_effect, runAction_ifElse_chance, runAction_ifElse_condition, runAction_loadActionsToRunInstantly, runAction_loadReg_movementsRemainingUpdate, runAction_loadReg_newDice, runAction_loadReg_newItem, runAction_loadReg_rollRangeRng, runAction_loopGen_number, runAction_message, runAction_minigame, runAction_money, runAction_sound, runAction_tileRegValueUpdate, runAction_updateSpawn, runAction_waitSeconds, runAction_teleport, runAction_job, runAction_shop, runAction_heal, runAction_loopGen_tileList, runAction_loadReg_tileList, runAction_varianceFactor, runAction_randomItemUse_ACYCLIC, runAction_cleanseEffect, runAction_editCharacterDiceList, runAction_tileTypeUpdate, runAction_tileReactivityUpdate, runAction_killPlayer, runAction_deleteTile, runAction_loadReg_numValueReg, runAction_dimension, runAction_loadReg_charList, runAction_loopGen_charList, runAction_bot, runAction_music, runAction_loadReg_playingCardList, runAction_choicePlayingCard, runAction_cleanseCategoryEffects, runAction_updateStoreValue, runAction_awaitStoreValue, runAction_transitionIn, runAction_transitionOut, runAction_overlayRemoval, runAction_discordMessageServer, runAction_effectUpdateRegValue, runAction_maxHealth } from "../helpers/actions"
+import { charHasEffect, getDiceTypeStreamlinedWeightedList, getFullDiceName, isItemCorruptable } from "../helpers/char-utils"
 import { getStartingSpawnTile, markTileAsModified } from "../helpers/map-utils"
 import { minigamePoolGenFromHistory } from "../helpers/minigame-utils"
-import { ALL_TAG_COLOURS_STRING } from "../helpers/msg-html-formatter"
 import { balatroJokerlessScore, computeAllHands, getBestHand, nameOfHand } from "../helpers/play-card-utils"
-import { hitChance, multipleElementsFromBalancedList, randomNumberRange, randomShuffleList, randomSingleItemFromWeightedPool, randomSingleItemRefFromWeightedPool, randomWholeNumberRange, singleElementFromBalancedList, singleElementFromWeightedList } from "../helpers/rng"
+import { hitChance, randomMultipleElementsFromBalancedList, randomNumberRange, randomSingleItemRefFromWeightedPool, randomWholeNumberRange, randomSingleElementFromBalancedList, randomSingleElementFromWeightedList } from "../helpers/rng"
 import { gameWinnerId, playEndingCutsceneForCharacter, turnCharReachedEnding } from "../store/store"
-import {MapDimension, type Tile, type TileType, type WeightedItem} from "../types/types"
-import { DICE, type DiceTypeRef } from "./dice"
+import {MapDimension, type Tile, type TileType} from "../types/types"
 import { MAX_CHARACTERS, TWILIGHT_TILE_EMPTY_CHANCE } from "./game-config"
 import { ALL_ITEMS, type ItemTypeRef } from "./items"
 import { tileUnitsToDist } from "./map-tile-layouts"
 import { TRAP_TYPES } from "./traps"
-import { getFullItemPoolWithBalancedWeightings, getFullItemPoolWithRarityWeightings, getStreamlinedFullItemPoolWithRarityWeightings, tilePool_danceFloor, tilePool_generalRandom, tilePool_healing, tilePool_money } from "./weighted-pools"
+import { getFullItemPoolWithBalancedWeightings, getStreamlinedFullItemPoolWithRarityWeightings, tilePool_danceFloor, tilePool_generalRandom, tilePool_healing, tilePool_money } from "./weighted-pools"
 
 // Definition of all Tile Types available
 export const TILE_TYPES = {
@@ -177,7 +175,7 @@ export const TILE_TYPES = {
                 "\n\nYou will draw 10 Playing Cards from the ?DECK[Custom Deck] and be prompted to ?LEGENDARY[Discard] 5 of them." + 
                 "\nThe remaining 5 cards will be scored as a jokerless ?REDBLUE[Balatro] hand, and you will gain ?MONEY[Money] equal to the score."
             ),
-            () => runAction_loadReg_playingCardList(multipleElementsFromBalancedList(accessPlayingCardDeck(), 10)),
+            () => runAction_loadReg_playingCardList(randomMultipleElementsFromBalancedList(accessPlayingCardDeck(), 10)),
             () => runAction_loopGen_number(5, 3),
             // LOOP v
                 () => runAction_choicePlayingCard("Choose a Card to ?LEGENDARY[Discard].", accessPlayingCardListReg()),
@@ -688,7 +686,7 @@ export const TILE_TYPES = {
             () => runAction_sound("whoosh", 0.4, 2.5),
             () => runAction_loopGen_tileList(tlList_dance(true, tlList_inDimension(MapDimension.overworld)), 1),
             // LOOP v
-                () => runAction_tileTypeUpdate(accessCurrentLoopTile(), singleElementFromWeightedList(tilePool_danceFloor)),
+                () => runAction_tileTypeUpdate(accessCurrentLoopTile(), randomSingleElementFromWeightedList(tilePool_danceFloor)),
             () => runAction_tileReactivityUpdate(),
         ], 
         actionsOnLand: [
@@ -765,7 +763,7 @@ export const TILE_TYPES = {
         },
         actionsOnLand: [         
             () => runAction_effect(accessCurrentTurnChar(), "tile_reroll_dance", {}, {}, 1, false), // Indicate Dance Floor
-            () => runAction_loadReg_newDice(singleElementFromWeightedList(getDiceTypeStreamlinedWeightedList()), "random", 4),
+            () => runAction_loadReg_newDice(randomSingleElementFromWeightedList(getDiceTypeStreamlinedWeightedList()), "random", 4),
             () => runAction_editCharacterDiceList(accessCurrentTurnChar(), accessDiceReg()),
             () => runAction_message("You've equipped a " + getFullDiceName(accessDiceReg()), undefined, generateDiceItemFrame(accessDiceReg())),
         ], 
@@ -925,7 +923,7 @@ export const TILE_TYPES = {
             () => runAction_sound("whoosh", 1, 0.7),
             () => runAction_waitSeconds(1),
             () => runAction_deleteTile(accessTileReg()),
-            () => runAction_killPlayer(accessCurrentTurnChar(), accessCurrentTurnChar(), singleElementFromBalancedList([
+            () => runAction_killPlayer(accessCurrentTurnChar(), accessCurrentTurnChar(), randomSingleElementFromBalancedList([
                 "$name ?DEEPRED[fell] through the ?GLASS[Glass Bridge].",
                 "$name made the ?DEEPRED[wrong choice] on the ?GLASS[Glass Bridge].",
                 "$name ?DEEPRED[misstepped] on the ?GLASS[Glass Bridge].",
@@ -949,7 +947,7 @@ export const TILE_TYPES = {
             () => runAction_overlay("halcyon_seed", "#dbdd3c", 0.8, 10, 10, 2000),
             () => runAction_loopGen_tileList(tlList_unlocked(true, tlList_withinDist(accessTileReg(), tileUnitsToDist(6))), 1),
             // LOOP v
-                () => runAction_tileTypeUpdate(accessCurrentLoopTile(), singleElementFromWeightedList(tilePool_money)),
+                () => runAction_tileTypeUpdate(accessCurrentLoopTile(), randomSingleElementFromWeightedList(tilePool_money)),
             () => runAction_tileReactivityUpdate(),
             () => runAction_waitSeconds(0.5),
         ],
@@ -1901,7 +1899,7 @@ export const TILE_TYPES = {
         actionsOnPassing: [
             () => runAction_sound("boing", 1, randomNumberRange(0.6, 0.9)),
             () => runAction_sound("whoosh", 1, randomNumberRange(0.8, 1.1)),
-            () => runAction_teleport(accessCurrentTurnChar(), 0, true, "jump", singleElementFromBalancedList(accessTileReg().nextTiles)),
+            () => runAction_teleport(accessCurrentTurnChar(), 0, true, "jump", randomSingleElementFromBalancedList(accessTileReg().nextTiles)),
         ],
         baseRegs: {},
         imageUrl: 'spring',
@@ -2315,7 +2313,7 @@ export const TILE_TYPES = {
             () => runAction_overlay("twilightlotus", "#e591ff", 0.8, 10, 10, 1000),
             () => runAction_loopGen_tileList(tlList_notTile(accessTileReg(), true, tlList_unlocked(true, tlList_withinDist(accessTileReg(), tileUnitsToDist(5)))), 1),
             // LOOP v
-                () => runAction_tileTypeUpdate(accessCurrentLoopTile(), singleElementFromWeightedList(tilePool_generalRandom)),
+                () => runAction_tileTypeUpdate(accessCurrentLoopTile(), randomSingleElementFromWeightedList(tilePool_generalRandom)),
             () => runAction_tileReactivityUpdate(),
             () => runAction_waitSeconds(0.5),
         ],
@@ -2353,7 +2351,7 @@ export const TILE_TYPES = {
             () => runAction_sound("boing", 1, randomNumberRange(0.8, 1.1)),
             () => runAction_sound("whoosh", 1, randomNumberRange(0.8, 1.1)),
             () => runAction_loadReg_tileList(tlList_withinDist(accessTileReg(), tileUnitsToDist(5))),
-            () => runAction_teleport(accessCurrentTurnChar(), 0, true, "jump", singleElementFromBalancedList(accessTileListReg())),
+            () => runAction_teleport(accessCurrentTurnChar(), 0, true, "jump", randomSingleElementFromBalancedList(accessTileListReg())),
         ],
         baseRegs: {},
         imageUrl: 'whirlpool',
@@ -2372,7 +2370,7 @@ export const TILE_TYPES = {
             () => runAction_overlay("yggdrasil", "#91ff95", 0.8, 10, 10, 2000),
             () => runAction_loopGen_tileList(tlList_unlocked(true, tlList_withinDist(accessTileReg(), tileUnitsToDist(7))), 1),
             // LOOP v
-                () => runAction_tileTypeUpdate(accessCurrentLoopTile(), singleElementFromWeightedList(tilePool_healing)),
+                () => runAction_tileTypeUpdate(accessCurrentLoopTile(), randomSingleElementFromWeightedList(tilePool_healing)),
             () => runAction_tileReactivityUpdate(),
             () => runAction_waitSeconds(0.5),
         ],
@@ -2389,7 +2387,7 @@ export function tileGenerationActions(tile: Tile) : Tile {
 
     // Roll Random gains a random type
     if(tile.type.ref === "rollRandom") {
-        tile.type = hitChance(TWILIGHT_TILE_EMPTY_CHANCE) ? TILE_TYPES["empty"] : TILE_TYPES[singleElementFromWeightedList(tilePool_generalRandom) as TileTypeRef]
+        tile.type = hitChance(TWILIGHT_TILE_EMPTY_CHANCE) ? TILE_TYPES["empty"] : TILE_TYPES[randomSingleElementFromWeightedList(tilePool_generalRandom) as TileTypeRef]
         tile.regs = tile.type.baseRegs,
         tile.hidden = true // Hides the tile after randomly rolling it.
         markTileAsModified(tile)
@@ -2397,7 +2395,7 @@ export function tileGenerationActions(tile: Tile) : Tile {
 
     // Roll Random again but without the chance of being empty
     if(tile.type.ref === "rollRandom_noEmpty") {
-        tile.type = TILE_TYPES[singleElementFromWeightedList(tilePool_generalRandom) as TileTypeRef]
+        tile.type = TILE_TYPES[randomSingleElementFromWeightedList(tilePool_generalRandom) as TileTypeRef]
         tile.regs = tile.type.baseRegs,
         tile.hidden = true // Hides the tile after randomly rolling it.
         markTileAsModified(tile)
@@ -2405,7 +2403,7 @@ export function tileGenerationActions(tile: Tile) : Tile {
 
     // Dance Floor tiles roll a random starting tile
     if(tile.type.ref === "dance_floorRandom") {
-        tile.type = TILE_TYPES[singleElementFromWeightedList(tilePool_danceFloor) as TileTypeRef]
+        tile.type = TILE_TYPES[randomSingleElementFromWeightedList(tilePool_danceFloor) as TileTypeRef]
         markTileAsModified(tile)
     }
 

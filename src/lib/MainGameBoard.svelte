@@ -26,11 +26,6 @@
     import PlayingCardChoice from './PlayingCardChoice.svelte';
     import AutosaveIndicator from './AutosaveIndicator.svelte';
     import FinalCutscene from './FinalCutscene.svelte';
-
-
-    function temp() {
-        console.log('All characters ready! Starting minigame...')
-    }
 </script>
 
 <!-- Main Layers -->

@@ -6,7 +6,6 @@ import type { GameCharacter, MapDimension, Tile } from "../../types/types"
 import { getAllTiles, getTileDimension, getTileGlobalXPos, tileEuclideanDistance } from "../map-utils"
 import { isCharsCurrentTurn } from "../char-utils"
 import { randomShuffleList } from "../rng"
-import { TILE_TYPES } from "../../constants/tiles"
 import type { MapSectionRef } from "../../constants/map"
 
 // CHLIST - LIST OF CHARACTERS
@@ -31,6 +30,13 @@ export function chList_inTileList(tiles: Tile[], condCheck: boolean = true, prev
 export function chList_withinDist(tile: Tile, dist: number, condCheck: boolean = true, prevList: GameCharacter[] = get(characterList)) : GameCharacter[] {
     return prevList.filter(ch => condCheck == // Condition below
         (tileEuclideanDistance(ch.onTile, tile) <= dist)
+    )
+}
+
+// All characters with a global xPos greater than a value (NOT >=)
+export function chList_xPosGreaterThan(val: number, condCheck: boolean = true, prevList: GameCharacter[] = get(characterList)) : GameCharacter[] {
+    return prevList.filter(ch => condCheck == // Condition below
+        (getTileGlobalXPos(ch.onTile) > val)
     )
 }
 

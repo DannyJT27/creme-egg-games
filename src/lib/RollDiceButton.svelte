@@ -1,6 +1,6 @@
 <script lang="ts">
-    import { currentCharIsBlind, getCurrentTurnCharObj } from "../helpers/char-utils";
-    import { actionQueue, awaitingDiceButton, botHasItemsToUse, characterInItemPhase, characterInputOnTurn, currentlyExecutingActions, movementsRemaining, rollingDiceDisplay, showingInventory, turnNum } from "../store/store";
+    import { currentCharIsBlind } from "../helpers/char-utils";
+    import { awaitingDiceButton, botHasItemsToUse, characterInItemPhase, characterInputOnTurn, currentlyExecutingActions, rollingDiceDisplay, showingInventory } from "../store/store";
 
     async function clickDiceButton() {
         characterInputOnTurn.set(true)

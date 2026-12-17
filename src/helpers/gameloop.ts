@@ -8,7 +8,7 @@ import { charHasEffect, charHasUsableItem, decrementTurnsOnAllEffects, filterUsa
 import { dequeue, putListAtFrontOfQueue, queue } from "./store-queue-utils";
 import { get } from "svelte/store";
 import { runAction_alert, runAction_card, runAction_choice, runAction_cleanseHavocEffects, runAction_deleteCharacterDiceOnZero, runAction_event, runAction_ifElse_condition, runAction_itemUse, runAction_killPlayer, runAction_loopGen_charList, runAction_message, runAction_messageNotificationSpecialActions, runAction_minigame, runAction_move, runAction_overlay, runAction_respawn, runAction_scrollToCharacter, runAction_shop, runAction_sound, runAction_transitionIn, runAction_transitionOut, runAction_turnCycleMinigameResultHandling, runAction_updateStoreValue, runAction_voiceRule, runAction_voiceRuleStrike, runAction_waitSeconds, runDynamicAction_loadReg_effectInfo, runDynamicAction_loadReg_itemInfoForPrecond, runDynamicAction_loadReg_itemUserInfo } from "./actions";
-import { hitChance, randomNumberRange, singleElementFromBalancedList } from "./rng";
+import { hitChance, randomNumberRange, randomSingleElementFromBalancedList } from "./rng";
 import { addMusic, removeMusic } from "./music";
 import { accessChoiceRegisterIndex, accessMinigamePlayerRankings } from "./action-utils/action-register-access";
 import { charRankingsFromMinigameResults, minigamePoolGenFromHistory } from "./minigame-utils";
@@ -75,7 +75,7 @@ export async function runGameLoop(runFromLoadingSave: boolean) {
             updateTurnCycleQueue()
             if(get(globalStatusEffects).some(e => e.type.ref === "hot_potato")) {
                 turnQueue.update(q => {
-                    q[1] = singleElementFromBalancedList(get(characterList)).charId
+                    q[1] = randomSingleElementFromBalancedList(get(characterList)).charId
                     return [...q]
                 })
             }
@@ -128,7 +128,11 @@ export async function runGameLoop(runFromLoadingSave: boolean) {
             }
 
             // Havoc card if a Turn Cycle minigame was just played
-            if(get(playerTurnsUntilNextMinigame) === (PLAYER_LIST.length * PLAYER_TURN_CYCLES_PER_MINIGAME) && get(turnNum) !== 1 && currentChar.player) {
+            if(
+                get(playerTurnsUntilNextMinigame) === (PLAYER_LIST.length * PLAYER_TURN_CYCLES_PER_MINIGAME) && 
+                get(turnNum) >= (PLAYER_LIST.length * PLAYER_TURN_CYCLES_PER_MINIGAME) && 
+                currentChar.player
+            ) {
                 queue(actionQueue, [
                     () => runAction_cleanseHavocEffects(),
                     () => runAction_card("havoc", true, true, [], hitChance(get(chanceForNoHavoc)) ? "no_havoc" : undefined /* <- random havoc*/),
@@ -359,7 +363,7 @@ async function simulateBotUsingItem(bot: GameCharacter) {
     // Now we pick a random item and display that it's being used in an alert. Uses the same logic as the inventory
     const usableItems = await filterUsableItems(bot.items)
     if (usableItems.length === 0) return // or whatever the bot should do instead
-    const botItemToUse = singleElementFromBalancedList(usableItems)
+    const botItemToUse = randomSingleElementFromBalancedList(usableItems)
 
     queue(actionQueue, [
         () => runAction_sound("shrine", 0.5, 2),

@@ -2,7 +2,7 @@
 
 import { get } from "svelte/store"
 import { actionQueue, awaitingDiceButton, characterInputOnTurn, characterList, choiceList, choicePrompt, currentlyExecutingActions, debugModeActionQueue, debugModeNextAction, globalStatusEffects, lastChoiceSelectionIndex, minigameTotalResults, musicVolumeModifier, runningMinigame, runTransitionOverlay, showingInventory, tileChoiceId, tileIdsToChoose } from "../store/store"
-import { runAction_card, runAction_choiceTile, runAction_damage, runAction_editCharacterItemList, runAction_ifElse_condition, runAction_job, runAction_loadReg_newItem, runAction_message, runAction_money, runAction_nop, runAction_printToConsole, runAction_teleport } from "./actions"
+import { runAction_card, runAction_choiceTile, runAction_damage, runAction_editCharacterItemList, runAction_ifElse_condition, runAction_job, runAction_loadReg_newDice, runAction_loadReg_newItem, runAction_message, runAction_money, runAction_printToConsole, runAction_teleport } from "./actions"
 import { getCharAllEffects, getCharFromId, getCharFromRef, getCurrentTurnCharObj, isUniqueItemPresent } from "./char-utils"
 import { queue } from "./store-queue-utils"
 import { clearAllOverlays } from "./action-utils/action-utils"
@@ -11,14 +11,15 @@ import { getAllTiles, getTileDimension, getTileFromId, getTileGlobalXPos, tileEu
 import type { GameCharacter } from "../types/types"
 import { distToTileUnits } from "../constants/map-tile-layouts"
 import { ALL_TAG_COLOURS_STRING } from "./msg-html-formatter"
-import { singleElementFromBalancedList } from "./rng"
+import { randomSingleElementFromBalancedList } from "./rng"
 import { sendChannelMessage, sendUserMessage } from "./discord/discord-utils"
 import { isDictionaryWord } from "./minigame-packages"
 import { saveGame } from "./autosave"
 import { ALL_ITEMS, type ItemTypeRef } from "../constants/items"
-import { accessCurrentItemOwner, accessCurrentTurnChar, accessItemReg, accessTileChoiceRegisterTile } from "./action-utils/action-register-access"
+import { accessCurrentItemOwner, accessCurrentTurnChar, accessDiceReg, accessItemReg, accessTileChoiceRegisterTile } from "./action-utils/action-register-access"
 import { ALL_CARDS, type EventCardRef } from "../constants/cards"
 import { tlList_inDimension } from "./action-utils/list-filters"
+import { DICE, type DiceTypeRef } from "../constants/dice"
 
 // Ensures that most commands can only be run during the 'awaiting input' period of a turn. Makes things easier.
 function allowCommandToRun() : boolean {
@@ -79,6 +80,23 @@ export function registerConsoleCommands() {
     window.dStep = () => {
         debugModeNextAction.set(true)
         return "Running action: " + (get(actionQueue).length == 0 ? "None." : get(actionQueue)[0].toString())
+    }
+
+    window.giveAllDice = (targetRef?: string | number) => {
+        if(!allowCommandToRun()) return "Command aborted."
+        const dicePool = Object.values(DICE)
+        console.log("Creating " + dicePool.length + " Dice.")
+        const char = getChar(targetRef)
+        // Give every dice
+        dicePool.forEach((d) => {
+            queue(actionQueue, [
+                () => runAction_loadReg_newDice(d.ref as DiceTypeRef, "random"),
+                () => runAction_loadReg_newItem("dice_random", {}, false, accessDiceReg()),
+                () => runAction_editCharacterItemList(char, accessItemReg(), false, true),
+            ])
+        })
+        characterInputOnTurn.set(true)
+        return ("Dice generated")
     }
 
     window.giveAllItems = (targetRef?: string | number, includeLunar: boolean = false) => {
@@ -172,7 +190,7 @@ export function registerConsoleCommands() {
 
     window.tileChoiceRNG = () => {
         if(get(tileIdsToChoose).length == 0) return "Tile Choice is not currently active."
-        const tileId = singleElementFromBalancedList(get(tileIdsToChoose))
+        const tileId = randomSingleElementFromBalancedList(get(tileIdsToChoose))
         tileChoiceId.set(tileId)
         return "Chose Tile " + tileId
     }
@@ -330,6 +348,7 @@ declare global {
         discordGamerChatMessage: (str: string) => void
         discordDirectMessage: (str: string, targetRef?: string | number) => void
         dStep: () => void
+        giveAllDice: (targetRef?: string | number) => void
         giveAllItems: (targetRef?: string | number, includeLunar?: boolean) => void
         giveItem: (item: ItemTypeRef, targetRef?: string | number) => void
         giveMoney: (amount: number, targetRef?: string | number) => void

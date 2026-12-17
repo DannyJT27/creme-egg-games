@@ -3,8 +3,8 @@
     import { charHasEffect, getCurrentTurnCharObj } from '../helpers/char-utils'
     import { formatMessage } from '../helpers/msg-html-formatter'
     import CharacterSprite from './CharacterSprite.svelte'
-    import {awaitingChoice, choicePrompt, choiceList, lastChoiceSelectionIndex, currentCharIdTurn, showingDialogue, dialogueText, characterList, choiceIgnoreStupidity} from '../store/store'
-    import { randomWholeNumberRange, singleElementFromBalancedList } from '../helpers/rng';
+    import {awaitingChoice, choicePrompt, choiceList, lastChoiceSelectionIndex, currentCharIdTurn, characterList, choiceIgnoreStupidity} from '../store/store'
+    import { randomWholeNumberRange, randomSingleElementFromBalancedList } from '../helpers/rng';
     import { get } from 'svelte/store';
 
     $: displayInfo = $currentCharIdTurn ? getCurrentTurnCharObj().display : getCurrentTurnCharObj().display
@@ -34,13 +34,13 @@
                 // Bot Dialogues
                 if(get(characterList).map(c => c.display.displayName).includes($choiceList[0])) {
                     // Character choices are names for slightly different dialogues
-                    return singleElementFromBalancedList([
+                    return randomSingleElementFromBalancedList([
                         "You.",
                         "I choose " + $choiceList[randomChoice - 1] + ".",
                         $choiceList[randomChoice - 1] + ".",
                     ])
                 } else {
-                    return singleElementFromBalancedList([
+                    return randomSingleElementFromBalancedList([
                         "I choose Option " + randomChoice + ".",
                         "Option " + randomChoice + ".",
                         "This one.",
@@ -50,7 +50,7 @@
             } 
             else {
                 // Stupidity Dialogues
-                return singleElementFromBalancedList([
+                return randomSingleElementFromBalancedList([
                     "uhhhh... this one?",
                     "I guess I'll go with this...",
                     "Yeah that.",

@@ -22,16 +22,16 @@ export const STARTING_MONEY = 20
 // Gameplay Settings
 export const DICE_DEFAULT_DURABILITY = 3
 export const MAX_CHARACTERS = 12 // Prevents bots from being spawned if this limit is reached
-export const IMMORTAL_MOVEMENT_CAP = 50 // The limit on how much movement can be achieved with Immortality active
+export const IMMORTAL_MOVEMENT_CAP = 25 // The limit on how much movement can be achieved with Immortality active
 export const VOICE_RULE_DEFAULT_DURATION = 3
 export const NON_GLOBAL_EVENT_WEIGHT_MODIFIER = 5 // How much more likely non-global events are to occur due to being location limited
 export const TWILIGHT_TILE_EMPTY_CHANCE = 0.3 // Rough % of Twilight Forest RNG Tiles being blank
 export const CARD_HISTORY_LIMIT = 20 // Max amount of cards in a player's card history
-export const DECK_CARD_MINIMUM = 30 // Minimum number of cards needed to be present in the deck
+export const DECK_CARD_MINIMUM = 40 // Minimum number of cards needed to be present in the deck
 export const DECK_RANK_TOTAL_MINIMUM = 60 // Minimum total rank of cards in the deck.
 
 // Game Ver
-export const GAME_VERSION = 'v1.1.0';
+export const GAME_VERSION = 'v1.1.1';
 
 // Debug Settings
 export const GAMEMASTER_REF = "danny"

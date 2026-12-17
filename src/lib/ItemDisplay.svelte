@@ -1,5 +1,5 @@
 <script lang="ts">
-    import type { Item } from '../types/types'
+    import type { Item, ItemRarity } from '../types/types'
     import { showDescriptionBox, descriptionBoxContents, descriptionBoxRegisterContext, descriptionBoxExtraLines } from '../store/store'
     import DiceSingular from './DiceSingular.svelte';
     import { DICE_MODIFIERS } from '../constants/dice';
@@ -15,7 +15,8 @@
         epic: '#9944cc',
         legendary: '#cc2222',
     }
-    function getDiceRarityColour(weight: number): string {
+    function getDiceRarityColour(weight: number, rarityOverride?: ItemRarity): string {
+        if (rarityOverride) return rarityColours[rarityOverride]
         if (weight < 18) return rarityColours.legendary
         if (weight < 45) return rarityColours.epic
         if (weight < 90) return rarityColours.rare
@@ -24,7 +25,7 @@
     }
 
     $: borderColour = item.diceRef
-        ? getDiceRarityColour(item.diceRef.type.weight)
+        ? getDiceRarityColour(item.diceRef.type.weight, item.diceRef.type.overrideRarity)
         : rarityColours[item.type.rarity] ?? '#888888'
     $: imgSrc = `/src/assets/items/${item.type.imgOverride ?? item.type.ref}.png`
 

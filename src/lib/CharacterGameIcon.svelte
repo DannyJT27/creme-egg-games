@@ -1,7 +1,7 @@
 <script lang="ts">
     import { onMount } from "svelte";
     import { getTileGlobalXPos } from "../helpers/map-utils";
-    import type { GameCharacter, Tile } from "../types/types";
+    import type { GameCharacter } from "../types/types";
     import { gsap } from 'gsap';
     import { animateBigJumpToTile, animateDeath, animateTeleportToTile, animateEndSceneWalkOffScreen, animateWalkToTile, revertAnimateDeath} from "../helpers/char-animations";
     import CharacterSprite from './CharacterSprite.svelte'

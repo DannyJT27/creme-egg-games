@@ -1,3 +1,135 @@
+/// VERSION 1.1.1 --- 17/12/2026 --- Corruption RNG for Dice + some new content and fixes
+
+    Corruption Reg for Dice.
+    - Added dice of every missing increment in 2 to 9.
+        - Most of these don't usually appear in shops to avoids bloating them with simple dice
+        - For consistency, the 'overrideRarity' optional tag can now be used to assign Dice Rarities to ones with 0 weighting.
+    - This change allows certain Items that give specific Dice to be corrupted, using the format 'D$nreg_diceRange'.
+    - These changes are described in Item Balancing and New Content/Dice below.
+
+    Map:
+    - Last update I said that "Tiles that gave Shops are still present in game code, but not on the map."
+    - This change was not actually made, so in this update it is.
+    - Only exception is the 'End' mapsection, which is expecting a full redo anyway.
+
+    Immortal Movement Cap:
+    - Reduced due to map size decrease planned (50 -> 25)
+
+    Genetic Fragility Change:
+    - With the addition of 'Evolution' Tiles, this effect was quickly rendered irrelevant.
+    - Reworked to be based on % of max health:
+        - Changed modifier from a flat -2 HP to now -50%.
+        - Reduced odds of pulling 'Genetic Fragility' card accordingly (0.6 -> 0.2)
+
+    Poker Hand Calculation Bug:
+    - During the playtest, a poker round was played where two players ended with a flush.
+    - Whilst player A had a higher total card rank, player B was given the win because their hand contained a Two-Pair.
+    - This was unaccounted for since obviously this isn't possible in regular Poker, but can happen with the custom deck.
+    - The code has been tweaked to (hopefully) solve this. Will need testing.
+
+    Item Balancing (non-corrupted values unless specified otherwise):
+    - Common:
+        - 'Sealed Genesis Terminal'
+            -- Changed Rarity (common -> uncommon)
+            -- Reduced weight (0.8 -> 0.6)
+                -- Item is both powerful and takes a while to run.
+                -- I don't want to change the price, so instead it's just much rarer.
+
+        - 'Queen's Gland': added RNG dice range functionality
+            -- Added functionality for the given dice to be randomised:
+                -- Now uses 'D$nreg_diceRange', which can be changed with Corruption
+                -- Supports D2 to D10 using reg RNG (3-10, 2L)
+
+    - Uncommon: 
+        - 'Immolate': adjusting for upcoming Dice rework
+            -- Added summary Message explaining what the Item did.
+            -- Increased base money per dice ($20 -> $25)
+            -- Changed money per dice reg RNG (1-50, 0L -> 20-60, 1L)
+                -- Future update will limit Dice equipped at once, greatly reducing the potential of this Item.
+
+        - 'Snake Eyes': added RNG dice range functionality 
+            -- Added functionality for the given dice to be randomised:
+                -- Now uses 'D$nreg_diceRange', which can be changed with Corruption
+                -- Supports D2 to D5 using reg RNG (2-5, -2L)
+
+        - 'Talisman': updated for consistency with Gilded changes in v1.1.0
+            -- Reduced Cost ($20 -> $16)
+            -- Fixed description to be consistent with new Gilded effect.
+
+    - Epic:
+        - 'Sigil': overhauled for RNG dice range functionality
+            -- Increased Cost ($18 -> $23)
+            -- Reduced base dice duration value (3 -> 2)
+            -- Changed dice duration reg RNG (1-8, 0L -> 3-6, -1L)
+            -- Added functionality for the given dice to be randomised:
+                -- Now uses 'D$nreg_diceRange', which can be changed with Corruption
+                -- Supports D3 to D10 using reg RNG (3-10, -2L)
+
+    - Legendary:
+        - '57 Leaf Clover': adjusting for upcoming Dice rework
+            -- Increased base luck given (2 -> 3)
+            -- Changed luck reg RNG (1-5, 0L -> 2-6, 0L)
+            -- Changed duration reg RNG (2-20, -2L -> 4-10, 1L)
+                -- Affects less dice at once now, but in return doesn't have the potential to last too long.
+
+        - All four voucher items: Price increase was a bit too harsh in v1.1.0
+            -- Reduced Cost ($70 -> $50)
+
+        - 'Liquidation': Rarity wasn't actually changed last patch despite being intended to :P
+            -- Fixed rarity not actually being changed to Legendary
+            
+        - 'Overstock': +1 only was a too low for how rare the Item is
+            -- Increased base value for extra shop slots (1 -> 2)
+            -- Changed shop slots reg RNG (2-4, -1L -> 3-5, -1L)
+
+        - 'Puzzle Box': adjusting for Item rework
+            -- Extended duration of overlay to account for newly added Item cast delays
+            -- Increased Cost ($111.11 -> $123.45)
+            -- Increased base Item casts (10 -> 13)
+            -- Changed casts reg RNG (5-25 -> 9-25)
+                -- This change is mainly due to the inventory size cap
+                -- Also the fact that there are a lot more Items since I first implemented this one
+        
+        - 'The Soul': adjusting for upcoming Dice rework
+            -- Increased base dice duration (3 -> 4)
+            -- Changed duration reg RNG (2-10, 0L -> 3-7, 0L)
+            -- Changed dice count reg RNG (2-4, 0L -> 2-5, -3L)
+
+    New content:
+    - Cards (4):
+        - Cataclysms: Curse of Harshad, 
+        - Curses: Physical Education, 
+        - Voice Rules: Count Dracula, Minecraft Villager, 
+    - Dice (6):
+        - Shop Dice: D8, 
+        - Non-Shop Dice: D2, D3, D5, D7, D9
+    - Items (10):
+        - Common: Riff-Raff,
+        - Uncommon: Investment Tag, The Duet,
+        - Rare: Comically Large Eraser, Effigy Of Grief, Karambit
+        - Epic: Hesitant Front Runners, Locked Safe,
+        - Legendary: The Eye of Agamotto, Four
+    - Minigames (1):
+        - 'Poker (5-Card)' AP minigame.
+            -- Similar scoring rules to 2-Card Poker.
+            -- Individual player hands are sent using Discord.
+            -- 2-Card Poker has been renamed accordingly to avoid confusion, now known as 'Poker (Texas Hold'em)'.
+            -- Increased minimum Custom Deck size (30 -> 40)
+                -- The game has a workaround for high player counts, but its not nice to play with.
+                -- This change guarantees the workaround isn't triggered for up tot 7 players.
+                -- Past that, it's just dependent on how deck-building goes overtime.
+
+    Backend:
+    - Shop now correctly swaps to buy mode after reroll
+    - Renamed some RNG functions for better understanding.
+    - Unused Import cleanup.
+        - These two changes above affect a LOT of files, hence why so many are changed in this patch.
+    - Made some longer AP Minigames no longer enforce all rounds in case I wish to end them early.
+    - Replaced deprecated code inside Killfeed.svelte
+    - Removed commented test code in 'init.ts'
+        - Everything that it did has been replaced by console commands now.
+
+
 /// VERSION 1.1.0 --- 16/12/2026 --- Shop Overhaul Phase 1, Movement Reduction Phase 1, and Minigame Tweaks
 
     Major changes:
@@ -198,7 +330,7 @@
         - Cataclysms: Turbocharger, 
         - Havocs: Cavemen, Misfortune, 
 
-    Debug:
+    Backend:
         - Many new debug options added to console commands
         - Added 'START_MUSIC_VOLUME' config setting
         - Removed 'TEST_TILE' since it doesn't see use anymore.

@@ -2,8 +2,8 @@
 
 import { accessCharListReg, accessCurrentLoopChar, accessCurrentTurnChar, accessRngRangeRegisterVal } from "../helpers/action-utils/action-register-access"
 import { chList_alive, chList_notThisTurn } from "../helpers/action-utils/list-filters"
-import { runAction_alert, runAction_damage, runAction_effect, runAction_ifElse_chance, runAction_ifElse_condition, runAction_job, runAction_job_ACYCLIC, runAction_loadReg_charList, runAction_loadReg_rollRangeRng, runAction_loopGen_charList, runAction_money, runAction_sound, runAction_waitSeconds } from "../helpers/actions"
-import { singleElementFromBalancedList } from "../helpers/rng"
+import { runAction_alert, runAction_damage, runAction_ifElse_chance, runAction_ifElse_condition, runAction_job_ACYCLIC, runAction_loadReg_charList, runAction_loadReg_rollRangeRng, runAction_loopGen_charList, runAction_money, runAction_sound } from "../helpers/actions"
+import { randomSingleElementFromBalancedList } from "../helpers/rng"
 import type { Job } from "../types/types"
 
 // Note that bots cannot get jobs
@@ -58,7 +58,7 @@ export const ALL_JOBS = {
             // TRUE
                 () => runAction_damage(accessCurrentTurnChar(), accessCurrentTurnChar(), 8, 
                 "$name abandoned their loving family to dive into ?DEEPRED[\"" +
-                    singleElementFromBalancedList([
+                    randomSingleElementFromBalancedList([
                         "Hole of Instant Death",
                         "One Millimetre Crevice",
                         accessCurrentTurnChar().display.displayName + "-killing Hole",

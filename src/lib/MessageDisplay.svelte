@@ -1,7 +1,7 @@
 <script lang="ts">
     import { getCharFromId } from '../helpers/char-utils';
     import { formatMessage } from '../helpers/msg-html-formatter';
-    import { showingMessage, messageToDisplay, messageCharacterToDisplay, currentCharIdTurn, characterInputOnTurn, messageItemToDisplay } from '../store/store'
+    import { showingMessage, messageToDisplay, messageCharacterToDisplay, currentCharIdTurn, messageItemToDisplay } from '../store/store'
     import { gsap } from 'gsap'
     import CharacterSprite from './CharacterSprite.svelte';
     import ItemDisplay from './ItemDisplay.svelte';

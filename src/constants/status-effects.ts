@@ -1,10 +1,10 @@
-import { accessBotCharReg, accessCurrentLoopChar, accessCurrentLoopTile, accessCurrentTurnChar, accessEffectOwnerChar, accessEffectReg, accessEffNumVals, accessEffStrVals, accessFullCharList, accessItemNumVals, accessItemReg, accessMovementsRemainingReg, accessNumValueReg, accessRngRangeRegisterVal } from "../helpers/action-utils/action-register-access"
+import { accessCurrentLoopChar, accessCurrentLoopTile, accessCurrentTurnChar, accessEffectOwnerChar, accessEffectReg, accessEffNumVals, accessEffStrVals, accessFullCharList, accessItemReg, accessMovementsRemainingReg, accessNumValueReg, accessRngRangeRegisterVal } from "../helpers/action-utils/action-register-access"
 import { chList_alive, chList_notThisTurn, chList_onTile, chList_withinDist, chListTemplate_aliveNearToChar, chListTemplate_aliveOnCharsTile, tlList_dance, tlList_inDimension } from "../helpers/action-utils/list-filters"
-import { runAction_card, runAction_cleanseEffect, runAction_overlay, runAction_damage, runAction_effect, runAction_effect_ACYCLIC, runAction_endTurn, runAction_heal, runAction_ifElse_chance, runAction_ifElse_condition, runAction_ifElse_hasMoved, runAction_loadReg_rollRangeRng, runAction_loopGen_charList, runAction_maxHealth, runAction_message, runAction_move, runAction_randomItemUse, runAction_randomItemUse_ACYCLIC, runAction_sound, runAction_teleport, runAction_waitSeconds, runAction_loadReg_movementsRemainingUpdate, runAction_loadReg_charList, runAction_itemEditRegs, runAction_printToConsole, runAction_cleanseCategoryEffects, runAction_killPlayer, runAction_removeBot, runAction_loopGen_number, runAction_loadReg_newItem, runAction_loadReg_newItem_ACYCLIC, runAction_editCharacterItemList, runAction_loopGen_tileList, runAction_tileTypeUpdate, runAction_tileReactivityUpdate, runAction_loadActionsToRunInstantly, runAction_music, runAction_dialogueLine, runAction_dialogueClose, runAction_itemDrop, runAction_loadReg_numValueReg, runAction_effectFromWeightedPoolItem_ACYCLIC } from "../helpers/actions"
-import { charHasEffect, charHasEffect_ACYCLIC, generateNewItem, getCharFromRef, isCharAlive, isCharInDimension } from "../helpers/char-utils"
+import { runAction_card, runAction_cleanseEffect, runAction_overlay, runAction_damage, runAction_effect_ACYCLIC, runAction_endTurn, runAction_heal, runAction_ifElse_chance, runAction_ifElse_condition, runAction_loadReg_rollRangeRng, runAction_loopGen_charList, runAction_maxHealth, runAction_message, runAction_randomItemUse_ACYCLIC, runAction_sound, runAction_teleport, runAction_waitSeconds, runAction_loadReg_movementsRemainingUpdate, runAction_itemEditRegs, runAction_printToConsole, runAction_killPlayer, runAction_loopGen_number, runAction_loadReg_newItem_ACYCLIC, runAction_editCharacterItemList, runAction_loopGen_tileList, runAction_tileTypeUpdate, runAction_tileReactivityUpdate, runAction_loadActionsToRunInstantly, runAction_music, runAction_dialogueLine, runAction_dialogueClose, runAction_itemDrop, runAction_loadReg_numValueReg, runAction_effectFromWeightedPoolItem_ACYCLIC, runAction_money, runAction_alert } from "../helpers/actions"
+import { charHasEffect_ACYCLIC, getCharFromRef, isCharAlive, isCharInDimension } from "../helpers/char-utils"
 import { getTileDimension, getTileGlobalXPos } from "../helpers/map-utils"
-import { randomNumberRange, randomSingleItemRefFromWeightedPool, randomSingleItemRefFromWeightedPool_ACYCLIC, randomWholeNumberRange, singleElementFromWeightedList } from "../helpers/rng"
-import { MapDimension, type StatusEffectType, type TrapType } from "../types/types"
+import { randomNumberRange, randomSingleItemRefFromWeightedPool_ACYCLIC, randomWholeNumberRange, randomSingleElementFromWeightedList } from "../helpers/rng"
+import { MapDimension, type StatusEffectType } from "../types/types"
 import { IMMORTAL_MOVEMENT_CAP } from "./game-config"
 import { tileUnitsToDist } from "./map-tile-layouts"
 import { effectPool_negative, getFullItemPoolWithBalancedWeightings, getStreamlinedFullItemPoolWithRarityWeightings, tilePool_danceFloor } from "./weighted-pools"
@@ -28,6 +28,18 @@ export const STATUS_EFFECT_TYPES = {
     // actionsOnLastTurnWithEffect: Will only run if the effect ends on that player's turn, used for interactive actions such as messages to notify the user.
 
     // - POSITIVE -
+
+    agamotto: {
+        ref: "agamotto", category: "positive", info: {name: "?HSHRINE[Time Loop]",
+        description: "You will gain another ?TURN[Turn] after this one."},
+        persistThroughDeath: true,
+        uncurable: true,
+        unique: true,
+        imgOverride: "clock",
+        colourOverride: "#4d7a3a",
+        regs: {},
+        // No actions - only used to prevent Item recast
+    },
 
     blood_money: {
         ref: "blood_money", category: "positive", info: {name: "?DEEPRED[Blood Money]",
@@ -418,6 +430,21 @@ export const STATUS_EFFECT_TYPES = {
         ]
     },
 
+    t_money_on_effect_end: {
+        ref: "t_money_on_effect_end", category: "positive", info: {name: "Investment",
+        description: "When this effect expires, gain ?MONEY[$$nreg_money]."},
+        colourOverride: "#aea55e",
+        imgOverride: "dollar",
+        regs: {
+            numRegs: {money: 50}
+        },
+        actionsOnLastTurnWithEffect: [
+            () => runAction_sound('money', 0.6, 1.3),
+            () => runAction_money(accessCurrentTurnChar(), accessEffNumVals().money ?? 50),
+            () => runAction_alert("$$$", {cols: ['#C6920A', '#FFF0A0', '#D4A017'], dir: 10})
+        ]
+    },
+
     t_movement_increase_flat: {
         ref: "t_movement_increase_flat", category: "positive", info: {name: "Increased Movement",
         description: "Increase total ?MOVE[Turn Movement] by $nreg_increase."},
@@ -647,15 +674,15 @@ export const STATUS_EFFECT_TYPES = {
     },
 
     genetic_fragility: {
-        ref: "genetic_fragility", category: "negative", info: {name: "Genetic Fragility",
-        description: "Respawn with ?HEALTH[$nreg_healthModifier less Health]."},
+        ref: "genetic_fragility", category: "negative", info: {name: "?SUPERHELL[Genetic Fragility]",
+        description: "Respawn with only $nreg_healthModifier% ?HEALTH[Max Health]."},
         imgOverride: "dna",
         colourOverride: "#b87777",
         unique: true, // Although unique, the card that gives this effect handles it seperately
         uncurable: true,
         persistThroughDeath: true,
         regs: {
-            numRegs: {healthModifier: 1},
+            numRegs: {healthModifier: 0.5},
         },
         // No actions - handled in computeEffectiveValue_respawnHealth
     },
@@ -1292,7 +1319,7 @@ export const STATUS_EFFECT_TYPES = {
             // TRUE v
                 () => runAction_sound("cshrine", 0.6, randomNumberRange(1.4, 1.7)),
                 () => runAction_overlay("misfortune", "#c0dc4d", 0.4, 10, 300, 300),
-                () => runAction_effectFromWeightedPoolItem_ACYCLIC(accessCurrentTurnChar(), singleElementFromWeightedList(effectPool_negative), 2, false),
+                () => runAction_effectFromWeightedPoolItem_ACYCLIC(accessCurrentTurnChar(), randomSingleElementFromWeightedList(effectPool_negative), 2, false),
         ]
     },
 
@@ -1533,7 +1560,7 @@ export const STATUS_EFFECT_TYPES = {
         actionsOnLastTurnWithEffect: [
             () => runAction_loopGen_tileList(tlList_dance(true, tlList_inDimension(MapDimension.overworld)), 1),
             // LOOP v
-                () => runAction_tileTypeUpdate(accessCurrentLoopTile(), singleElementFromWeightedList(tilePool_danceFloor)),
+                () => runAction_tileTypeUpdate(accessCurrentLoopTile(), randomSingleElementFromWeightedList(tilePool_danceFloor)),
             () => runAction_tileReactivityUpdate(),
         ]
     },

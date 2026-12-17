@@ -4,7 +4,9 @@ import { get } from "svelte/store"
 import { playingCardPool_regular, playingCardPool_weird } from "../constants/weighted-pools"
 import { playingCardDeck } from "../store/store"
 import type { PlayingCard, PokerHand } from "../types/types"
-import { hitChance, singleElementFromBalancedList, singleElementFromWeightedList } from "./rng"
+import { hitChance, randomSingleElementFromBalancedList, randomSingleElementFromWeightedList } from "./rng"
+
+const EPSILON = 1e-9 // Used for determining difference between very similar cards
 
 export function generateDefaultPlayingCardDeck() : PlayingCard[] {
     return [
@@ -37,9 +39,9 @@ function generateDefaultDeckForSingleSuit(suit: string) : PlayingCard[] {
 
 export function generateNewPlayingCard(chanceForWeird: number, chanceForOddSuit: number, suitOverride?: string) : PlayingCard {
     const weird = hitChance(chanceForWeird)
-    const suit = suitOverride ?? (hitChance(chanceForOddSuit) ? "pencils" : singleElementFromBalancedList(["hearts", "diamonds", "spades", "clubs"]))
+    const suit = suitOverride ?? (hitChance(chanceForOddSuit) ? "pencils" : randomSingleElementFromBalancedList(["hearts", "diamonds", "spades", "clubs"]))
 
-    return weird ? {suit, ...singleElementFromWeightedList(playingCardPool_weird)} : {suit, ...singleElementFromWeightedList(playingCardPool_regular)}
+    return weird ? {suit, ...randomSingleElementFromWeightedList(playingCardPool_weird)} : {suit, ...randomSingleElementFromWeightedList(playingCardPool_regular)}
 }
 
 export function getPlayingCardName(c: PlayingCard) : string {
@@ -248,8 +250,6 @@ export function computeAllHands(cards: PlayingCard[]) : HandPresence {
     }
 }
 
-const EPSILON = 1e-9 // Used for determining difference between very similar cards
-
 function hand_hasStraight(cards: PlayingCard[]): boolean {
     if (cards.length !== 5) return false
 
@@ -362,14 +362,27 @@ function allValueAssignments(cards: PlayingCard[]): number[][] {
     return result
 }
 
+// Fixes Two-Pair-Flush bug addressed in V1.1.1
+const GROUP_TIEBREAK_HANDS = new Set<PokerHandRef>([
+    'pair', 'two_pair', 'three_of_a_kind', 'full_house', 'four_of_a_kind', 'rainbow_house', 'flush_house', 'five_of_a_kind', 'rainbow_five', 'flush_five',
+])
+
 // The ranks in order of importance: biggest groups first (a pair before the kickers), then higher ranks first.
 // e.g. a pair of 8s with K, Q, J gives [8, 13, 12, 11]
-function tiebreakOf(values: number[]): number[] {
-    const counts = new Map<number, number>()
-    for (const v of values) counts.set(v, (counts.get(v) ?? 0) + 1)
-    return [...counts.entries()]
-        .sort((a, b) => b[1] - a[1] || b[0] - a[0])
-        .map(([value]) => value)
+function tiebreakOf(hand: PokerHandRef, values: number[]): number[] {
+    const sorted = [...values].sort((a, b) => b - a)
+    if (!GROUP_TIEBREAK_HANDS.has(hand)) return sorted
+
+    // Group within EPSILON to match rankGroups for decimal ranks
+    const groups: { value: number; count: number }[] = []
+    for (const v of sorted) {
+        const last = groups[groups.length - 1]
+        if (last && Math.abs(last.value - v) <= EPSILON) last.count++
+        else groups.push({ value: v, count: 1 })
+    }
+    return groups
+        .sort((a, b) => b.count - a.count || b.value - a.value)
+        .map(g => g.value)
 }
 
 // Positive if a is the better result, negative if b is, 0 for an exact tie
@@ -379,7 +392,7 @@ export function compareHandResults(a: HandResult, b: HandResult): number {
     for (let i = 0; i < Math.max(a.tiebreak.length, b.tiebreak.length); i++) {
         const x = a.tiebreak[i] ?? -Infinity
         const y = b.tiebreak[i] ?? -Infinity
-        if (x !== y) return x > y ? 1 : -1
+        if (x !== y && Math.abs(x - y) > EPSILON) return x > y ? 1 : -1
     }
     return 0
 }
@@ -389,10 +402,11 @@ function evaluateFiveOrFewer(cards: PlayingCard[]): HandResult {
     let best: HandResult | undefined = undefined
     for (const values of allValueAssignments(cards)) {
         const fixed = cards.map((c, i) => ({ ...c, pokerValues: [values[i]] }))
+        const hand = getBestHand(computeAllHands(fixed))
         const candidate: HandResult = {
-            hand: getBestHand(computeAllHands(fixed)),
-            score: totalHighestPokerRanksOfCards(cards),
-            tiebreak: tiebreakOf(values)
+            hand,
+            score: values.reduce((a, b) => a + b, 0),
+            tiebreak: tiebreakOf(hand, values),
         }
         if (best === undefined || compareHandResults(candidate, best) > 0) best = candidate
     }
@@ -407,14 +421,14 @@ export function findBestHandFromLargerCardSet(cards: PlayingCard[]) : HandResult
     const n = cards.length
     let best: HandResult | undefined = undefined
 
-    for (let a = 0; a < n - 4; a++)
-    for (let b = a + 1; b < n - 3; b++)
-    for (let c = b + 1; c < n - 2; c++)
-    for (let d = c + 1; d < n - 1; d++)
-    for (let e = d + 1; e < n; e++) {
-        const result = evaluateFiveOrFewer([cards[a], cards[b], cards[c], cards[d], cards[e]])
-        if (best === undefined || compareHandResults(result, best) > 0) best = result
-    }
+    for (let a = 0; a < n - 4; a++) {
+        for (let b = a + 1; b < n - 3; b++) {
+            for (let c = b + 1; c < n - 2; c++) {
+                for (let d = c + 1; d < n - 1; d++) {
+                    for (let e = d + 1; e < n; e++) {
+                        const result = evaluateFiveOrFewer([cards[a], cards[b], cards[c], cards[d], cards[e]])
+                        if (best === undefined || compareHandResults(result, best) > 0) best = result
+    }}}}}
 
     return best as HandResult
 }

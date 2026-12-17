@@ -162,7 +162,7 @@ function buildMapSection_field(ms: string): Tile[] {
 
     addLineOfTiles(tl[31], [
         newTile('empty', {x:0,y:0, dir: -15}, ms),
-        newTile('shop_basic', {x:0,y:0, dir: -2}, ms),
+        newTile('empty', {x:0,y:0, dir: -2}, ms),
         newTile('heal_large', {x:0,y:0, dir: 10}, ms),
     ], null, tl)
 
@@ -336,7 +336,7 @@ function buildMapSection_backrooms(ms: string): Tile[] {
         newTile('backroomEmpty', {x:0,y:0, dir:0}, ms),
         newTile('backroomEmpty', {x:0,y:0, dir:0}, ms),
         newTile('backroomEmpty', {x:0,y:0, dir:0}, ms),
-        newTile('shop_corrupt', {x:0,y:0, dir:0}, ms),
+        newTile('backroomEmpty', {x:0,y:0, dir:0}, ms),
         newTile('backroomEmpty', {x:0,y:0, dir:0}, ms),
         newTile('backroomEmpty', {x:0,y:0, dir:0}, ms),
         newTile('backroomEmpty', {x:0,y:0, dir:-10}, ms),
@@ -387,7 +387,7 @@ function buildMapSection_casino(ms: string): Tile[] {
         newTile('lose_money_large', {x:0,y:0, dir: -3}, ms),
         newTile('lose_money_small', {x:0,y:0, dir: -8}, ms),
         newTile('casino_floor', {x:0,y:0, dir: -4}, ms),
-        newTile('shop_pawn', {x:0,y:0, dir: 2}, ms),
+        newTile('payout_small', {x:0,y:0, dir: 2}, ms),
         newTile('booster', {x:0,y:0, dir: 6}, ms),
         newTile('casino_floor', {x:0,y:0, dir: 5}, ms),
     ], null, tl)
@@ -530,7 +530,7 @@ function buildMapSection_casino(ms: string): Tile[] {
 
     addLineOfTiles(tl[83], [
         newTile('casino_floor', {x:0,y:0, dir: -30, dist: DEFAULT_TILE_DIST * 1.1}, ms),
-        newTile('shop_highEnd', {x:0,y:0, dir: -18, dist: DEFAULT_TILE_DIST * 1.05}, ms),
+        newTile('payout_small', {x:0,y:0, dir: -18, dist: DEFAULT_TILE_DIST * 1.05}, ms),
         newTile('minus_7', {x:0,y:0, dir: -10}, ms),
     ], null, tl)
     linkTiles(tl[95], tl[100])
@@ -611,7 +611,7 @@ function buildMapSection_desert(ms: string): Tile[] {
         newTile('sand', {x:0,y:0, dir: 36}, ms),
         newTile('sand', {x:0,y:0, dir: 16}, ms),
         newTile('money_large', {x:0,y:0, dir: 2}, ms),
-        newTile('shop_basic', {x:0,y:0, dir: -10}, ms),
+        newTile('money_small', {x:0,y:0, dir: -10}, ms),
         newTile('sand', {x:0,y:0, dir: -22}, ms),
         newTile('desert_minefield', {x:0,y:0, dir: -5}, ms),
     ], null, tl)
@@ -733,7 +733,7 @@ function buildMapSection_glass(ms: string): Tile[] {
         newTile('spawnPoint', {x:0,y:0, dir: 11}, ms, true),
         newTile('booster', {x:0,y:0, dir: 15}, ms),
         newTile('empty', {x:0,y:0, dir: 23}, ms),
-        newTile('shop_dice', {x:0,y:0, dir: 36}, ms),
+        newTile('empty', {x:0,y:0, dir: 36}, ms),
         newTile('mysteryCard', {x:0,y:0, dir: 40}, ms),
         newTile('chaos_small', {x:0,y:0, dir: 23}, ms),
         newTile('empty', {x:0,y:0, dir: 17}, ms),
@@ -899,7 +899,7 @@ function buildMapSection_twilight(ms: string): Tile[] {
         newTile('rollRandom', {x:0,y:0, dir: -27}, ms),
         newTile('rollRandom', {x:0,y:0, dir: -18, dist: DEFAULT_TILE_DIST * 1.05}, ms),
         newTile('rollRandom', {x:0,y:0, dir: -10, dist: DEFAULT_TILE_DIST * 1.05}, ms),
-        newTile('shop_corrupt', {x:0,y:0, dir: -4, dist: DEFAULT_TILE_DIST * 1.05}, ms),
+        newTile('empty', {x:0,y:0, dir: -4, dist: DEFAULT_TILE_DIST * 1.05}, ms),
         newTile('empty', {x:0,y:0, dir: 3, dist: DEFAULT_TILE_DIST * 1.05}, ms),
         newTile('booster', {x:0,y:0, dir: 9, dist: DEFAULT_TILE_DIST * 1.05}, ms),
         newTile('payout_small', {x:0,y:0, dir: 15, dist: DEFAULT_TILE_DIST * 1.05}, ms),

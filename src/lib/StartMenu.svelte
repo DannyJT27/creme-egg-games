@@ -1,13 +1,12 @@
 <script lang="ts">
     import { get } from 'svelte/store';
     import { loadGame } from '../helpers/autosave';
-    import { GAME_VERSION, PLAYER_LIST, SKIP_MENU_INTRO } from '../constants/game-config';
+    import { GAME_VERSION, SKIP_MENU_INTRO } from '../constants/game-config';
     import { ALL_ITEMS } from '../constants/items'; // Adjust path if needed
     import { DICE } from '../constants/dice'; // Adjust path if needed
     import { characterList } from '../store/store';
-    import type { GameCharacter } from '../types/types';
     import CharacterSprite from './CharacterSprite.svelte';
-    import { hitChance, randomNumberRange, randomWholeNumberRange, singleElementFromBalancedList } from '../helpers/rng';
+    import { hitChance, randomNumberRange, randomWholeNumberRange, randomSingleElementFromBalancedList } from '../helpers/rng';
     import { formatMessage } from '../helpers/msg-html-formatter';
     import DiscordPrompt from './minigame-components/DiscordPrompt.svelte';
 
@@ -77,13 +76,13 @@
 
                   let src = '';
                   if (useDice) {
-                      const pickedDice = singleElementFromBalancedList(eligibleDice);
+                      const pickedDice = randomSingleElementFromBalancedList(eligibleDice);
                       const diceFile = /\.[a-zA-Z0-9]+$/.test(pickedDice.imgUrl)
                           ? pickedDice.imgUrl
                           : `${pickedDice.imgUrl}.png`;
                       src = `/src/assets/dice/${diceFile}`;
                   } else {
-                      const picked = singleElementFromBalancedList(eligibleItems);
+                      const picked = randomSingleElementFromBalancedList(eligibleItems);
                       const imageKey =
                           'imgOverride' in picked && picked.imgOverride
                               ? picked.imgOverride

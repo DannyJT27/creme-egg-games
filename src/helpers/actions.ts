@@ -1,25 +1,25 @@
 // Runs game actions
 import { get, type Readable, type Writable } from "svelte/store";
-import { actionQueue, alertDisplayDetails, alertItemDisplay, awaitingChoice, botCharReg, cardDisplayReference, characterInItemPhase, characterList, characterMoveAnimation, charListLoopReg, charListReg, charReg, choiceIgnoreStupidity, choiceList, choicePrompt, currentShopConfig, damageDealtReg, destroyedTileIds, dialogueCharacterToDisplay, dialogueInstantClose, dialogueText, diceReg, diceRolledNumberOverride, diceRollValueReg, dimensionalMapSectionList, droppedItemTraps, effectOwnerReg, effectReg, endTurnEarly, feedMessages, fireDimensionUpdate, fireTileUpdate, globalStatusEffects, itemChoice, itemListReg, itemPrecondCheckReg, itemReg, itemsToChoose, itemUserReg, lastCardPulledReg, lastChoiceSelectionIndex, mapScrollPosition, messageCharacterToDisplay, messageItemToDisplay, messageToDisplay, minigameChoices, minigameCurrentTurnChar, minigameGameChooser, minigamePlayers, minigameRoundCountOverride, minigameTotalResults, movementsRemaining, numValueReg, playerTurnQueueCycleTemplate, playingCardChoice, playingCardDeck, playingCardListLoopReg, playingCardListReg, playingCardsToChoose, proceedFromDialogue, rngRangeValueReg1, rngRangeValueReg2, runningMinigame, runTransitionOverlay, screenOverlays, shopRerolls, showCardDisplay, showingAlert, showingDialogue, showingMessage, showingShop, tileChoiceId, tileIdsToChoose, tileListLoopReg, tileListReg, tileReg, transitionOverlayDuration, trapReg, turnNum, turnQueue, turnStartEventHistory, voiceRuleExtraDuration } from "../store/store";
-import { MapDimension, type ColourGradient, type Dice, type GameAction, type GameCharacter, type GameCharDisplay, type Item, type ItemType, type Job, type MinigameTypes, type PlayingCard, type RegisterValues, type ShopConfig, type StatusEffect, type StatusEffectTypeOverrides, type Tile, type Trap, type WeightedItem } from "../types/types";
+import { actionQueue, alertDisplayDetails, alertItemDisplay, awaitingChoice, botCharReg, cardDisplayReference, characterInItemPhase, characterList, characterMoveAnimation, charListLoopReg, charListReg, charReg, choiceIgnoreStupidity, choiceList, choicePrompt, currentShopConfig, damageDealtReg, destroyedTileIds, dialogueCharacterToDisplay, dialogueInstantClose, dialogueText, diceReg, diceRolledNumberOverride, diceRollValueReg, dimensionalMapSectionList, droppedItemTraps, effectOwnerReg, effectReg, endTurnEarly, feedMessages, fireTileUpdate, globalStatusEffects, itemChoice, itemListReg, itemPrecondCheckReg, itemReg, itemsToChoose, itemUserReg, lastCardPulledReg, lastChoiceSelectionIndex, mapScrollPosition, messageCharacterToDisplay, messageItemToDisplay, messageToDisplay, minigameChoices, minigameCurrentTurnChar, minigameGameChooser, minigamePlayers, minigameRoundCountOverride, minigameTotalResults, movementsRemaining, numValueReg, playerTurnQueueCycleTemplate, playingCardChoice, playingCardDeck, playingCardListLoopReg, playingCardListReg, playingCardsToChoose, proceedFromDialogue, rngRangeValueReg1, rngRangeValueReg2, runningMinigame, runTransitionOverlay, screenOverlays, shopRerolls, showCardDisplay, showingAlert, showingDialogue, showingMessage, showingShop, tileChoiceId, tileIdsToChoose, tileListLoopReg, tileListReg, tileReg, transitionOverlayDuration, trapReg, turnNum, turnQueue, turnStartEventHistory, voiceRuleExtraDuration } from "../store/store";
+import { MapDimension, type ColourGradient, type Dice, type GameAction, type GameCharacter, type GameCharDisplay, type Item, type Job, type MinigameTypes, type PlayingCard, type RegisterValues, type ShopConfig, type StatusEffect, type StatusEffectTypeOverrides, type Tile, type Trap, type WeightedItem } from "../types/types";
 import { generateDiceItemFrame, getFormattedDeathMessage, ifElseActionBlockRemoval, waitForStoreValue, waitSeconds } from "./action-utils/action-utils";
 import { playSoundEffect, playSoundEffectAndWait, transitionGlobalVolume } from "./sfx-audio";
-import { charHasEffect, cleanseAllLocalEffectsOnRespawn, findEffectByRef, generateNewDice, generateNewItem, getCharAllEffects, getCharFromId, getCurrentTurnCharObj, getDiceCostModifier, getDiceTypeWeightedList, getFullDiceName, getPersonalWeightedListOfCards, isCharAlive, isCharInDimension, isCharsCurrentTurn, isItemCorruptable, queueCharNotifications } from "./char-utils";
-import { getAllTilesInDimension, getCharsOnTile, getTileDimension, getTileFromId, getTileGlobalXPos, getTileLandActions, getTilePassingActions, hideDescription, markTileAsModified } from "./map-utils";
-import { generateCorruptedNumReg, hitChance, multipleElementsFromBalancedList, nrangeRngValue, randomDerangementShuffleList, randomNumberRange, randomShuffleList, randomWholeNumberRange, rollRandomDiceModifiers, singleElementFromBalancedList, singleElementFromWeightedList } from "./rng";
+import { charHasEffect, cleanseAllLocalEffectsOnRespawn, findEffectByRef, generateNewDice, generateNewItem, getCharAllEffects, getCharFromId, getCurrentTurnCharObj, getFullDiceName, getPersonalWeightedListOfCards, isCharAlive, isCharInDimension, isCharsCurrentTurn, isItemCorruptable, queueCharNotifications } from "./char-utils";
+import { getAllTilesInDimension, getCharsOnTile, getTileDimension, getTileGlobalXPos, getTileLandActions, getTilePassingActions, hideDescription, markTileAsModified } from "./map-utils";
+import { generateCorruptedNumReg, hitChance, randomMultipleElementsFromBalancedList, nrangeRngValue, randomDerangementShuffleList, randomNumberRange, randomShuffleList, randomWholeNumberRange, randomSingleElementFromBalancedList, randomSingleElementFromWeightedList } from "./rng";
 import { dequeueMultiple, emptyQueue, putListAtFrontOfQueue, queue } from "./store-queue-utils";
-import { computeEffectiveBoolean_damageBlock, computeEffectiveValue_card, computeEffectiveValue_chance, computeEffectiveValue_damage, computeEffectiveValue_heal, computeEffectiveValue_money, computeEffectiveValue_movementIndividual, computeEffectiveValue_numRangeOutput, computeEffectiveValue_respawnHealth, computeEffectiveValue_shopRerolls } from "./action-utils/action-value-effects";
+import { computeEffectiveBoolean_damageBlock, computeEffectiveValue_card, computeEffectiveValue_chance, computeEffectiveValue_damage, computeEffectiveValue_heal, computeEffectiveValue_money, computeEffectiveValue_movementIndividual, computeEffectiveValue_respawnHealth, computeEffectiveValue_shopRerolls } from "./action-utils/action-value-effects";
 import { STATUS_EFFECT_TYPES, type StatusEffectRef } from "../constants/status-effects";
 import { ALL_CARDS, type EventCardRef } from "../constants/cards";
-import { accessCurrentItemOwner, accessCurrentLoopChar, accessCurrentTurnChar, accessFullCharList, accessFullDimensionalMapList, accessItemReg, accessMovementsRemainingReg, accessTileChoiceRegisterTile } from "./action-utils/action-register-access";
-import { chList_alive, chList_notChar, chList_notThisTurn, chListJoin_addChar, chListTemplate_aliveOnCharsTile, tlList_next, tlList_prev } from "./action-utils/list-filters";
-import { DICE, DICE_MODIFIERS, type DiceModifierRef, type DiceTypeRef } from "../constants/dice";
+import { accessCurrentLoopChar, accessCurrentTurnChar, accessFullCharList, accessFullDimensionalMapList, accessItemReg, accessTileChoiceRegisterTile } from "./action-utils/action-register-access";
+import { chList_alive, chList_notChar, chList_notThisTurn, chListJoin_addChar, tlList_next, tlList_prev } from "./action-utils/list-filters";
+import { type DiceModifierRef, type DiceTypeRef } from "../constants/dice";
 import { TRAP_TYPES, type TrapTypeRef } from "../constants/traps";
 import { ALL_DIAGNOSES, type DiagnosisRef } from "../constants/diagnosis";
 import { ALL_ITEMS, type ItemTypeRef } from "../constants/items";
 import type { CharacterMoveAnims } from "./char-animations";
 import { ALL_MINIGAMES, type MinigameRef } from "../constants/minigames";
-import { getFullItemPoolWithRarityWeightings, getStreamlinedFullItemPoolWithRarityWeightings } from "../constants/weighted-pools";
+import { getStreamlinedFullItemPoolWithRarityWeightings } from "../constants/weighted-pools";
 import { ALL_JOBS, type JobRef } from "../constants/jobs";
 import { createBot, type BotCharsRef } from "../constants/characters";
 import { TILE_TYPES, type TileTypeRef } from "../constants/tiles";
@@ -92,7 +92,7 @@ export async function runAction_card(
     if(setCardRef) {
         chosenCardRef = setCardRef as EventCardRef ?? "empty" // Bypasses card pull conditions and category
     } else {
-        do { chosenCardRef = singleElementFromWeightedList(getPersonalWeightedListOfCards(effectiveCategory, getCurrentTurnCharObj())) }
+        do { chosenCardRef = randomSingleElementFromWeightedList(getPersonalWeightedListOfCards(effectiveCategory, getCurrentTurnCharObj())) }
         while (!await ALL_CARDS[chosenCardRef].pullCondition()) // Ensure pullCondition holds
     }
     
@@ -186,13 +186,13 @@ export async function runAction_choiceItem(
     if(charHasEffect(accessCurrentTurnChar(), "stupidity_instant_other_choice_hidden")) {
         // In the case of this special effect, instantly pick a random option without any animation
         // This is used for random items
-        itemChoice.set(singleElementFromBalancedList(itemList))
+        itemChoice.set(randomSingleElementFromBalancedList(itemList))
     } else if(charHasEffect(accessCurrentTurnChar(), "blindness") || charHasEffect(accessCurrentTurnChar(), "stupidity")) {
-        const chosenItem = singleElementFromBalancedList(itemList)
+        const chosenItem = randomSingleElementFromBalancedList(itemList)
         await runAction_message("You are " + (charHasEffect(accessCurrentTurnChar(), "stupidity") ? "?LUCK[Stupid]" : "?WHITE[Blind]") + ". An Item has been chosen at random.", undefined, chosenItem)
         itemChoice.set(chosenItem)
     } else if(!accessCurrentTurnChar().player) {
-        const chosenItem = singleElementFromBalancedList(itemList)
+        const chosenItem = randomSingleElementFromBalancedList(itemList)
         await runAction_message(accessCurrentTurnChar().display.displayName + " has chosen an Item.", undefined, chosenItem)
         itemChoice.set(chosenItem)
     } else {
@@ -215,14 +215,14 @@ export async function runAction_choicePlayingCard(
     
     if(charHasEffect(accessCurrentTurnChar(), "stupidity_instant_other_choice_hidden")) {
         // In the case of this special effect, instantly pick a random option without any animation
-        playingCardChoice.set(singleElementFromBalancedList(cardList))
+        playingCardChoice.set(randomSingleElementFromBalancedList(cardList))
     } else if(charHasEffect(accessCurrentTurnChar(), "blindness") || charHasEffect(accessCurrentTurnChar(), "stupidity")) {
-        const chosenCard = singleElementFromBalancedList(cardList)
+        const chosenCard = randomSingleElementFromBalancedList(cardList)
         await runAction_message("You are " + (charHasEffect(accessCurrentTurnChar(), "stupidity") ? "?LUCK[Stupid]" : "?WHITE[Blind]") + ". A playing card has been chosen at random:" + 
         "\n\nYou chose the " + getPlayingCardName(chosenCard) + ".")
         playingCardChoice.set(chosenCard)
     } else if(!accessCurrentTurnChar().player) {
-        const chosenCard = singleElementFromBalancedList(cardList)
+        const chosenCard = randomSingleElementFromBalancedList(cardList)
         await runAction_message(accessCurrentTurnChar().display.displayName + " has chosen the " + getPlayingCardName(chosenCard) + ".")
         playingCardChoice.set(chosenCard)
     } else {
@@ -244,7 +244,7 @@ export async function runAction_choiceTile(
     choicePrompt.set(txt)
     if(charHasEffect(accessCurrentTurnChar(), "stupidity_instant_tile_choice_hidden") || !accessCurrentTurnChar().player) {
         // In the case of this special effect or the char is a bot, instantly pick a random tile without any animation
-        tileChoiceId.set(singleElementFromBalancedList(tiles.length == 0 ? [accessCurrentTurnChar().onTile.tileId] : tiles.map(t => t.tileId)))
+        tileChoiceId.set(randomSingleElementFromBalancedList(tiles.length == 0 ? [accessCurrentTurnChar().onTile.tileId] : tiles.map(t => t.tileId)))
         return
     }
     
@@ -256,7 +256,7 @@ export async function runAction_choiceTile(
     if(charHasEffect(accessCurrentTurnChar(), "blindness") || charHasEffect(accessCurrentTurnChar(), "stupidity")) {
         await waitSeconds(0.2)
         await runAction_message("You are " + (charHasEffect(accessCurrentTurnChar(), "stupidity") ? "?LUCK[Stupid]" : "?WHITE[Blind]") + ". A Tile will be chosen at random.")
-        tileChoiceId.set(singleElementFromBalancedList(get(tileIdsToChoose)))
+        tileChoiceId.set(randomSingleElementFromBalancedList(get(tileIdsToChoose)))
     } else {
         // Await user choice
         await waitForStoreValue(tileChoiceId, null, true) // Waits until tileChoiceId is not null before execution can resume
@@ -547,7 +547,7 @@ export async function runAction_diagnosis(
         hitChance(0.24) ? "extreme" :
         (hitChance(0.6) ? "bad" : "good"))
     )
-    const chosenDiagnosis = ALL_DIAGNOSES[setRef ? setRef : singleElementFromBalancedList(Object.entries(ALL_DIAGNOSES).filter(([ref, d]) => d.category === chosenCategory).map(([ref]) => ref)) as DiagnosisRef]
+    const chosenDiagnosis = ALL_DIAGNOSES[setRef ? setRef : randomSingleElementFromBalancedList(Object.entries(ALL_DIAGNOSES).filter(([ref, d]) => d.category === chosenCategory).map(([ref]) => ref)) as DiagnosisRef]
     const messageTitle = 
         chosenCategory == "extreme" ? "?DEVIL[EXTREME CONDITION DIAGNOSIS:]\n" :
         (chosenCategory == "bad" ? "?HEALTH[Negative Condition Diagnosis:]\n" : "?HEAL[Positive Condition Diagnosis:]\n")
@@ -685,10 +685,10 @@ export async function runAction_editCharacterDiceList(
                     if(diceObj.type.ref === "magic8ball") runAction_editDiceValues(diceObj, Array.from({length: (target.varianceFactor * 2) + 8}, (_, i) => (1 - target.varianceFactor) + i))
 
                     // MS Paint D6 - selection of values from greater set
-                    if(diceObj.type.ref === "d6_paint") runAction_editDiceValues(diceObj, multipleElementsFromBalancedList([-6,-5,-4,-3,-2,-1,0,1,2,3,4,5,6,7,8,9,10], 6))
+                    if(diceObj.type.ref === "d6_paint") runAction_editDiceValues(diceObj, randomMultipleElementsFromBalancedList([-6,-5,-4,-3,-2,-1,0,1,2,3,4,5,6,7,8,9,10], 6))
 
                     // Fragmented Material Modifier - remove values
-                    if(diceObj.modifiers.some(m => m === "fragmented")) runAction_editDiceValues(diceObj, multipleElementsFromBalancedList(diceObj.values, Math.round(diceObj.values.length * randomNumberRange(0.55, 0.65))))
+                    if(diceObj.modifiers.some(m => m === "fragmented")) runAction_editDiceValues(diceObj, randomMultipleElementsFromBalancedList(diceObj.values, Math.round(diceObj.values.length * randomNumberRange(0.55, 0.65))))
                 
                     const effectList = getCharAllEffects(char)
                     effectList.forEach(effect => {
@@ -913,7 +913,7 @@ export async function runAction_event(
     // Roll until pullcond is fulfilled
     let chosenEvent: EventRef | undefined = setRef
     while (chosenEvent === undefined && optionsWithoutPrecond.length > 0) {
-        const rolled = singleElementFromWeightedList(
+        const rolled = randomSingleElementFromWeightedList(
             optionsWithoutPrecond.map((e): WeightedItem<EventRef> => ({
                 item: e, 
                 w: 100 * ALL_EVENTS[e].weightModifier * (ALL_EVENTS[e].mapSection == "global" ? 1 : NON_GLOBAL_EVENT_WEIGHT_MODIFIER)
@@ -1062,6 +1062,13 @@ export async function runAction_ifElse_hasMoved(
     ifElseActionBlockRemoval(cond, trueBlockLength, falseBlockLength)
 }
 
+// Insert a character into the next turn. Does not override, instead being appended to start of queue.
+export async function runAction_insertCharacterToNextTurn(
+    target: GameCharacter,
+) {
+    putListAtFrontOfQueue(turnQueue, [target.charId]) // This surprisingly works
+}
+
 // Corrupt an item
 export async function runAction_itemCorrupt(
     item: Item,
@@ -1179,7 +1186,7 @@ export async function runAction_job(
             if(char.job.linkedEffect) runAction_cleanseEffect(char, char.job.linkedEffect)
             
             // Roll a new job
-            const newJob = overrideRandomJob ?? singleElementFromWeightedList((Object.entries(ALL_JOBS) as [JobRef, Job][])
+            const newJob = overrideRandomJob ?? randomSingleElementFromWeightedList((Object.entries(ALL_JOBS) as [JobRef, Job][])
                 .filter(([, job]) => job.canRoll)
                 .filter(([, job]) => job.ref !== char.job.ref) // Ensures a new job is rolled
                 .map(([ref, job]) => ({
@@ -1376,7 +1383,7 @@ export async function runAction_loadReg_playingCardList(
 export async function runAction_loadReg_randomChar(
     targets: GameCharacter[] = get(characterList)
 ) {
-    charReg.set(singleElementFromBalancedList(targets))
+    charReg.set(randomSingleElementFromBalancedList(targets))
 }
 
 // Updates a store register with a new randomly selected value based on a Range with Variance
@@ -1800,7 +1807,7 @@ export async function runAction_randomItemUse(
     // Roll a random item until one which has a fulfilled precondition is picked
     let ref: ItemTypeRef
     do { 
-        ref = singleElementFromWeightedList(pool)
+        ref = randomSingleElementFromWeightedList(pool)
         pool = pool.filter(i => i.item !== ref) // Remove item in case it is invalid
     } while (!await ALL_ITEMS[ref].useCondition() && pool.length > 0)
 
@@ -1966,8 +1973,8 @@ export async function runAction_teleport(
     // Regular movement repeats calls of 1/-1 over and over (without frame update, simulating a teleportation rather than step movement).
     // If a split path is encountered, choose a random path.
     if(!tile) for(let i = 0; i < Math.abs(dist); i++) {
-        if(dist > 0) newTile = newTile.nextTiles.length > 0 ? singleElementFromBalancedList(newTile.nextTiles) : newTile
-        else newTile = newTile.prevTiles.length > 0 ? singleElementFromBalancedList(newTile.prevTiles) : newTile
+        if(dist > 0) newTile = newTile.nextTiles.length > 0 ? randomSingleElementFromBalancedList(newTile.nextTiles) : newTile
+        else newTile = newTile.prevTiles.length > 0 ? randomSingleElementFromBalancedList(newTile.prevTiles) : newTile
     }
 
     characterList.update(chars => {

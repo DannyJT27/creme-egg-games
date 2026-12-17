@@ -1,7 +1,6 @@
 <script lang="ts">
-    import { PLAYER_LIST, PLAYER_TURN_CYCLES_PER_MINIGAME } from "../constants/game-config";
-    import { accessChoiceRegisterIndex, accessCurrentTurnChar } from "../helpers/action-utils/action-register-access";
-    import { runAction_choice, runAction_ifElse_chance, runAction_ifElse_condition, runAction_overlay, runAction_scrollToCharacter, runAction_sound, runAction_voiceRuleStrike } from "../helpers/actions";
+    import { accessCurrentTurnChar } from "../helpers/action-utils/action-register-access";
+    import { runAction_overlay, runAction_scrollToCharacter, runAction_sound, runAction_voiceRuleStrike } from "../helpers/actions";
     import { getCharFromId } from "../helpers/char-utils";
     import { hideDescription, showDescription } from "../helpers/map-utils";
     import { formatMessage } from "../helpers/msg-html-formatter";

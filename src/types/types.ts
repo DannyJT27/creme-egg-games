@@ -327,6 +327,7 @@ export type DiceType = {
     // Stats as an item
     cost: number
     weight: number // Unique to just dice. A 'Dice' item is rolled in the shop, then these weights are used to pick the dice.
+    overrideRarity?: ItemRarity
 }
 
 export type DiceModifier = {

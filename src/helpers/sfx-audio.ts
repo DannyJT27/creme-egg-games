@@ -61,6 +61,8 @@ const sounds: Record<string, Howl> = {
     gauntlet:       new Howl({ src: [DIR_ITEMS + 'gauntlet.ogg'] }),
     headshot:       new Howl({ src: [DIR_ITEMS + 'headshot.ogg'] }),
     he_grenade:     new Howl({ src: [DIR_ITEMS + 'he_grenade.ogg'] }),
+    knife:          new Howl({ src: [DIR_ITEMS + 'knife.ogg'] }),
+    knife_stab:     new Howl({ src: [DIR_ITEMS + 'knife_stab.ogg'] }),
     m4a4:           new Howl({ src: [DIR_ITEMS + 'm4a4.ogg'] }),
     mag7:           new Howl({ src: [DIR_ITEMS + 'mag7.ogg'] }),
     p90:            new Howl({ src: [DIR_ITEMS + 'p90.ogg'] }),
@@ -76,6 +78,7 @@ const sounds: Record<string, Howl> = {
     soulbond:       new Howl({ src: [DIR_ITEMS + 'soulbond.ogg'] }),
     thammer_charge: new Howl({ src: [DIR_ITEMS + 'thammer_charge.ogg'] }),
     thammer_smash:  new Howl({ src: [DIR_ITEMS + 'thammer_smash.ogg'] }),
+    timeshift:      new Howl({ src: [DIR_ITEMS + 'timeshift.ogg'] }),
     tp_terraria:    new Howl({ src: [DIR_ITEMS + 'tp_terraria.mp3'] }), // IS AN MP3
     usps:           new Howl({ src: [DIR_ITEMS + 'usps.ogg'] }),
     yay:            new Howl({ src: [DIR_ITEMS + 'yay.ogg'] }),

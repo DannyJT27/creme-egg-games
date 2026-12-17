@@ -1,11 +1,8 @@
 // Extra helper functions for actionparser.ts, mainly for computing parameter inputs
 import { get, type Readable } from "svelte/store";
 import { actionQueue,screenOverlays } from "../../store/store";
-import type { Dice, GameAction, GameCharacter, Item, Precondition, Tile, Trap } from "../../types/types";
-import { coinFlipBoolean } from "../rng";
+import type { Dice, GameCharacter, Item} from "../../types/types";
 import { dequeueMultiple, removeSegmentOfQueue } from "../store-queue-utils";
-import { runAction_loadReg_newItem } from "../actions";
-import { accessItemReg } from "./action-register-access";
 import { ALL_ITEMS } from "../../constants/items";
 import { getFullDiceName } from "../char-utils";
 

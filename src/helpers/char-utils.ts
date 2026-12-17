@@ -1,15 +1,14 @@
 import { get } from "svelte/store";
-import { MapDimension, type Dice, type DiceModifier, type DiceType, type EventCard, type GameAction, type GameCharacter, type GameCharDisplay, type Item, type NotificationWrapper, type PlayingCard, type RegisterValues, type StatusEffect, type WeightedItem } from "../types/types";
-import { characterList, currentCharIdTurn, diceReg, droppedItemTraps, globalStatusEffects, minigamePlayers, playingCardDeck } from "../store/store";
+import { MapDimension, type Dice, type EventCard, type GameCharacter, type Item, type NotificationWrapper, type RegisterValues, type StatusEffect, type WeightedItem } from "../types/types";
+import { characterList, currentCharIdTurn, droppedItemTraps, globalStatusEffects, minigamePlayers } from "../store/store";
 import { ALL_CARDS, type EventCardRef } from "../constants/cards";
-import { STATUS_EFFECT_TYPES, type StatusEffectRef } from "../constants/status-effects";
+import { type StatusEffectRef } from "../constants/status-effects";
 import { DICE, DICE_MODIFIERS, type DiceModifierRef, type DiceTypeRef } from "../constants/dice";
-import { generateCorruptedNumReg, hitChance, randomNumberRange, rollRandomDiceModifiers, singleElementFromBalancedList, singleElementFromWeightedList } from "./rng";
+import { generateCorruptedNumReg, randomNumberRange, rollRandomDiceModifiers, randomSingleElementFromWeightedList } from "./rng";
 import { CARD_HISTORY_LIMIT, DICE_DEFAULT_DURABILITY, MAX_CHARACTERS } from "../constants/game-config";
 import { ALL_ITEMS, type ItemTypeRef } from "../constants/items";
-import { runAction_loadReg_newDice, runDynamicAction_loadReg_itemInfoForPrecond, runDynamicAction_loadReg_itemUserInfo } from "./actions";
-import { getAllTiles, getTileDimension, getTileGlobalXPos } from "./map-utils";
-import { playingCardPool_regular, playingCardPool_weird } from "../constants/weighted-pools";
+import { runDynamicAction_loadReg_itemInfoForPrecond, runDynamicAction_loadReg_itemUserInfo } from "./actions";
+import { getTileDimension, getTileGlobalXPos } from "./map-utils";
 import { chList_alive } from "./action-utils/list-filters";
 
 // Getters
@@ -160,7 +159,7 @@ export function generateNewItem(ref: ItemTypeRef, regOverrides: RegisterValues =
     // If the item is a dice, roll a random dice to assign to it
     if(ref === "dice_random") {
         // Update item details with this
-        const itemDice = diceOverride ?? generateNewDice(singleElementFromWeightedList(getDiceTypeWeightedList()), "random")
+        const itemDice = diceOverride ?? generateNewDice(randomSingleElementFromWeightedList(getDiceTypeWeightedList()), "random")
         item.diceRef = itemDice
         item.type.info = { ...itemDice.type.info }
         item.type.info.name = getFullDiceName(itemDice)

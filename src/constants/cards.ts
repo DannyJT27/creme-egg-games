@@ -2,11 +2,11 @@
 
 import { generateDiceItemFrame, preconditionEval } from "../helpers/action-utils/action-utils"
 import { accessBotCharReg, accessCharListReg, accessCharReg, accessCurrentLoopChar, accessCurrentLoopTile, accessCurrentTurnChar, accessDiceReg, accessFullCharList, accessItemReg, accessNumValueReg, accessRngRangeRegisterVal } from "../helpers/action-utils/action-register-access"
-import { chList_alive, chList_inDimension, chList_notThisTurn, chList_onTile, chList_players, chListJoin_addChar, chListPrintDebug, chListSort_furthest, chListSort_randomise, chListSort_reverseOrder, tlList_adjacent, tlList_inDimension, tlList_withinDist, tlList_xPosGreaterThan } from "../helpers/action-utils/list-filters"
-import { runAction_alert, runAction_card, runAction_overlay, runAction_damage, runAction_editCharacterDiceList, runAction_effect, runAction_effectUpdateRegValue, runAction_healthSet, runAction_ifElse_charHasEffect, runAction_ifElse_condition, runAction_ifElse_currentTurnCharIs, runAction_loadReg_charList, runAction_loadReg_movementsRemainingUpdate, runAction_loadReg_newDice, runAction_loadReg_numValueReg, runAction_loadReg_randomChar, runAction_loadReg_rollRangeRng, runAction_loopGen_charList, runAction_loopGen_number, runAction_loopGen_tileList, runAction_message, runAction_money, runAction_move, runAction_shuffleCharacters, runAction_sound, runAction_transitionIn, runAction_transitionOut, runAction_trap, runAction_varianceFactor, runAction_waitSeconds, runAction_loadReg_newItem, runAction_loadReg_newItem_ACYCLIC, runAction_editCharacterItemList, runAction_bot, runAction_heal, runAction_killPlayer, runAction_job, runAction_voiceRule, runAction_updateStoreValueNumeric, runAction_teleport, runAction_dimension, runAction_ifElse_chance } from "../helpers/actions"
-import { anyPlayersInEnd, botSpawnConditions, charHasEffect, findEffectByRef, getCharFromId, getDiceTypeStreamlinedWeightedList, getDiceTypeWeightedList, getFullDiceName, getListOfDiceWithBlacklistedModifier, isCharInDimension, isCharInFirst, isCharsCurrentTurn } from "../helpers/char-utils"
+import { chList_alive, chList_inDimension, chList_notThisTurn, chList_onTile, chList_players, chListJoin_addChar, chListSort_furthest, chListSort_randomise, chListSort_reverseOrder, tlList_adjacent, tlList_inDimension, tlList_withinDist, tlList_xPosGreaterThan } from "../helpers/action-utils/list-filters"
+import { runAction_alert, runAction_card, runAction_overlay, runAction_damage, runAction_editCharacterDiceList, runAction_effect, runAction_healthSet, runAction_ifElse_condition, runAction_ifElse_currentTurnCharIs, runAction_loadReg_charList, runAction_loadReg_movementsRemainingUpdate, runAction_loadReg_newDice, runAction_loadReg_numValueReg, runAction_loadReg_randomChar, runAction_loadReg_rollRangeRng, runAction_loopGen_charList, runAction_loopGen_number, runAction_loopGen_tileList, runAction_message, runAction_money, runAction_move, runAction_shuffleCharacters, runAction_sound, runAction_transitionIn, runAction_transitionOut, runAction_trap, runAction_varianceFactor, runAction_waitSeconds, runAction_loadReg_newItem, runAction_loadReg_newItem_ACYCLIC, runAction_editCharacterItemList, runAction_bot, runAction_heal, runAction_killPlayer, runAction_job, runAction_voiceRule, runAction_updateStoreValueNumeric, runAction_teleport, runAction_dimension, runAction_ifElse_chance } from "../helpers/actions"
+import { anyPlayersInEnd, botSpawnConditions, charHasEffect, getDiceTypeStreamlinedWeightedList, getFullDiceName, getListOfDiceWithBlacklistedModifier, isCharInDimension, isCharInFirst, isCharsCurrentTurn } from "../helpers/char-utils"
 import { getTileDimension } from "../helpers/map-utils"
-import { hitChance, multipleElementsFromBalancedList, randomNumberRange, randomSingleItemFromWeightedPool, randomSingleItemRefFromWeightedPool, randomSingleItemRefFromWeightedPool_ACYCLIC, singleElementFromBalancedList, singleElementFromWeightedList } from "../helpers/rng"
+import { randomMultipleElementsFromBalancedList, randomNumberRange, randomSingleItemRefFromWeightedPool, randomSingleItemRefFromWeightedPool_ACYCLIC, randomSingleElementFromBalancedList, randomSingleElementFromWeightedList } from "../helpers/rng"
 import { MapDimension, type EventCard, type Precondition } from "../types/types"
 import { tileUnitsToDist } from "./map-tile-layouts"
 import { getStreamlinedFullItemPoolWithRarityWeightings, itemPool_healing, itemPool_pebbles } from "./weighted-pools"
@@ -122,7 +122,7 @@ export const ALL_CARDS = {
             () => runAction_sound("shrine", 0.7, 1.5),
             () => runAction_teleport(accessCurrentTurnChar(), 1, false, "teleport", 
                 // The Tile to teleport to is either a random prev tile from the person in first, or just their tile if not valid
-                accessCharListReg()[0].onTile.prevTiles.length > 0 ? singleElementFromBalancedList(accessCharListReg()[0].onTile.prevTiles) : accessCharListReg()[0].onTile
+                accessCharListReg()[0].onTile.prevTiles.length > 0 ? randomSingleElementFromBalancedList(accessCharListReg()[0].onTile.prevTiles) : accessCharListReg()[0].onTile
             )
         ],
         weightModifier: 0.3
@@ -405,6 +405,20 @@ export const ALL_CARDS = {
                 
         ],
         weightModifier: 0.9
+    },
+
+    harshad: {
+        ref: "harshad", category: "cataclysm", info: {name: "Curse of Harshad",
+        description: "Divide each character's ?MONEY[Money] by the sum of its digits."},
+        pullCondition: NO_COND,
+        preventDoubling: false,
+        actionsOnPull: [
+            () => runAction_sound("money", 0.6, 0.6),
+            () => runAction_loopGen_charList(chList_alive(), 1),
+            // LOOP v
+                () => runAction_money(accessCurrentLoopChar(), 1 / (accessCurrentLoopChar().money.toString().split('').reduce((sum, i) => sum + Number(i), 0)), true),
+        ],
+        weightModifier: 0.6
     },
 
     health_slash: {
@@ -710,6 +724,15 @@ export const ALL_CARDS = {
         weightModifier: 1
     },
 
+    exercise: {
+        ref: "exercise", category: "curse", info: {name: "Physical Education",
+        description: "The player who pulled this Card must do 5 Jumping Jacks. The game will only resume after.",},
+        pullCondition: NO_COND,
+        preventDoubling: false,
+        actionsOnPull: [], // Nothing, controlled IRL
+        weightModifier: 0.6
+    },
+
     forgot_something: {
         ref: "forgot_something", category: "curse", info: {name: "Forgot Something?",
         description: "Move back ?NRANGE[(3 -> 5)] Tiles.",},
@@ -757,17 +780,18 @@ export const ALL_CARDS = {
     },*/
 
     genetic_fragility: {
-        ref: "genetic_fragility", category: "curse", info: {name: "Genetic Fragility",
-        description: "For the rest of the game, you ?SPAWN[Respawn] with ?HEALTH[2 less Health].",},
+        ref: "genetic_fragility", category: "curse", info: {name: "?SUPERHELL[Genetic Fragility]",
+        description: "For the rest of the game, you ?SPAWN[Respawn] with only half of your ?HEALTH[Max Health].",
+        quip: "?GLASS[Eclipse 1]"},
         pullCondition: () => preconditionEval(
             accessCurrentTurnChar().player && // Bots can't respawn
             !charHasEffect(accessCurrentTurnChar(), "genetic_fragility") // Non stacking
         ), 
         preventDoubling: true,
         actionsOnPull: [
-            () => runAction_effect(accessCurrentTurnChar(), "genetic_fragility", {}, {numRegs: {healthModifier: 2}}, -1),
+            () => runAction_effect(accessCurrentTurnChar(), "genetic_fragility", {}, {numRegs: {healthModifier: 0.5}}, -1),
         ],
-        weightModifier: 0.6
+        weightModifier: 0.2
     },
 
     glass_hex: {
@@ -880,6 +904,26 @@ export const ALL_CARDS = {
         weightModifier: 0.3
     },
 
+    london: {
+        ref: "london", category: "curse", info: {name: "London",
+        description: "?METAL[Summon] a Scavenger which gains random Items ?TURN[every Turn] and wonders around aimlessly.\n\nIt will use the Items with ?DEEPRED[zero thought behind its actions] and will only perish for good after ?TURN[10 Turns]."},
+        pullCondition: () => preconditionEval(botSpawnConditions(accessCurrentTurnChar())),
+        preventDoubling: false,
+        actionsOnPull: [
+            () => runAction_sound("beetle", 0.5, 2),
+            () => runAction_bot("scavenger", randomSingleElementFromBalancedList(tlList_adjacent(accessCurrentTurnChar().onTile))),
+            () => runAction_loopGen_number(2, 2), // Some extra items to start with
+            // LOOP v
+                () => runAction_loadReg_newItem(randomSingleItemRefFromWeightedPool(getStreamlinedFullItemPoolWithRarityWeightings())),
+                () => runAction_editCharacterItemList(accessBotCharReg(), accessItemReg(), false, true),
+            () => runAction_loadReg_newDice("d10_roam", ["eternal"], 1),
+            () => runAction_editCharacterDiceList(accessBotCharReg(), accessDiceReg(), false, false, true),
+            () => runAction_effect(accessBotCharReg(), "t_item_streamlinedrandom_on_turn_start", {name: "Scav's Bag", colourOverride: "#8e8649"}, {numRegs: {items: 3}}, -1, true, true),
+            () => runAction_effect(accessBotCharReg(), "bot_perishable", {}, {}, 10, false, true),
+        ],
+        weightModifier: 0.4
+    },
+
     nether_portal: {
         ref: "nether_portal", category: "curse", info: {name: "?VIOLET[Nether Portal]",
         description: "Go to ?HELL[Hell]."},
@@ -897,7 +941,7 @@ export const ALL_CARDS = {
         pullCondition: NO_COND,
         preventDoubling: false,
         actionsOnPull: [
-            () => runAction_loadReg_newDice(singleElementFromWeightedList(getDiceTypeStreamlinedWeightedList(getListOfDiceWithBlacklistedModifier("contract"))), ["contract"], 3),
+            () => runAction_loadReg_newDice(randomSingleElementFromWeightedList(getDiceTypeStreamlinedWeightedList(getListOfDiceWithBlacklistedModifier("contract"))), ["contract"], 3),
             () => runAction_editCharacterDiceList(accessCurrentTurnChar(), accessDiceReg()),
             () => runAction_message("You've unwillingly equipped a " + getFullDiceName(accessDiceReg()), undefined, generateDiceItemFrame(accessDiceReg())),
         ],
@@ -990,7 +1034,7 @@ export const ALL_CARDS = {
         preventDoubling: false,
         actionsOnPull: [
             () => runAction_sound("beetle", 0.5, 2),
-            () => runAction_bot("scavenger", singleElementFromBalancedList(tlList_adjacent(accessCurrentTurnChar().onTile))),
+            () => runAction_bot("scavenger", randomSingleElementFromBalancedList(tlList_adjacent(accessCurrentTurnChar().onTile))),
             () => runAction_loopGen_number(2, 2), // Some extra items to start with
             // LOOP v
                 () => runAction_loadReg_newItem(randomSingleItemRefFromWeightedPool(getStreamlinedFullItemPoolWithRarityWeightings())),
@@ -1009,7 +1053,7 @@ export const ALL_CARDS = {
         pullCondition: NO_COND,
         preventDoubling: false,
         actionsOnPull: [
-            () => runAction_loadReg_newDice(singleElementFromWeightedList(getDiceTypeStreamlinedWeightedList(getListOfDiceWithBlacklistedModifier("evil"))), ["evil"], 3),
+            () => runAction_loadReg_newDice(randomSingleElementFromWeightedList(getDiceTypeStreamlinedWeightedList(getListOfDiceWithBlacklistedModifier("evil"))), ["evil"], 3),
             () => runAction_editCharacterDiceList(accessCurrentTurnChar(), accessDiceReg()),
             () => runAction_message("You've unwillingly equipped a " + getFullDiceName(accessDiceReg()), undefined, generateDiceItemFrame(accessDiceReg())),
         ],
@@ -1075,7 +1119,7 @@ export const ALL_CARDS = {
         actionsOnPull: [
             () => runAction_sound("arm_trap", 0.7, 1),
             () => runAction_loopGen_tileList(
-                multipleElementsFromBalancedList(                                                // 3 random tiles from the list
+                randomMultipleElementsFromBalancedList(                                                // 3 random tiles from the list
                     tlList_xPosGreaterThan(accessCurrentTurnChar().onTile, true,                    // Tiles in front of player
                         tlList_withinDist(accessCurrentTurnChar().onTile, tileUnitsToDist(60), true,    // Tiles not too far from player
                             tlList_inDimension(getTileDimension(accessCurrentTurnChar().onTile)))), 3), 1), // Tiles in current dimension
@@ -1428,6 +1472,19 @@ export const ALL_CARDS = {
         weightModifier: 1
     },
 
+    v_dracula: {
+        ref: "v_dracula", category: "voice", info: {name: "?DEVIL[Count Dracula]",
+        description: "You must speak with an over-exaggerated Dracula impression." + 
+        VOICE_RULE_EXPLANATION,
+        quip: "Blehhh bleh bleh."},
+        pullCondition: NO_COND,
+        preventDoubling: true,
+        actionsOnPull: [
+            () => runAction_voiceRule(accessCurrentTurnChar(), "v_dracula"),
+        ],
+        weightModifier: 1
+    },
+
     v_english: {
         ref: "v_english", category: "voice", info: {name: "Subbed",
         description: "You cannot speak pure English. You must either speak another language, or stay silent." + 
@@ -1534,6 +1591,19 @@ export const ALL_CARDS = {
         preventDoubling: true,
         actionsOnPull: [
             () => runAction_voiceRule(accessCurrentTurnChar(), "v_stand"),
+        ],
+        weightModifier: 1
+    },
+
+    v_villager: {
+        ref: "v_villager", category: "voice", info: {name: "?UNCOMMON[Minecraft Villager]",
+        description: "You can only make Minecraft Villager sounds." + 
+        VOICE_RULE_EXPLANATION,
+        quip: "Hrm."},
+        pullCondition: NO_COND,
+        preventDoubling: true,
+        actionsOnPull: [
+            () => runAction_voiceRule(accessCurrentTurnChar(), "v_villager"),
         ],
         weightModifier: 1
     },

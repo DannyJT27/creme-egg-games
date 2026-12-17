@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { afterUpdate, tick } from 'svelte'
+    import { tick } from 'svelte'
     import { gsap } from 'gsap'
     import { feedMessages } from '../store/store'
     import { formatMessage } from '../helpers/msg-html-formatter'
@@ -13,11 +13,13 @@
         key: i
     }))
 
-    afterUpdate(async () => {
-        if ($feedMessages.length > prevLength) {
-            await tick()
-            const newIndex = $feedMessages.length - 1
-            const el = messageEls[newIndex]
+    // Runs whenever the number of messages changes
+    $: animateNewMessage($feedMessages.length)
+
+    async function animateNewMessage(length: number) {
+        if (length > prevLength) {
+            await tick() // wait for the new message to be in the DOM
+            const el = messageEls[length - 1]
             if (el) {
                 gsap.fromTo(el,
                     { opacity: 0, y: 10 },
@@ -25,8 +27,8 @@
                 )
             }
         }
-        prevLength = $feedMessages.length
-    })
+        prevLength = length
+    }
 </script>
 
 <div class="feed-container">

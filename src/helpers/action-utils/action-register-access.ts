@@ -1,6 +1,6 @@
 import { get } from "svelte/store"
-import { botCharReg, characterList, charListLoopReg, charListReg, charReg, choiceList, damageDealtReg, dialogueText, diceReg, diceRollValueReg, dimensionalMapSectionList, droppedItemTraps, effectOwnerReg, effectReg, gameWinnerId, itemChoice, itemListReg, itemPrecondCheckReg, itemReg, itemUserReg, lastChoiceSelectionIndex, minigameTotalResults, movementsRemaining, numValueReg, playingCardChoice, playingCardDeck, playingCardListLoopReg, playingCardListReg, rngRangeValueReg1, rngRangeValueReg2, tileChoiceId, tileListLoopReg, tileListReg, tileReg, trapReg, turnCycleMinigamePlayerRankings, turnNum } from "../../store/store"
-import type { Dice, GameCharacter, Item, MapSectionLayout, MinigameResult, PlayingCard, RegisterValues, StatusEffect, Tile, Trap } from "../../types/types"
+import { botCharReg, characterList, charListLoopReg, charListReg, charReg, choiceList, damageDealtReg, dialogueText, diceReg, diceRollValueReg, dimensionalMapSectionList, droppedItemTraps, effectOwnerReg, effectReg, gameWinnerId, itemChoice, itemListReg, itemPrecondCheckReg, itemReg, itemUserReg, lastCardPulledReg, lastChoiceSelectionIndex, minigameTotalResults, movementsRemaining, numValueReg, playingCardChoice, playingCardDeck, playingCardListLoopReg, playingCardListReg, rngRangeValueReg1, rngRangeValueReg2, tileChoiceId, tileListLoopReg, tileListReg, tileReg, trapReg, turnCycleMinigamePlayerRankings, turnNum } from "../../store/store"
+import type { Dice, EventCard, GameCharacter, Item, MapSectionLayout, MinigameResult, PlayingCard, StatusEffect, Tile, Trap } from "../../types/types"
 import { getCurrentTurnCharObj } from "../char-utils"
 import { getTileFromId } from "../map-utils"
 import { ALL_ITEMS } from "../../constants/items"
@@ -194,6 +194,10 @@ export function accessMinigameResults() : MinigameResult[] {
 
 export function accessMinigamePlayerRankings() : GameCharacter[] {
     return get(turnCycleMinigamePlayerRankings)
+}
+
+export function accessLastCardPulledReg() : EventCard {
+    return get(lastCardPulledReg)
 }
 
 export function accessPlayingCardDeck() : PlayingCard[] {

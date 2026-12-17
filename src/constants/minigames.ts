@@ -122,6 +122,8 @@ export const ALL_MINIGAMES = {
         colourScheme: {cols: ["#7a7dff", "#d37aff", "#ff7ac5", "#f47aff"], dir: -129},
     },
 
+    // ride_the_bus
+
     thinking_of_a_number: {
         ref: "thinking_of_a_number", category: "solo", info: {name: "The Thinker's Challenge", 
         quip: "Guess the number that the Thinker has conjured.",
@@ -222,7 +224,7 @@ export const ALL_MINIGAMES = {
         Click 'Practice' to try 1 Round of this Minigame with no scoring, cost, or rewards.`
         },
         maxRounds: 3,
-        enforceAllRounds: true,
+        enforceAllRounds: false,
         requiresDiscord: true,
         allowBots: true,
 
@@ -254,7 +256,7 @@ export const ALL_MINIGAMES = {
         Click 'Practice' to try 1 Round of this Minigame with no scoring, cost, or rewards.`
         },
         maxRounds: 3,
-        enforceAllRounds: true,
+        enforceAllRounds: false,
         requiresDiscord: true,
         requiresLibrary: true,
 
@@ -286,7 +288,7 @@ export const ALL_MINIGAMES = {
         Click 'Practice' to try 1 Round of this Minigame with no scoring, cost, or rewards.`
         },
         maxRounds: 5,
-        enforceAllRounds: true,
+        enforceAllRounds: false,
         requiresDiscord: true,
 
         character: "orfevre",
@@ -359,7 +361,7 @@ export const ALL_MINIGAMES = {
         ref: "imposter_numbers", category: "all_players", info: {name: "Imposter - Numbers", 
         quip: "Determine who in the group wasn't asked a different question.",
         description:
-        `<i><b>"Yes I do in fact go outside 75 times a week."</i></b>
+        `<i><b>"Yes I do in fact brush my teeth 736 times a week."</i></b>
 
         At the start of the game, <b>one random player is secretly labelled as the imposter</b>.
         After this, a <b>question</b> will also be chosen at random. All possible questions require <b>whole numbers as answers</b>.
@@ -441,8 +443,8 @@ export const ALL_MINIGAMES = {
     },
 
     poker: {
-        ref: "poker", category: "all_players", info: {name: "Poker", 
-        quip: "Aim for the highest earnings in a session of Poker",
+        ref: "poker", category: "all_players", info: {name: "Poker (Texas Hold'em)", 
+        quip: "Aim for the highest earnings in a session of 2-card Poker",
         description:
         `<i><b>"Looks like you weren't bluffing!"</i></b>
 
@@ -470,7 +472,39 @@ export const ALL_MINIGAMES = {
         colourScheme: {cols: ["#469438", "#47b534", "#79ba6d", "#5a7f53"], dir: 60},
     },
 
-    // poker (5 card)
+    poker_five: {
+        ref: "poker_five", category: "all_players", info: {name: "Poker (5-Card)", 
+        quip: "Aim for the highest earnings in a session of 5-card Poker",
+        description:
+        `<i><b>"Three Headboards. Five Goas."</i></b>
+
+        Similar rules to Texas Hold'em (2-card) Poker, with some key differences to gameplay:
+
+        After initial blind bets, each player will be sent their own <b>5 Card Hand</b> to play with.
+        A round of bets will be played, and then players will be sequentially prompted to <b>discard some cards</b>.
+        Your cards will not be shown, but <b>everyone will know how many cards you've discarded</b>.
+        Discarded cards will be replaced with newly drawn ones for a final 5 Card Hand.
+
+        <i>This game makes use of the ?DECK[Custom Playing Card Deck] rather than a normal 52 playing card set.
+        You can view the full deck during gameplay if needed.</i>
+
+        This game doesn't use your ?MONEY[Money]. Instead, you play <b>betting the points you will earn upon finishing the minigame</b>.
+        Upon running out of points, you will be given <b>50 more points</b> and a strike that removes <b>100 points</b> at the end.
+        In a single round, enough turns will be played for each player to be <b>small blind twice</b>.
+        <i>Only <b>1 Round</b> will be played.</i>
+
+        <i><b>Practice mode is disabled for this minigame due to the full game being a single Round</b></i>.`
+        },
+        maxRounds: 1,
+        enforceAllRounds: true,
+        requiresDiscord: true,
+        customDeck: true,
+
+        disablePractice: true,
+
+        character: "jimbo",
+        colourScheme: {cols: ["#38945e", "#34b597", "#6dba90", "#74a383"], dir: 30},
+    },
 
     russian_royale_loaded: {
         ref: "russian_royale_loaded", category: "all_players", info: {name: "Russian Royale - Loaded", 

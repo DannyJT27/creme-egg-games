@@ -5,7 +5,7 @@
     import CharacterSprite from '../CharacterSprite.svelte';
     import MinigameBG from '../minigame-components/MinigameBG.svelte';
     import { closeMinigameDisplay, minigameRoundResult } from '../../store/store'
-    import { multipleElementsFromBalancedList, randomWholeNumberRange } from '../../helpers/rng';
+    import { randomMultipleElementsFromBalancedList, randomWholeNumberRange } from '../../helpers/rng';
     import MinigameDialogue from '../minigame-components/MinigameDialogue.svelte';
     import { getCurrentTurnCharObj, getSoloMinigamePlayer } from '../../helpers/char-utils';
     import { randomResultFromCountdownNumbers } from '../../helpers/minigame-utils';
@@ -106,7 +106,7 @@
     function chooseBig(count: number) {
         if (state.phase !== 'choosing') return
 
-        const big = multipleElementsFromBalancedList(BIG_NUMBERS, count)
+        const big = randomMultipleElementsFromBalancedList(BIG_NUMBERS, count)
         // Small numbers can repeat
         const small = Array.from({ length: TOTAL_NUMBERS - count }, () => randomWholeNumberRange(MIN_SMALL, MAX_SMALL))
 

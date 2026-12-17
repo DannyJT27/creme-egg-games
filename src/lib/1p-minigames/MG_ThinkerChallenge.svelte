@@ -3,8 +3,8 @@
     import { ALL_DIALOGUE_CHARS } from '../../constants/characters'
     import CharacterSprite from '../CharacterSprite.svelte';
     import MinigameBG from '../minigame-components/MinigameBG.svelte';
-    import { closeMinigameDisplay, currentMinigame, minigamePlayers, minigameRoundResult } from '../../store/store'
-    import { hitChance, randomWholeNumberRange, singleElementFromBalancedList } from '../../helpers/rng';
+    import { closeMinigameDisplay, minigameRoundResult } from '../../store/store'
+    import { hitChance, randomWholeNumberRange, randomSingleElementFromBalancedList } from '../../helpers/rng';
     import MinigameDialogue from '../minigame-components/MinigameDialogue.svelte';
     import { getSoloMinigamePlayer } from '../../helpers/char-utils';
     import { addMusic, removeMusic } from '../../helpers/music';
@@ -70,7 +70,7 @@
 
         const guess = Number(inputValue)
         if (guess === null || !Number.isInteger(guess) || guess < MIN_NUMBER || guess > MAX_NUMBER) {
-            state.message = singleElementFromBalancedList([
+            state.message = randomSingleElementFromBalancedList([
                 `Give me a whole number from ${MIN_NUMBER} to ${MAX_NUMBER}.`,
                 `Do not joke around with me. A whole number ${MIN_NUMBER} to ${MAX_NUMBER}.`,
                 `I do not have time for these squabbles. Give me a whole number ${MIN_NUMBER} to ${MAX_NUMBER}.`,
@@ -102,7 +102,7 @@
         const hint: Hint = isLie ? (truth === 'higher' ? 'lower' : 'higher') : truth
 
         state.history = [...state.history, { playerGuess: guess, hint }]
-        state.message = singleElementFromBalancedList([
+        state.message = randomSingleElementFromBalancedList([
             `My number is ${hint} than ${guess}... or is it?`,
             `My number is ${hint} than ${guess}... but whether you trust that is up to you.`,
             `My number is ${hint} than ${guess}... only if you choose to believe me.`,

@@ -47,7 +47,6 @@
     // 'betting' while the gamemaster enters the current player's action, 'handOver' once a hand has been settled
     type Phase = 'loading' | 'betting' | 'revealing' | 'handOver' | 'finished'
     type Street = 'preflop' | 'flop' | 'turn' | 'river'
-    type Evaluation = HandResult
 
     type Seat = {
         char: GameCharacter
@@ -274,7 +273,7 @@
     }
 
     // A player's hole cards and the community cards that are face up
-    function bestHandFor(s: Seat): Evaluation {
+    function bestHandFor(s: Seat): HandResult {
         return findBestHandFromLargerCardSet([...s.hole, ...state.community.slice(0, state.revealed)])
     }
 
@@ -437,9 +436,8 @@
     // Works out who wins what. With a showdown the cards are turned over one by one first. Otherwise everyone else folded
     async function settleHand(showdown: boolean) {
         state.phase = 'revealing'
-        const n = state.seats.length
         const live = state.seats.map((s, i) => i).filter(i => !state.seats[i].folded)
-        const evals: Record<number, Evaluation> = {}
+        const evals: Record<number, HandResult> = {}
         const winnings = state.seats.map(() => 0)
 
         if (!showdown) {
@@ -493,7 +491,7 @@
 
     // Splits the pot into layers, so a player who's all-in for less can only win what they were able to match.
     // Each layer goes to the best hand among the players still in it. A tie splits the layer evenly
-    function distributePots(evals: Record<number, Evaluation>): number[] {
+    function distributePots(evals: Record<number, HandResult>): number[] {
         const n = state.seats.length
         const winnings = state.seats.map(() => 0)
         const contributions = state.seats.map(s => s.committed)
@@ -568,7 +566,6 @@
 
     <!-- Left: what beats what, strongest first -->
     <div class="rankings">
-        <div class="rankings-title">Hand rankings</div>
         <div class="rankings-list">
             {#each visibleHands as hand}
                 <div class="ranking-row">
@@ -809,12 +806,6 @@
         background: rgba(0, 0, 0, 0.5);
         border: 2px solid rgba(255, 255, 255, 0.3);
         border-radius: 0.75rem;
-    }
-
-    .rankings-title {
-        margin-bottom: 0.4rem;
-        font-weight: bold;
-        font-size: 1.05rem;
     }
 
     .rankings-list {

@@ -1,7 +1,6 @@
 <script lang="ts">
     // MAIN MINIGAME TYPES:
     // - Solo -> 1 Player. Gain reward if won, and punishment if lost.
-    // - Trivia -> 1 Player. Half of the solo games can be in Trivia form.
     // - Duel -> 2 Player (some with bots, some without). Winner gets reward, loser gets punishment.
     // - Turn Cycle -> All players (some with bots, some without). Rewards scale based on placement, as well as deciding turn order.
 
@@ -15,7 +14,7 @@
     import type { ColourGradient, MinigameTypes, Precondition } from '../types/types';
     import { preconditionEval, waitForStoreValue } from '../helpers/action-utils/action-utils';
     import { get } from 'svelte/store';
-    import { multipleElementsFromBalancedList } from '../helpers/rng';
+    import { randomMultipleElementsFromBalancedList } from '../helpers/rng';
     import { getCharDisplaySprite } from '../constants/characters';
     import { fade, fly } from 'svelte/transition';
     import MinigameDisplay from './MinigameDisplay.svelte';
@@ -66,7 +65,7 @@
 
     let choices = [] as MinigameRef[]
     function setThreeChoices() {
-        choices = multipleElementsFromBalancedList($minigameChoices, 3)
+        choices = randomMultipleElementsFromBalancedList($minigameChoices, 3)
     }
 
     let selected: MinigameRef | null = null

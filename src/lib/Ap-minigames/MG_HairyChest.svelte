@@ -8,7 +8,7 @@
     import MinigameDialogue from '../minigame-components/MinigameDialogue.svelte';
     import DiscordPrompt from '../minigame-components/DiscordPrompt.svelte';
     import { closeMinigameDisplay, minigameRoundResult, minigamePlayers, practiceModeOn, minigameCurrentRoundNum } from '../../store/store'
-    import { multipleElementsFromBalancedList, randomWholeNumberRange, singleElementFromBalancedList } from '../../helpers/rng';
+    import { randomMultipleElementsFromBalancedList, randomWholeNumberRange, randomSingleElementFromBalancedList } from '../../helpers/rng';
     import { DISCORD_SECTION_LINE_BREAK, sendUserMessage } from '../../helpers/discord/discord-utils';
     import { playSoundEffect } from '../../helpers/sfx-audio';
     import type { GameCharacter, DiscordPromptResponses } from '../../types/types';
@@ -143,7 +143,7 @@
         // Pool 1 (after turn 1): vague
         [
             { minPlayers: 3, build: r => {
-                const topThree = multipleElementsFromBalancedList([r[0], r[1], r[2]].map(r => r.char.display.displayName), 3)
+                const topThree = randomMultipleElementsFromBalancedList([r[0], r[1], r[2]].map(r => r.char.display.displayName), 3)
                 return {
                     say: `The top three players from those numbers in no particular order were ${topThree[0]}, ${topThree[1]}, and ${topThree[2]}.`,
                     line: `The top three players in no particular order were ${topThree[0]}, ${topThree[1]}, and ${topThree[2]}.`
@@ -282,7 +282,7 @@
         const reveal = pickReveal(state.turn, rankPlayers())
         state.infoLog = [...state.infoLog, { turn: state.turn, line: reveal.line }]
         state.phase = 'info'
-        /*state.message = singleElementFromBalancedList([
+        /*state.message = randomSingleElementFromBalancedList([
             "Let's take a look...",
             "Let me think... just for a moment.",
             "Hmm...",

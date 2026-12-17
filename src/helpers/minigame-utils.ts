@@ -1,7 +1,7 @@
 // Various helper functions specific to minigames, usually those which are used in multiple
 
 import { mount, tick, unmount } from "svelte";
-import { multipleElementsFromBalancedList, randomWholeNumberRange, singleElementFromBalancedList } from "./rng";
+import { randomMultipleElementsFromBalancedList, randomWholeNumberRange, randomSingleElementFromBalancedList } from "./rng";
 import PlayingCardDisplay from "../lib/minigame-components/PlayingCardDisplay.svelte";
 import type { GameCharacter, Minigame, MinigameResult, MinigameTypes, PlayingCard } from "../types/types";
 import { toPng } from "html-to-image";
@@ -29,7 +29,7 @@ export function minigamePoolGenFromHistory(type: MinigameTypes) : MinigameRef[] 
             .map(([ref]) => ref)
 
         if (targets.length > 0) {
-            pool.push(...multipleElementsFromBalancedList(targets, 3 - pool.length))
+            pool.push(...randomMultipleElementsFromBalancedList(targets, 3 - pool.length))
         }
         i += 1
     }
@@ -80,7 +80,7 @@ export function randomResultFromCountdownNumbers(numbersUnordered: number[]) : n
         // The system attempts to get within 100-999 by prioritising increases when below 100 and vice versa for 999.
         
         while(nums.length > 1) {
-            const idxs = multipleElementsFromBalancedList([...Array(nums.length).keys()], 2)
+            const idxs = randomMultipleElementsFromBalancedList([...Array(nums.length).keys()], 2)
             
             // Check operations - tweak these nums for better randomness if needed
             const ops = ["+"]
@@ -90,7 +90,7 @@ export function randomResultFromCountdownNumbers(numbersUnordered: number[]) : n
                 Math.max(nums[idxs[0]], nums[idxs[1]]) % Math.min(nums[idxs[0]], nums[idxs[1]]) == 0
             )) ops.push("/") // Divide only if divisible
 
-            const thisOp = singleElementFromBalancedList(ops)
+            const thisOp = randomSingleElementFromBalancedList(ops)
             switch (thisOp) {
                 case ("+"): 
                     nums.push(nums[idxs[0]] + nums[idxs[1]])

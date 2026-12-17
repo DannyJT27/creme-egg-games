@@ -2,10 +2,11 @@
 
 import { DICE_MODIFIERS } from "../../constants/dice"
 import { IMMORTAL_MOVEMENT_CAP } from "../../constants/game-config"
+import { tileUnitsToDist } from "../../constants/map-tile-layouts"
 import { MapDimension, type Dice, type GameCharacter } from "../../types/types"
 import { runAction_cleanseEffect } from "../actions"
-import { getCharAllEffects, getCharFromRef, getCurrentTurnCharObj, isCharInDimension, isCharsCurrentTurn } from "../char-utils"
-import { getTileDimension, getTileGlobalXPos } from "../map-utils"
+import { getCharAllEffects, getCharFromRef, isCharInDimension, isCharsCurrentTurn } from "../char-utils"
+import { getTileGlobalXPos, tileEuclideanDistance } from "../map-utils"
 import { coinFlipBoolean, hitChance, nrangeRngValue } from "../rng"
 import { accessFullCharList } from "./action-register-access"
 
@@ -347,6 +348,16 @@ export function computeEffectiveValue_movement(init: number, ch: GameCharacter) 
         }
     })
 
+    // Check for Effigy Of Grief across all characters
+    const allCharsItemList = accessFullCharList().flatMap(char => char.items)
+    allCharsItemList.forEach(item => {
+        if(item.type.ref === "effigy_of_grief") {
+            if(item.owner && tileEuclideanDistance(item.owner?.onTile, ch.onTile) <= (tileUnitsToDist(item.type.regs.numRegs?.radius ?? 0) + 10)) {
+                final *= 1 - (item.type.regs.numRegs?.movementDecrease ?? 0)
+            }
+        }
+    })
+
     // Check effects - multiplication AFTER others
     effectList.forEach(effect => {
         if(effect.type.ref === "directionally_challenged") {
@@ -459,7 +470,7 @@ export function computeEffectiveValue_respawnHealth(init: number, ch: GameCharac
     const effectList = getCharAllEffects(ch)
     effectList.forEach(effect => {
         if(effect.type.ref === "genetic_fragility") {
-            final -= effect.type.regs.numRegs?.healthModifier ?? 0
+            final *= effect.type.regs.numRegs?.healthModifier ?? 1
         }
     })
 

@@ -59,7 +59,7 @@
 
     function rerollShop() {
         if ($shopRerolls <= 0 || char.money < $currentShopConfig.rerollCost) return
-        isSellMode = true
+        isSellMode = false
         runAction_money(char, 0 - $currentShopConfig.rerollCost)
         shopRerolls.update(n => n - 1)
         shopItems = generateShopSelection()

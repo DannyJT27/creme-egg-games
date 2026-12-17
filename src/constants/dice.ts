@@ -1,11 +1,11 @@
 // DICE TYPES AND DICE MODIFIERS
 // Note that individual dice are attached to a Shop Item, which contain information regarding its rarity and price
 
-import { accessCurrentTurnChar, accessDiceReg, accessDiceRollValueReg, accessNumValueReg } from "../helpers/action-utils/action-register-access"
+import { accessCurrentTurnChar, accessDiceReg, accessDiceRollValueReg } from "../helpers/action-utils/action-register-access"
 import { computeEffectiveValue_diceValueModifier } from "../helpers/action-utils/action-value-effects"
-import { runAction_alert, runAction_overlay, runAction_damage, runAction_editDiceTurns, runAction_editDiceValues, runAction_effect, runAction_heal, runAction_ifElse_chance, runAction_ifElse_condition, runAction_loadReg_diceRolledValue, runAction_loadReg_movementsRemainingUpdate, runAction_loadReg_numValueReg, runAction_loopGen_number, runAction_money, runAction_sound, runAction_waitSeconds, runAction_printToConsole } from "../helpers/actions"
+import { runAction_alert, runAction_overlay, runAction_damage, runAction_editDiceTurns, runAction_editDiceValues, runAction_effect, runAction_heal, runAction_ifElse_chance, runAction_ifElse_condition, runAction_loadReg_diceRolledValue, runAction_loadReg_movementsRemainingUpdate, runAction_loopGen_number, runAction_money, runAction_sound, runAction_waitSeconds } from "../helpers/actions"
 import { randomNumberRange } from "../helpers/rng"
-import type { DiceModifier, DiceType, WeightedItem } from "../types/types"
+import type { DiceModifier, DiceType } from "../types/types"
 
 // TBC:
 // - Movement Mult in the future, added by some dice like the tetrahedrons. Can add Holographic as a modifier that gives +10% mult
@@ -46,6 +46,7 @@ export const DICE = {
         actionsOnRoll: [],
         cost: 1,
         weight: 0, // Not a shop item, used for immobile bots
+        overrideRarity: "common",
     },
 
     d1: {
@@ -95,6 +96,19 @@ export const DICE = {
         cost: 52,
         weight: 30,
     },
+
+    d2: {
+        ref: "d2", info: {name: "D2",
+        description: "1, 2."},
+        imgUrl: "d2",
+        values: [1],
+        luck: 0,
+        incompatibleModifiers: ["fragmented"],
+        actionsOnRoll: [],
+        cost: 2,
+        weight: 0, // Non-shop
+        overrideRarity: "common",
+    },
     
     d20: {
         ref: "d20", info: {name: "D20",
@@ -138,6 +152,19 @@ export const DICE = {
         weight: 170,
     },
 
+    d3: {
+        ref: "d3", info: {name: "D3",
+        description: "1 to 3."},
+        imgUrl: "d3",
+        values: [1, 2, 3],
+        luck: 0,
+        incompatibleModifiers: [],
+        actionsOnRoll: [],
+        cost: 4,
+        weight: 0, // Non-shop
+        overrideRarity: "common",
+    },
+
     d4: {
         ref: "d4", info: {name: "D4",
         description: "1 to 4."},
@@ -172,6 +199,19 @@ export const DICE = {
         actionsOnRoll: [],
         cost: 120,
         weight: 19,
+    },
+    
+    d5: {
+        ref: "d5", info: {name: "D5",
+        description: "1 to 5."},
+        imgUrl: "d5",
+        values: [1, 2, 3, 4, 5],
+        luck: 0,
+        incompatibleModifiers: [],
+        actionsOnRoll: [],
+        cost: 12,
+        weight: 0, // Non-shop
+        overrideRarity: "common",
     },
 
     d6: {
@@ -290,6 +330,31 @@ export const DICE = {
         weight: 77,
     },
 
+    d7: {
+        ref: "d7", info: {name: "D7",
+        description: "1 to 7."},
+        imgUrl: "d7",
+        values: [1, 2, 3, 4, 5, 6, 7],
+        luck: 0,
+        incompatibleModifiers: [],
+        actionsOnRoll: [],
+        cost: 21,
+        weight: 0, // Non-shop
+        overrideRarity: "uncommon",
+    },
+
+    d8: {
+        ref: "d8", info: {name: "D8",
+        description: "1 to 8."},
+        imgUrl: "d8",
+        values: [1, 2, 3, 4, 5, 6, 7, 8],
+        luck: 0,
+        incompatibleModifiers: [],
+        actionsOnRoll: [],
+        cost: 27,
+        weight: 150,
+    },
+
     d8_fib: {
         ref: "d8_fib", info: {name: "Fibonacci D8",
         description: "1, 1, 2, 3, 5, 8, ?DEVIL[-13], 21."},
@@ -300,6 +365,19 @@ export const DICE = {
         actionsOnRoll: [],
         cost: 55,
         weight: 55,
+    },
+
+    d9: {
+        ref: "d9", info: {name: "D9",
+        description: "1 to 9."},
+        imgUrl: "d9",
+        values: [1, 2, 3, 4, 5, 6, 7, 8, 9],
+        luck: 0,
+        incompatibleModifiers: [],
+        actionsOnRoll: [],
+        cost: 30,
+        weight: 0, // Non-shop
+        overrideRarity: "rare",
     },
 
     dietosis: {
@@ -498,6 +576,7 @@ export const DICE = {
         actionsOnRoll: [],
         cost: 4999,
         weight: 0, // Not accessible for players
+        overrideRarity: "legendary",
     },
 
 } satisfies Record<string, DiceType>

@@ -1,6 +1,6 @@
 import { get } from "svelte/store"
 import { MAP_SECTIONS, type MapSectionRef } from "../constants/map"
-import type { GameAction, GameCharacter, Information, MapDimension, MapSectionLayout, RegisterValues, Tile, Trap, TrapType } from "../types/types"
+import type { GameAction, GameCharacter, Information, MapDimension, MapSectionLayout, RegisterValues, Tile } from "../types/types"
 import { characterList, descriptionBoxContents, descriptionBoxExtraLines, descriptionBoxRegisterContext, dimensionalMapSectionList, modifiedTiles, showDescriptionBox } from "../store/store"
 import { runAction_trapDurabilityDecrement, runDynamicAction_loadReg_tileInfo, runDynamicAction_loadReg_trapInfo } from "./actions"
 import { DYNAMIC_MAP_STRUCTURE } from "../constants/game-config"

@@ -1,11 +1,11 @@
-import { accessBotCharReg, accessChoiceRegisterIndex, accessCurrentLoopPlayingCard, accessCurrentTurnChar, accessDiceReg, accessItemChoiceRegisterItem, accessItemReg, accessMinigameResults, accessNumValueReg, accessPlayingCardListReg, accessRngRangeRegisterVal } from "../helpers/action-utils/action-register-access"
+import { accessBotCharReg, accessChoiceRegisterIndex, accessCurrentLoopPlayingCard, accessCurrentTurnChar, accessDiceReg, accessItemChoiceRegisterItem, accessItemReg, accessMinigameResults, accessNumValueReg, accessPlayingCardListReg } from "../helpers/action-utils/action-register-access"
 import { preconditionEval } from "../helpers/action-utils/action-utils"
 import { tlList_notTile, tlList_withinDist } from "../helpers/action-utils/list-filters"
-import { runAction_bot, runAction_card, runAction_choice, runAction_choiceItem, runAction_choicePlayingCard, runAction_damage, runAction_diagnosis, runAction_dialogueClose, runAction_dialogueLine, runAction_dialogueMultipleLines, runAction_editCharacterDiceList, runAction_editCharacterItemList, runAction_effect, runAction_effectFromWeightedPoolItem_ACYCLIC, runAction_ifElse_chance, runAction_ifElse_condition, runAction_itemCorrupt, runAction_loadReg_movementsRemainingUpdate, runAction_loadReg_newDice, runAction_loadReg_newItem, runAction_loadReg_newItem_ACYCLIC, runAction_loadReg_numValueReg, runAction_loadReg_playingCardList, runAction_loadReg_rollRangeRng, runAction_loopGen_number, runAction_loopGen_playingCardList, runAction_message, runAction_minigame, runAction_money, runAction_move, runAction_music, runAction_overlay, runAction_playingCardAdd, runAction_shop, runAction_sound, runAction_teleport, runAction_waitSeconds } from "../helpers/actions"
+import { runAction_bot, runAction_card, runAction_choice, runAction_choiceItem, runAction_choicePlayingCard, runAction_damage, runAction_diagnosis, runAction_dialogueClose, runAction_dialogueLine, runAction_dialogueMultipleLines, runAction_editCharacterDiceList, runAction_editCharacterItemList, runAction_effect, runAction_effectFromWeightedPoolItem_ACYCLIC, runAction_ifElse_chance, runAction_ifElse_condition, runAction_itemCorrupt, runAction_loadReg_movementsRemainingUpdate, runAction_loadReg_newDice, runAction_loadReg_newItem_ACYCLIC, runAction_loadReg_numValueReg, runAction_loadReg_playingCardList, runAction_loadReg_rollRangeRng, runAction_loopGen_number, runAction_loopGen_playingCardList, runAction_message, runAction_minigame, runAction_money, runAction_move, runAction_music, runAction_overlay, runAction_playingCardAdd, runAction_shop, runAction_sound, runAction_teleport, runAction_waitSeconds } from "../helpers/actions"
 import { botSpawnConditions, charCorruptableItems, charHasEffect, getDiceTypeStreamlinedWeightedList, isItemCorruptable } from "../helpers/char-utils"
 import { minigamePoolGenFromHistory } from "../helpers/minigame-utils"
 import { generateNewPlayingCard, getDeckSize } from "../helpers/play-card-utils"
-import { randomItemSelectionFromWeightedPool, randomNumberRange, randomWholeNumberRange, singleElementFromBalancedList, singleElementFromWeightedList } from "../helpers/rng"
+import { randomItemSelectionFromWeightedPool, randomNumberRange, randomWholeNumberRange, randomSingleElementFromBalancedList, randomSingleElementFromWeightedList } from "../helpers/rng"
 import type { Precondition, TurnStartEvent } from "../types/types"
 import { ALL_BOT_CHARS, ALL_DIALOGUE_CHARS } from "./characters"
 import { effectPool_negative, effectPool_positive, getStreamlinedFullItemPoolWithRarityWeightings } from "./weighted-pools"
@@ -32,11 +32,11 @@ export const ALL_EVENTS = { // butter fingers drops an item in front of you
             () => runAction_dialogueClose(),
             () => runAction_ifElse_chance(accessCurrentTurnChar(), 0.4, 3, 2),
             // TRUE v
-                () => runAction_loadReg_newDice(singleElementFromWeightedList(getDiceTypeStreamlinedWeightedList()), "random"),
+                () => runAction_loadReg_newDice(randomSingleElementFromWeightedList(getDiceTypeStreamlinedWeightedList()), "random"),
                 () => runAction_loadReg_newItem_ACYCLIC("dice_random", {}, false, accessDiceReg()),
                 () => runAction_editCharacterItemList(accessCurrentTurnChar(), accessItemReg()),
             // FALSE v
-                () => runAction_loadReg_newItem_ACYCLIC(singleElementFromWeightedList(getStreamlinedFullItemPoolWithRarityWeightings())),
+                () => runAction_loadReg_newItem_ACYCLIC(randomSingleElementFromWeightedList(getStreamlinedFullItemPoolWithRarityWeightings())),
                 () => runAction_editCharacterItemList(accessCurrentTurnChar(), accessItemReg()),
             () => runAction_message("You got a " + accessItemReg().type.info.name + "!", undefined, accessItemReg()),
             
@@ -202,7 +202,7 @@ export const ALL_EVENTS = { // butter fingers drops an item in front of you
 
         actionsOnPull: [
             () => runAction_dialogueLine("As you're walking, you bump into someone...", "narration"),
-            () => runAction_dialogueLine(singleElementFromBalancedList([
+            () => runAction_dialogueLine(randomSingleElementFromBalancedList([
                 "Smoke or brimstone!",
                 "Away we go!",
                 "I'm coming for you!",
@@ -212,7 +212,7 @@ export const ALL_EVENTS = { // butter fingers drops an item in front of you
             () => runAction_overlay("nightcrawler", "#373b63", 0.5, 10, 10, 400),
             () => runAction_sound("teleport", 0.6, 1.2),
             () => runAction_teleport(accessCurrentTurnChar(), 0, true, "teleport", 
-                singleElementFromBalancedList(tlList_withinDist(accessCurrentTurnChar().onTile, 700, true, tlList_notTile(accessCurrentTurnChar().onTile)))
+                randomSingleElementFromBalancedList(tlList_withinDist(accessCurrentTurnChar().onTile, 700, true, tlList_notTile(accessCurrentTurnChar().onTile)))
             ),
             () => runAction_waitSeconds(0.3),
             () => runAction_message("You've been relocated by Nightcrawler."),
@@ -931,13 +931,13 @@ export const ALL_EVENTS = { // butter fingers drops an item in front of you
             // TRUE v
                 () => runAction_effectFromWeightedPoolItem_ACYCLIC(
                     accessCurrentTurnChar(),
-                    singleElementFromWeightedList(effectPool_negative),
+                    randomSingleElementFromWeightedList(effectPool_negative),
                     randomWholeNumberRange(2, 6),
                 ),
             // FALSE v
                 () => runAction_effectFromWeightedPoolItem_ACYCLIC(
                     accessCurrentTurnChar(),
-                    singleElementFromWeightedList(effectPool_positive),
+                    randomSingleElementFromWeightedList(effectPool_positive),
                     randomWholeNumberRange(2, 6),
                 ),
         ]

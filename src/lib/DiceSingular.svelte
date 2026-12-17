@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { DICE_MODIFIERS, type DiceModifierRef } from '../constants/dice'
+    import { type DiceModifierRef } from '../constants/dice'
     import type { Dice, DiceType } from '../types/types'
 
     export let dice: Dice
