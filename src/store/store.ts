@@ -42,6 +42,7 @@ export const playerTurnQueueCycleTemplate = writable<number[]>([]) // Stores the
 export const playerTurnsUntilNextMinigame = writable<number>(0)
 export const endTurnEarly = writable<boolean>(false)
 export const movementsRemaining = writable<number>(0) // Used to tell tiles to queue another movement when a player passes it
+export const movementMultiplier = writable<number>(1)
 
 // Status Checks
 export const characterInItemPhase = writable<boolean>(false) // Sets to true at start of turn, then false after dice button is clicked

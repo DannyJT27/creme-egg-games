@@ -8,12 +8,21 @@
     import { queue } from '../helpers/store-queue-utils';
     import { runAction_itemDrop, runAction_itemUse, runAction_message, runDynamicAction_loadReg_itemUserInfo } from '../helpers/actions';
     import { accessCurrentTurnChar } from '../helpers/action-utils/action-register-access';
+    import { generateDiceItemFrame } from '../helpers/action-utils/action-utils';
+    import { computeEffectiveValue_diceEquippedLimit, computeEffectiveValue_diceLuck } from '../helpers/action-utils/action-value-effects';
+    import { playSoundEffect } from '../helpers/sfx-audio';
+    import { randomNumberRange } from '../helpers/rng';
+    import { MAX_DICE_EQUIPPED } from '../constants/game-config';
 
     let el: HTMLElement
     let isClosing = false
+    let showDice = false // false: items, true: equipped dice
 
     $: char = $characterList ? getCharFromId($currentCharIdTurn) : getCharFromId($currentCharIdTurn)
     $: items = char.items ?? []
+    $: diceList = (char.dice ?? []).map(d => ({ dice: d, item: generateDiceItemFrame(d) }))
+
+    $: diceLimit = computeEffectiveValue_diceEquippedLimit(MAX_DICE_EQUIPPED, char)
 
     let itemUsable: boolean[] = []
 
@@ -29,7 +38,6 @@
 
     function dropItem(item: Item) {
         if (isClosing) return
-        isClosing = true
         queue(actionQueue, [
             () => runAction_message("You dropped your " + item.type.info.name + "."),
             () => runAction_itemDrop(item),
@@ -39,7 +47,6 @@
 
     function useItem(item: Item) {
         if (isClosing) return
-        isClosing = true
         queue(actionQueue, [
             () => runDynamicAction_loadReg_itemUserInfo(accessCurrentTurnChar()),
             () => runAction_itemUse(item),
@@ -48,6 +55,7 @@
     }
 
     function animateOut() {
+        if (isClosing) return
         gsap.killTweensOf(el)
         isClosing = true
         gsap.to(el, {
@@ -64,6 +72,7 @@
 
     $: if ($showingInventory) {
         isClosing = false
+        showDice = false // always open on items
         tick().then(() => gsap.fromTo(el,
             { y: -40, opacity: 0 },
             { y: 0, opacity: 1, duration: 0.35, ease: 'power2.out' }
@@ -78,34 +87,62 @@
 </script>
 
 <div class="overlay" class:hidden={!$showingInventory} on:click|self={animateOut} role="presentation">
-    <div class="inventory" bind:this={el}>
-        <div class="inventory-header">
-            <span class="title">Inventory</span>
-            <button class="close-btn" on:click={animateOut}>X</button>
-        </div>
-        <div class="inventory-grid">
-            {#each items as item, i}
-                <div class="item-slot">
-                    <ItemDisplay item={item} size={200}/>
-                    <div class="item-buttons" style="width: 200px;">
-                        <button
-                            class="use-btn"
-                            on:click={() => useItem(item)}
-                            disabled={isClosing || !itemUsable[i] || charHasEffect("global", "havoc_silence") || charHasEffect(char, "t_silence")}
-                        >
-                            Use
-                        </button>
-                        <button
-                            class="drop-btn"
-                            on:click={() => dropItem(item)}
-                            disabled={isClosing || !canDrop(item)}
-                        >
-                            Drop
-                        </button>
+    <div class="panel-wrap" bind:this={el}>
+        <div class="inventory" class:dice={showDice}>
+            <div class="inventory-header" class:dice={showDice}>
+                <span class="title" class:dice={showDice}>
+                    {showDice 
+                        ? ('Dice (' + char.dice.length + '/' + diceLimit + ' Equipped)')  
+                        : 'Inventory'}
+                </span>
+                <button class="close-btn" class:dice={showDice} on:click={animateOut}>X</button>
+            </div>
+            {#if showDice}
+            <div class="inventory-grid">
+                {#each diceList as { dice: d, item }}
+                    {@const luck = computeEffectiveValue_diceLuck(d, accessCurrentTurnChar())}
+                    <div class="item-slot">
+                        <ItemDisplay item={item} size={200}/>
+                        <div class="dice-meta" style="width: 200px;">
+                            <span style="color: {luck === 0 ? '#aaaaaa' : luck > 0 ? '#44ff44' : '#4a6fa5'};">🍀 {luck}</span>
+                            {#if d.turnsLeft >= 0 && !d.modifiers.some(m => m == "eternal")}
+                                <span style="color: {d.turnsLeft === 0 ? '#111111' : d.turnsLeft <= 1 ? '#ff4444' : d.turnsLeft <= 3 ? '#ff9944' : '#aaaaaa'};">
+                                    {d.modifiers.some(m => m === "heirloom") ? '💛' : '⏳'} {d.turnsLeft}
+                                </span>
+                            {/if}
+                        </div>
                     </div>
-                </div>
-            {/each}
+                {/each}
+            </div>
+            {:else}
+            <div class="inventory-grid">
+                {#each items as item, i}
+                    <div class="item-slot">
+                        <ItemDisplay item={item} size={200}/>
+                        <div class="item-buttons" style="width: 200px;">
+                            <button
+                                class="use-btn"
+                                on:click={() => useItem(item)}
+                                disabled={isClosing || !itemUsable[i] || charHasEffect("global", "havoc_silence") || charHasEffect(char, "t_silence")}
+                            >
+                                Use
+                            </button>
+                            <button
+                                class="drop-btn"
+                                on:click={() => dropItem(item)}
+                                disabled={isClosing || !canDrop(item)}
+                            >
+                                Drop
+                            </button>
+                        </div>
+                    </div>
+                {/each}
+            </div>
+            {/if}
         </div>
+        <button class="toggle-btn" class:dice={showDice} on:click={() => {showDice = !showDice; playSoundEffect("select", 0.5, randomNumberRange(0.9, 1.1))}}>
+            {showDice ? 'Return to Items' : 'View Equipped Dice'}
+        </button>
     </div>
 </div>
 
@@ -125,6 +162,42 @@
         display: none;
     }
 
+    .panel-wrap {
+        position: relative;
+    }
+
+    .toggle-btn {
+        position: absolute;
+        top: calc(100% + 0.75rem);
+        left: 50%;
+        transform: translateX(-50%);
+        padding: 0.4rem 1.4rem;
+        font-family: 'Comic Sans MS', 'Comic Sans', cursive;
+        font-size: 1.2rem;
+        font-weight: bold;
+        color: #f5d08a;
+        background: linear-gradient(160deg, #6b3e1e, #3e1f08);
+        border: 3px solid #a0622a;
+        border-radius: 10px;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+        text-shadow: 1px 1px 3px rgba(0,0,0,0.8);
+        cursor: pointer;
+    }
+
+    .toggle-btn:hover {
+        background: linear-gradient(160deg, #82491f, #4e2810);
+    }
+
+    .dice-meta {
+        display: flex;
+        justify-content: center;
+        gap: 1.2rem;
+        font-family: 'Comic Sans MS', 'Comic Sans', cursive;
+        font-size: 1.3rem;
+        font-weight: bold;
+        text-shadow: 1px 1px 3px rgba(0,0,0,0.9);
+    }
+
     .inventory {
         background: linear-gradient(160deg, #6b3e1e, #3e1f08);
         border: 3px solid #a0622a;
@@ -135,6 +208,32 @@
         display: flex;
         flex-direction: column;
         overflow: hidden;
+    }
+
+    .inventory {
+        transition: background 0.3s ease, border-color 0.3s ease;
+    }
+
+    .inventory.dice {
+        background: linear-gradient(160deg, #7e5e35, #8a4a05);
+        border-color: #ffc94d;
+    }
+
+    .inventory-header.dice {
+        border-bottom-color: #ffc94d;
+    }
+
+    .title.dice, .close-btn.dice, .toggle-btn.dice {
+        color: #fff1c2;
+    }
+
+    .toggle-btn.dice {
+        background: linear-gradient(160deg, #7e5e35, #8a4a05);
+        border-color: #ffc94d;
+    }
+
+    .toggle-btn.dice:hover {
+        background: linear-gradient(160deg, #7e5e35, #8a4a05);
     }
 
     .inventory-header {
@@ -186,6 +285,10 @@
     .inventory-grid::-webkit-scrollbar-track {
         background: rgba(0,0,0,0.2);
         border-radius: 3px;
+    }
+
+    .inventory.dice .inventory-grid::-webkit-scrollbar-thumb {
+        background: #ffc94d;
     }
 
     .inventory-grid::-webkit-scrollbar-thumb {

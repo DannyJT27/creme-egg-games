@@ -1,15 +1,17 @@
 import { get } from "svelte/store";
-import { MapDimension, type Dice, type EventCard, type GameCharacter, type Item, type NotificationWrapper, type RegisterValues, type StatusEffect, type WeightedItem } from "../types/types";
-import { characterList, currentCharIdTurn, droppedItemTraps, globalStatusEffects, minigamePlayers } from "../store/store";
+import { MapDimension, type Dice, type EventCard, type GameCharacter, type Item, type ItemRarity, type NotificationWrapper, type RegisterValues, type StatusEffect, type WeightedItem } from "../types/types";
+import { characterList, currentCharIdTurn, droppedItemTraps, globalStatusEffects, minigameHistory, minigamePlayers } from "../store/store";
 import { ALL_CARDS, type EventCardRef } from "../constants/cards";
 import { type StatusEffectRef } from "../constants/status-effects";
 import { DICE, DICE_MODIFIERS, type DiceModifierRef, type DiceTypeRef } from "../constants/dice";
 import { generateCorruptedNumReg, randomNumberRange, rollRandomDiceModifiers, randomSingleElementFromWeightedList } from "./rng";
-import { CARD_HISTORY_LIMIT, DICE_DEFAULT_DURABILITY, MAX_CHARACTERS } from "../constants/game-config";
+import { CARD_HISTORY_LIMIT, DICE_DEFAULT_DURABILITY, MAX_CHARACTERS, MAX_DICE_EQUIPPED } from "../constants/game-config";
 import { ALL_ITEMS, type ItemTypeRef } from "../constants/items";
 import { runDynamicAction_loadReg_itemInfoForPrecond, runDynamicAction_loadReg_itemUserInfo } from "./actions";
 import { getTileDimension, getTileGlobalXPos } from "./map-utils";
 import { chList_alive } from "./action-utils/list-filters";
+import { computeEffectiveValue_diceEquippedLimit } from "./action-utils/action-value-effects";
+import { ALL_MINIGAMES, type MinigameRef } from "../constants/minigames";
 
 // Getters
 export function getCharFromId(id: number) : GameCharacter {
@@ -89,6 +91,10 @@ export function isCharInLast(ch: GameCharacter) : boolean {
 
 export function charCorruptableItems(ch: GameCharacter) : number {
     return ch.items.filter(i => isItemCorruptable(i.type.ref, true)).length
+}
+
+export function charCanEquipDice(ch: GameCharacter) : boolean {
+    return ch.dice.length < computeEffectiveValue_diceEquippedLimit(MAX_DICE_EQUIPPED, ch)
 }
 
 // Turn check
@@ -215,6 +221,16 @@ export async function charHasUsableItem(char: GameCharacter): Promise<boolean> {
 
 // Dice
 
+export function getDiceRarity(diceType: DiceTypeRef) : ItemRarity {
+    const dice = DICE[diceType]
+    if ('overrideRarity' in dice && dice.overrideRarity) return dice.overrideRarity as ItemRarity
+    if (dice.weight < 18) return "legendary"
+    if (dice.weight < 45) return "epic"
+    if (dice.weight < 90) return "rare"
+    if (dice.weight < 180) return"uncommon"
+    return "common"
+}
+
 // Create a dice. Split from the give dice action since half the time the dice pre-exists in an item sitting in the shop
 export function generateNewDice(type: DiceTypeRef, modifierList: "random" | DiceModifierRef[], durabilityOverride?: number) : Dice {
     const modifiers = modifierList === "random" ? rollRandomDiceModifiers([
@@ -236,6 +252,11 @@ export function generateNewDice(type: DiceTypeRef, modifierList: "random" | Dice
         modifiers,
         turnsLeft,
     })
+}
+
+// Create a list of dice items for selection
+export function randomDiceSelection(diceCount: number) : Item[] {
+    return Array.from({ length: diceCount }, () => generateNewItem("dice_random"))
 }
 
 // Returns a dice's name with its modifiers
@@ -376,4 +397,11 @@ function cardWeightModifierFromRecency(ref: string, history: EventCard[]) : numb
 export function getSoloMinigamePlayer() : GameCharacter {
     if(get(minigamePlayers).length > 1) console.log("getSoloMinigamePlayer was called in a minigame with more than 1 player. Returning first element as failsafe.")
     return get(minigamePlayers)[0]
+}
+
+export function totalTurnCycleMinigamesPlayed(): number {
+    return Object.entries(get(minigameHistory)).reduce((total, [ref, count]) => {
+        const minigame = ALL_MINIGAMES[ref as MinigameRef]
+        return minigame?.category === "all_players" ? total + (count ?? 0) : total
+    }, 0)
 }

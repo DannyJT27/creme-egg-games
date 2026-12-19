@@ -1,32 +1,18 @@
 <script lang="ts">
-    import type { Item, ItemRarity } from '../types/types'
+    import type { Item } from '../types/types'
     import { showDescriptionBox, descriptionBoxContents, descriptionBoxRegisterContext, descriptionBoxExtraLines } from '../store/store'
     import DiceSingular from './DiceSingular.svelte';
-    import { DICE_MODIFIERS } from '../constants/dice';
+    import { DICE_MODIFIERS, type DiceTypeRef } from '../constants/dice';
+    import { getDiceRarity } from '../helpers/char-utils';
+    import { ITEM_RARITY_COLOURS } from '../constants/items';
 
     export let item: Item
     export let size: number
     let hovered = false
 
-    const rarityColours: Record<string, string> = {
-        common: '#888888',
-        uncommon: '#44aa44',
-        rare: '#4488ff',
-        epic: '#9944cc',
-        legendary: '#cc2222',
-    }
-    function getDiceRarityColour(weight: number, rarityOverride?: ItemRarity): string {
-        if (rarityOverride) return rarityColours[rarityOverride]
-        if (weight < 18) return rarityColours.legendary
-        if (weight < 45) return rarityColours.epic
-        if (weight < 90) return rarityColours.rare
-        if (weight < 180) return rarityColours.uncommon
-        return rarityColours.common
-    }
-
     $: borderColour = item.diceRef
-        ? getDiceRarityColour(item.diceRef.type.weight, item.diceRef.type.overrideRarity)
-        : rarityColours[item.type.rarity] ?? '#888888'
+        ? ITEM_RARITY_COLOURS[getDiceRarity(item.diceRef.type.ref as DiceTypeRef)]
+        : ITEM_RARITY_COLOURS[item.type.rarity] ?? '#888888'
     $: imgSrc = `/src/assets/items/${item.type.imgOverride ?? item.type.ref}.png`
 
     function onHover() {
@@ -34,7 +20,13 @@
         descriptionBoxContents.set(item.type.info)
         descriptionBoxRegisterContext.set(item.type.regs)
         if(item.diceRef && item.diceRef.modifiers.length > 0) {
-            descriptionBoxExtraLines.set(item.diceRef.modifiers.map(m => DICE_MODIFIERS[m].info.name + " -> " + DICE_MODIFIERS[m].info.description + (DICE_MODIFIERS[m].info.quip !== "" ? "\n<i>" + DICE_MODIFIERS[m].info.quip + "</i>" : ""))) 
+            descriptionBoxExtraLines.set(
+                item.diceRef.modifiers.map(m => 
+                    DICE_MODIFIERS[m].info.name + " -> " + 
+                    DICE_MODIFIERS[m].info.description + 
+                    ('quip' in DICE_MODIFIERS[m].info ? "\n<i>" + DICE_MODIFIERS[m].info.quip + "</i>" : "")
+                )
+            ) 
         } else {
             descriptionBoxExtraLines.set([
                 ...(item.type.startDurability > 1 ? [(item.durability == 1 ? "?DEEPRED[1 use left]." : "?TURN[" + item.durability + " uses left].")] : []),

@@ -153,7 +153,7 @@
         closing = true
         removeMusic("countdown_theme")
         minigameRoundResult.set([
-            {char: getSoloMinigamePlayer(), score: state.won ? 1 : 0, moneyChange: 0}
+            {char: getSoloMinigamePlayer(), score: state.won ? 10 : 0, moneyChange: 0}
         ])
         closeMinigameDisplay.set(true) // Fire close minigame trigger
     }

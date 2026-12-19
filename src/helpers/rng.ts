@@ -228,3 +228,28 @@ export function rollRandomDiceModifiers(blacklist: DiceModifierRef[]) : DiceModi
         })
         .map(e => e.ref) as DiceModifierRef[]
 }
+
+// For cases where a fixed amount of modifiers are required. Uses same odds.
+export function randomModifiersOfFixedCount(modifierCount: number = 2, streamlineFactor: number = 1, blacklist: DiceModifierRef[] = []) : DiceModifierRef[] {
+    const pool: WeightedItem<DiceModifierRef>[] = Object.values(DICE_MODIFIERS)
+        .filter(m => m.ref !== "eternal" && !blacklist.includes(m.ref as DiceModifierRef)) // Remove unwanted modifiers
+        .map(m => ({item: m.ref as DiceModifierRef, w: m.chanceInTenThousand ** (1 / streamlineFactor)}))
+    const poolWithoutMaterials = pool.filter(m => !DICE_MODIFIERS[m.item].material)
+
+    // This ensures that this function is safe when called for a list of modifiers longer than available.
+    // The +1 is consideration for a single material being allowed. Note that 'eternal' is a material.
+    const count = Math.min(modifierCount, poolWithoutMaterials.length + 1)
+
+    // Generate initial list
+    const modifierList = randomMultipleElementsFromWeightedList(pool, count)
+    const materialsPresent = modifierList.filter(m => DICE_MODIFIERS[m].material)
+
+    // In the rare chance that more than one material is rolled, replace the rest of the list with a new one that uses non-materials
+    const result = materialsPresent.length > 1
+        ? [materialsPresent[0], ...randomMultipleElementsFromWeightedList(poolWithoutMaterials, count - 1)]
+        : modifierList
+
+    // Sort to match Object.values(DICE_MODIFIERS) order
+    const order = new Map(pool.map((p, i) => [p.item, i]))
+    return result.sort((a, b) => (order.get(a) ?? 0) - (order.get(b) ?? 0))
+}

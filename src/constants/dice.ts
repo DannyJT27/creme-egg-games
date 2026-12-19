@@ -3,12 +3,9 @@
 
 import { accessCurrentTurnChar, accessDiceReg, accessDiceRollValueReg } from "../helpers/action-utils/action-register-access"
 import { computeEffectiveValue_diceValueModifier } from "../helpers/action-utils/action-value-effects"
-import { runAction_alert, runAction_overlay, runAction_damage, runAction_editDiceTurns, runAction_editDiceValues, runAction_effect, runAction_heal, runAction_ifElse_chance, runAction_ifElse_condition, runAction_loadReg_diceRolledValue, runAction_loadReg_movementsRemainingUpdate, runAction_loopGen_number, runAction_money, runAction_sound, runAction_waitSeconds } from "../helpers/actions"
+import { runAction_alert, runAction_overlay, runAction_damage, runAction_editDiceTurns, runAction_editDiceValues, runAction_effect, runAction_heal, runAction_ifElse_chance, runAction_ifElse_condition, runAction_loadReg_diceRolledValue, runAction_loadReg_movementsRemainingUpdate, runAction_loopGen_number, runAction_money, runAction_sound, runAction_waitSeconds, runAction_varianceFactor, runAction_loadReg_movementMultiplierUpdate, runAction_card } from "../helpers/actions"
 import { randomNumberRange } from "../helpers/rng"
 import type { DiceModifier, DiceType } from "../types/types"
-
-// TBC:
-// - Movement Mult in the future, added by some dice like the tetrahedrons. Can add Holographic as a modifier that gives +10% mult
 
 export const DICE = { 
 
@@ -37,10 +34,13 @@ export const DICE = {
             "gilded",
             "glass",
             "unbalanced",
+            "unstable",
             "polychrome",
             "loaded",
             "lucky", 
+            "sacred",
             "fragmented", 
+            "limitless",
             "tungsten",
         ],
         actionsOnRoll: [],
@@ -55,7 +55,7 @@ export const DICE = {
         imgUrl: "d1",
         values: [1],
         luck: 0,
-        incompatibleModifiers: ["lucky", "loaded", "unbalanced", "fragmented", "tungsten"], // Already 1 value
+        incompatibleModifiers: ["lucky", "loaded", "unbalanced", "fragmented", "tungsten", "limitless"], // Already 1 value
         actionsOnRoll: [],
         cost: 1,
         weight: 200,
@@ -99,7 +99,7 @@ export const DICE = {
 
     d2: {
         ref: "d2", info: {name: "D2",
-        description: "1, 2."},
+        description: "1 and 2."},
         imgUrl: "d2",
         values: [1],
         luck: 0,
@@ -187,6 +187,23 @@ export const DICE = {
         actionsOnRoll: [],
         cost: 48,
         weight: 24,
+    },
+
+    d4_charged: {
+        ref: "d4_charged", info: {name: "?MOVEMULT[Charged] D4",
+        description: "0.1 to 0.4 (increments of 0.1). Adds rolled value to ?MOVEMULT[Movement Multiplier]."},
+        imgUrl: "d4fire",
+        values: [0.1, 0.2, 0.3, 0.4],
+        luck: 0,
+        incompatibleModifiers: [
+            "cosmic", // Repeats effects
+        ] ,
+        actionsOnRoll: [
+            () => runAction_sound("plusmult", 0.8, 0.8 + accessDiceRollValueReg()),
+            () => runAction_loadReg_movementMultiplierUpdate(accessDiceRollValueReg()),
+        ],
+        cost: 28,
+        weight: 60,
     },
 
     d4_factorial: {
@@ -324,7 +341,7 @@ export const DICE = {
         imgUrl: "d6",
         values: [1, 2, 3, 4, 5, 6],
         luck: 33,
-        incompatibleModifiers: ["loaded", "lucky", "unbalanced"], // No point
+        incompatibleModifiers: ["loaded", "lucky", "limitless", "unbalanced"], // No point
         actionsOnRoll: [],
         cost: 30,
         weight: 77,
@@ -355,6 +372,23 @@ export const DICE = {
         weight: 150,
     },
 
+    d8_charged: {
+        ref: "d8_charged", info: {name: "?MOVEMULT[Charged] D8",
+        description: "0.1 to 0.8 (increments of 0.1). Adds rolled value to ?MOVEMULT[Movement Multiplier]."},
+        imgUrl: "d8fire",
+        values: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8],
+        luck: 0,
+        incompatibleModifiers: [
+            "cosmic", // Repeats effects
+        ] ,
+        actionsOnRoll: [
+            () => runAction_sound("plusmult", 0.8, 0.9 + (accessDiceRollValueReg() / 2)),
+            () => runAction_loadReg_movementMultiplierUpdate(accessDiceRollValueReg()),
+        ],
+        cost: 64,
+        weight: 25,
+    },
+
     d8_fib: {
         ref: "d8_fib", info: {name: "Fibonacci D8",
         description: "1, 1, 2, 3, 5, 8, ?DEVIL[-13], 21."},
@@ -381,7 +415,7 @@ export const DICE = {
     },
 
     dietosis: {
-        ref: "d4", info: {name: "Dietosis",
+        ref: "dietosis", info: {name: "Dietosis",
         description: "All weighted possible values of rolling 2 D6s."},
         imgUrl: "dietosis",
         values: [2, 3,3, 4,4,4, 5,5,5,5, 6,6,6,6,6, 7,7,7,7,7,7, 8,8,8,8,8, 9,9,9,9, 10,10,10, 11,11, 12],
@@ -442,7 +476,7 @@ export const DICE = {
 
     magic8ball: {
         ref: "magic8ball", info: {name: "?VIOLET[Magic 8-Ball]",
-        description: "?NRANGE[(1 -> 8)] (values chosen upon being equipped using your ?CHAOS[Variance Factor]). ?GRAY[-1 Luck]."},
+        description: "?NRANGE[(1 -> 8)] (values chosen upon being equipped using your ?NRANGE[Variance Factor]). ?GRAY[-1 Luck]."},
         imgUrl: "8ball",
         values: [], // Special case handled in dice action
         luck: -1,
@@ -481,12 +515,12 @@ export const DICE = {
 
     oops: {
         ref: "oops", info: {name: "Oops! All 6s",
-        description: "Six 6s. Whilst equipped, all ?CHANCE[% Chance]-based effects are twice as likely to hit ?TURN[during your Turn]."},
+        description: "Six 6s. Whilst equipped, all ?CHANCE[% Chance]-based effects are ?CHAOS[twice as likely] to hit ?TURN[during your Turn]."},
         imgUrl: "oops",
         values: [6, 6, 6, 6, 6, 6],
         luck: 0,
         incompatibleModifiers:  [
-            "loaded", "lucky", "unbalanced", "fragmented", // No point
+            "loaded", "lucky", "unbalanced", "limitless", "fragmented", "tungsten", // No point
             "glass" // This is because Glass has a 50% chance to break, meaning a Glass Oops would be guaranteed to break
         ],
         actionsOnRoll: [], // No actions - presence used in computeEffectiveValue_chance
@@ -516,6 +550,21 @@ export const DICE = {
         ],
         cost: 11.11,
         weight: 99,
+    },
+
+    sugar_cube: {
+        ref: "sugar_cube", info: {name: "Sugar Cube",
+        description: "0.1. Adds rolled value to ?MOVEMULT[Movement Multiplier]."},
+        imgUrl: "sugar_cube",
+        values: [0.1],
+        luck: 0,
+        incompatibleModifiers: ["lucky", "loaded", "unbalanced", "fragmented", "tungsten", "limitless", "cosmic"],
+        actionsOnRoll: [
+            () => runAction_sound("plusmult", 0.8, 0.9 + (accessDiceRollValueReg() / 2)),
+            () => runAction_loadReg_movementMultiplierUpdate(accessDiceRollValueReg()),
+        ],
+        cost: 3,
+        weight: 210,
     },
 
     tesseract: {
@@ -588,7 +637,7 @@ export const DICE_MODIFIERS = {
     // FOR BASE D6 ONLY (?)
 
     eternal: { 
-        ref: "eternal", info: {name: "Eternal",
+        ref: "eternal", info: {name: "?GAUNTLET[Eternal]",
         description: " ?TURN[Unlimited Durability]. Cannot be destroyed.", quip: "This dice will never leave you."},
         material: true, // Most material effects counteract the point of eternal
         costModifier: 5,
@@ -597,6 +646,7 @@ export const DICE_MODIFIERS = {
         extraLuck: 0,
         chanceInTenThousand: 0, //1 for the lols?
         actionsOnRoll: [],
+        actionsOnEquip: [],
         // Presence is searched for in durability algorithm
     },
 
@@ -604,7 +654,7 @@ export const DICE_MODIFIERS = {
 
     contract: {
         ref: "contract", info: {name: "?DEVIL[Contract]",
-        description: "?DEVIL[*3 Roll Value]. Take ?DMG[Non-Lethal Damage] equal to half of the absolute rolled value (rounded down). If you end up on ?HEALTH[1 Health], this dice will be ?DEEPRED[destroyed] and you will be ?DEVIL[marked for death].", quip: ""},
+        description: "?DEVIL[*3 Roll Value]. Take ?DMG[Non-Lethal Damage] equal to half of the absolute rolled value (rounded down). If you end up on ?HEALTH[1 Health], this dice will be ?DEEPRED[destroyed] and you will be ?DEVIL[marked for death]."},
         material: false,
         costModifier: 0,
         valueModifier: 3,
@@ -619,11 +669,12 @@ export const DICE_MODIFIERS = {
                 () => runAction_editDiceTurns(accessDiceReg(), 0), // Marks dice to be broken
                 () => runAction_effect(accessCurrentTurnChar(), "t_death_mark", {name: "Broken Contract", hidden: true}, {strRegs: {damageMessage: "$name didn't read the ?DEVIL[terms and conditions]."}}, 1, false)
         ],
+        actionsOnEquip: [],
     },
 
     counterfeit: {
         ref: "counterfeit", info: {name: "?BROWN[Counterfeit]",
-        description: "Cheaper. ?TURN[-1 Durability].", quip: ""},
+        description: "Cheaper. ?TURN[-1 Durability]."},
         material: false,
         costModifier: 0.4,
         valueModifier: 1,
@@ -631,11 +682,12 @@ export const DICE_MODIFIERS = {
         extraLuck: 0,
         chanceInTenThousand: 300,
         actionsOnRoll: [],
+        actionsOnEquip: [],
     },
 
     evil: {
         ref: "evil", info: {name: "?EVIL[Evil]",
-        description: "?EVIL[*-1 Roll Value]. ?TURN[+1 Durability].", quip: ""},
+        description: "?EVIL[*-1 Roll Value]. ?TURN[+1 Durability]."},
         material: false,
         costModifier: 0.8,
         valueModifier: -1,
@@ -643,27 +695,30 @@ export const DICE_MODIFIERS = {
         extraLuck: 0,
         chanceInTenThousand: 66,
         actionsOnRoll: [],
+        actionsOnEquip: [],
     },
 
     foil: {
         ref: "foil", info: {name: "?MOVE[Foil]",
-        description: "?MOVE[+1 Turn Movement] (added after multiplicative effects).", quip: ""},
+        description: "?MOVE[+1 Turn Movement] whilst equipped."},
         material: false,
-        costModifier: 1.3,
+        costModifier: 1.2,
         valueModifier: 1,
         extraTurnsLeft: 0,
         extraLuck: 0,
         chanceInTenThousand: 120,
         actionsOnRoll: [
             () => runAction_sound("foil", 0.8, randomNumberRange(0.8, 1.2)),
-            () => runAction_loadReg_movementsRemainingUpdate(1, false), // second param prevents movement trigger
-            () => runAction_loadReg_diceRolledValue(accessDiceRollValueReg() + 1, "#87c9d4"), // Bug: currently doesn't properly work with tungsten dice first roll.
+            //() => runAction_loadReg_movementsRemainingUpdate(1, false), // second param prevents movement trigger
+            () => runAction_loadReg_diceRolledValue(accessDiceRollValueReg(), "#87c9d4"),
         ],
+        // Previously did some finnicky stuff, now just adds movement after in computeEffectiveValue_movement
+        actionsOnEquip: [],
     },
 
     gilded: {
         ref: "gilded", info: {name: "?GOLDEN[Gilded]",
-        description: "Obtain ?MONEY[Money] equal to twice the rolled value.", quip: ""},
+        description: "Obtain ?MONEY[Money] equal to twice the rolled value."},
         material: false,
         costModifier: 1.5,
         valueModifier: 1,
@@ -673,12 +728,13 @@ export const DICE_MODIFIERS = {
         actionsOnRoll: [
             () => runAction_sound("money", 1, 1.1),
             () => runAction_money(accessCurrentTurnChar(), accessDiceRollValueReg() * 2),
-        ]
+        ],
+        actionsOnEquip: [],
     },
 
     heirloom: {
         ref: "heirloom", info: {name: "?HEIRLOOM[Heirloom]",
-        description: "?TURN[-1 Durability]. Durability decrements on ?DEEPRED[Death] instead of on ?TURN[Turn End].", quip: ""},
+        description: "?TURN[-1 Durability]. Durability decrements on ?DEEPRED[Death] instead of on ?TURN[Turn End]."},
         material: false,
         costModifier: 4,
         valueModifier: 1,
@@ -686,11 +742,28 @@ export const DICE_MODIFIERS = {
         extraLuck: 0,
         chanceInTenThousand: 8,
         actionsOnRoll: [],
+        actionsOnEquip: [],
+    },
+
+    holographic: {
+        ref: "holographic", info: {name: "?HOLO[Holographic]",
+        description: "?MOVEMULT[+0.2 Movement Multiplier] on roll."},
+        material: false,
+        costModifier: 1.5,
+        valueModifier: 1,
+        extraTurnsLeft: 0,
+        extraLuck: 0,
+        chanceInTenThousand: 80,
+        actionsOnRoll: [
+            () => runAction_sound("holographic", 0.5, randomNumberRange(1.6, 1.9)),
+            () => runAction_loadReg_movementMultiplierUpdate(0.2),
+        ],
+        actionsOnEquip: [],
     },
 
     loaded: {
         ref: "loaded", info: {name: "?TURN[Loaded]",
-        description: "?LUCK[+2 Luck]. ?TURN[-1 Durability].", quip: ""},
+        description: "?LUCK[+2 Luck]. ?TURN[-1 Durability]."},
         material: false,
         costModifier: 1.6,
         valueModifier: 1,
@@ -698,11 +771,12 @@ export const DICE_MODIFIERS = {
         extraLuck: 2,
         chanceInTenThousand: 75,
         actionsOnRoll: [],
+        actionsOnEquip: [],
     },
 
     lucky: {
         ref: "lucky", info: {name: "?LUCK[Lucky]",
-        description: "?LUCK[+1 Luck].", quip: ""},
+        description: "?LUCK[+1 Luck]."},
         material: false,
         costModifier: 1.2,
         valueModifier: 1,
@@ -710,11 +784,26 @@ export const DICE_MODIFIERS = {
         extraLuck: 1,
         chanceInTenThousand: 177,
         actionsOnRoll: [],
+        actionsOnEquip: [],
+    },
+
+    negative: {
+        ref: "negative", info: {name: "?WHITE[Negative]",
+        description: "?ORANGE[+1 Dice Limit] whilst equipped."},
+        material: false,
+        costModifier: 1.5,
+        valueModifier: 1,
+        extraTurnsLeft: 0,
+        extraLuck: 0,
+        chanceInTenThousand: 60,
+        actionsOnRoll: [],
+        actionsOnEquip: [],
+        // Effect is computed in computeEffectiveValue_diceEquippedLimit
     },
 
     polychrome: {
         ref: "polychrome", info: {name: "?RAINBOW[Polychrome]",
-        description: "?RAINBOW[*1.5 Roll Value].", quip: ""},
+        description: "?RAINBOW[*1.5 Roll Value]."},
         material: false,
         costModifier: 2,
         valueModifier: 1.5,
@@ -724,23 +813,55 @@ export const DICE_MODIFIERS = {
         actionsOnRoll: [
             () => runAction_sound("polychrome", 0.8, randomNumberRange(1.3, 1.6)),
         ],
+        actionsOnEquip: [],
     },
         
     refined: {
         ref: "refined", info: {name: "?SPAWN[Refined]",
-        description: "?TURN[+2 Durability].", quip: ""},
+        description: "?TURN[+2 Durability]."},
         material: false,
-        costModifier: 1.2,
+        costModifier: 1.4,
         valueModifier: 1,
         extraTurnsLeft: 2,
         extraLuck: 0,
-        chanceInTenThousand: 250,
+        chanceInTenThousand: 360,
         actionsOnRoll: [],
+        actionsOnEquip: [],
+    },
+
+    sacred: {
+        ref: "sacred", info: {name: "?BLESS[Sacred]",
+        description: "?TURN[+1 Durability]. ?LUCK[+1 Luck]. When this Dice is equipped, pull a ?BLESS[Blessing Card]."},
+        material: false,
+        costModifier: 3.5,
+        valueModifier: 1,
+        extraTurnsLeft: 1,
+        extraLuck: 1,
+        chanceInTenThousand: 35,
+        actionsOnRoll: [],
+        actionsOnEquip: [
+            () => runAction_card("blessing"),
+            () => runAction_waitSeconds(0.2),
+        ],
+    },
+
+    sturdy: {
+        ref: "sturdy", info: {name: "?BLUE[Sturdy]",
+        description: "?CHANCE[30% Chance] to not lose ?TURN[Durability] on each roll."},
+        material: false,
+        costModifier: 2,
+        valueModifier: 1,
+        extraTurnsLeft: 0,
+        extraLuck: 0,
+        chanceInTenThousand: 220,
+        actionsOnRoll: [],
+        actionsOnEquip: [],
+        // Logic is handled in the Dice Roll Component
     },
 
     unbalanced: {
         ref: "unbalanced", info: {name: "?GRAY[Unbalanced]",
-        description: "?GRAY[-1 Luck].", quip: ""},
+        description: "?GRAY[-1 Luck]."},
         material: false,
         costModifier: 0.6,
         valueModifier: 1,
@@ -748,9 +869,43 @@ export const DICE_MODIFIERS = {
         extraLuck: -1,
         chanceInTenThousand: 400,
         actionsOnRoll: [],
+        actionsOnEquip: [],
+    },
+
+    unstable: {
+        ref: "unstable", info: {name: "?CHAOS[Unstable]",
+        description: "Increase ?NRANGE[Variance Factor] by half of the absolute rolled value (rounded down)."},
+        material: false,
+        costModifier: 0.75,
+        valueModifier: 1,
+        extraTurnsLeft: 0,
+        extraLuck: 0,
+        chanceInTenThousand: 111,
+        actionsOnRoll: [
+            () => runAction_varianceFactor(accessCurrentTurnChar(), Math.floor(Math.abs(accessDiceRollValueReg()) / 2)),
+            () => runAction_sound("mult", 0.5, 2),
+        ],
+        actionsOnEquip: [],
     },
 
     // MATERIALS - SPECIAL EFFECTS THAT CANNOT STACK
+
+    cosmic: {
+        ref: "cosmic", info: {name: "?COSMIC[COSMIC]",
+        description: "Adds 1/4 of the rolled value to the ?MOVEMULT[Movement Multiplier].",
+        quip: "Doesn't look safe to touch..."},
+        material: true,
+        costModifier: 10,
+        valueModifier: 1,
+        extraTurnsLeft: 0,
+        extraLuck: 0,
+        chanceInTenThousand: 5,
+        actionsOnRoll: [
+            () => runAction_sound("cosmic", 0.25, randomNumberRange(1.8, 2.1)),
+            () => runAction_loadReg_movementMultiplierUpdate(accessDiceRollValueReg() / 4),
+        ],
+        actionsOnEquip: [],
+    },
 
     fragmented: {
         ref: "fragmented", info: {name: "?LIME[Fragmented]",
@@ -762,7 +917,8 @@ export const DICE_MODIFIERS = {
         extraTurnsLeft: 0,
         extraLuck: 0,
         chanceInTenThousand: 120,
-        actionsOnRoll: []
+        actionsOnRoll: [],
+        actionsOnEquip: [],
     },
 
     glass: {
@@ -786,7 +942,22 @@ export const DICE_MODIFIERS = {
                 () => runAction_alert("Shattered!", {cols: ['#73f3d3', '#f4fffe', '#afffeb'], dir: 50}, false),
             // FALSE v
                 () => runAction_sound("glasshit", 1, randomNumberRange(1, 1.3)),
-        ]
+        ],
+        actionsOnEquip: [],
+    },
+
+    limitless: {
+        ref: "limitless", info: {name: "?BRIGHT[L] ?DANCE[I] ?BRIGHT[M] ?DANCE[I] ?BRIGHT[T] ?DANCE[L] ?BRIGHT[E] ?DANCE[S] ?BRIGHT[S]",
+        description: "Sets ?LUCK[Luck] to 0. If the rolled value is greater than the average of the Dice's values, ?DANCE[roll the Dice again]. Adds up rolls without any extra ?TURN[Durability] usage.",
+        quip: "Spinning... spinning..."},
+        material: true,
+        costModifier: 5,
+        valueModifier: 1,
+        extraTurnsLeft: 0,
+        extraLuck: 0,
+        chanceInTenThousand: 4,
+        actionsOnRoll: [],
+        actionsOnEquip: [],
     },
 
     tungsten: {
@@ -808,7 +979,8 @@ export const DICE_MODIFIERS = {
                 () => runAction_editDiceValues(accessDiceReg(), [Math.round((accessDiceRollValueReg()) / computeEffectiveValue_diceValueModifier(accessDiceReg(), accessCurrentTurnChar()))]),
                 () => runAction_loadReg_diceRolledValue(accessDiceRollValueReg(), "#949494"), // Don't change value, just colour
                 () => runAction_alert("Dropped!", {cols: ['#666666', '#f0f0f0', '#aaaaaa'], dir: 10}, false),
-        ]
+        ],
+        actionsOnEquip: [],
     },
 
 } satisfies Record<string, DiceModifier>

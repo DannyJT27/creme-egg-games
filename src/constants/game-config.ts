@@ -22,6 +22,7 @@ export const STARTING_MONEY = 20
 // Gameplay Settings
 export const DICE_DEFAULT_DURABILITY = 3
 export const MAX_CHARACTERS = 12 // Prevents bots from being spawned if this limit is reached
+export const MAX_DICE_EQUIPPED = 6 // Includes base D6
 export const IMMORTAL_MOVEMENT_CAP = 25 // The limit on how much movement can be achieved with Immortality active
 export const VOICE_RULE_DEFAULT_DURATION = 3
 export const NON_GLOBAL_EVENT_WEIGHT_MODIFIER = 5 // How much more likely non-global events are to occur due to being location limited
@@ -31,10 +32,13 @@ export const DECK_CARD_MINIMUM = 40 // Minimum number of cards needed to be pres
 export const DECK_RANK_TOTAL_MINIMUM = 60 // Minimum total rank of cards in the deck.
 
 // Game Ver
-export const GAME_VERSION = 'v1.1.1';
+export const GAME_VERSION = 'v1.1.2';
 
 // Debug Settings
-export const GAMEMASTER_REF = "danny"
-export const DISCORD_DM_ONLY_GM = true
-export const SKIP_MENU_INTRO = true
-export const START_MUSIC_VOLUME = 20
+
+// Flip this to True to disable all debug configs
+const REALGAME = false
+export const GAMEMASTER_REF = "danny"                   /* Debug values below vvv */
+export const DISCORD_DM_ONLY_GM = !REALGAME &&          /**/ true
+export const SKIP_MENU_INTRO = !REALGAME &&             /**/ true
+export const START_MUSIC_VOLUME = REALGAME ? 100 :      /**/ 20

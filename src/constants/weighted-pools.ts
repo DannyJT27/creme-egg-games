@@ -133,6 +133,7 @@ export const itemPool_spectralCards: WeightedItem<string>[] = [
     {item: "cryptid",       w: 2}, // This needs to be low to prevent spamming cryptid on spectral packs for infinite dice
     {item: "deja_vu",       w: 4},
     {item: "hex",           w: 16},
+    {item: "ectoplasm",     w: 14},
     {item: "immolate",      w: 30},
     {item: "sigil",         w: 9},
     {item: "talisman",      w: 18},
@@ -142,15 +143,15 @@ export const itemPool_spectralCards: WeightedItem<string>[] = [
 export const itemPool_tarotCards: WeightedItem<string>[] = [
     {item: "the_emperor",   w: 7}, // Lower to avoid repeats
     {item: "judgement",     w: 20},
+    {item: "justice",       w: 13},
     {item: "the_moon",      w: 16},
     {item: "the_star",      w: 16},
     {item: "the_sun",       w: 16},
+    {item: "the_tower",     w: 11},
     {item: "the_world",     w: 16},
     {item: "hanged_man",    w: 15},
-    {item: "justice",       w: 12},
     {item: "strength",      w: 14},
     {item: "temperance",    w: 7},
-    {item: "the_tower",     w: 9},
     {item: "death",         w: 6},
     {item: "hermit",        w: 4},
     {item: "the_fool",      w: 3},
@@ -176,8 +177,7 @@ export const itemPool_terrariaPotions: WeightedItem<string>[] = [
 // These have more details than just the effect ref due to many effect types being defined by their reg values
 export const effectPool_positive: WeightedItem<{ref: string, typeOv: StatusEffectTypeOverrides, regOv: RegisterValues,}>[] = [
     {item: {ref: "dangersense", typeOv: {}, regOv: {}},                                                     w: 35},
-    {item: {ref: "groundwork", typeOv: {}, regOv: {}},                                                      w: 25},
-    //{item: {ref: "immortality", typeOv: {}, regOv: {}},                                                     w: 2}, // OP to get multiple turns of
+    {item: {ref: "groundwork", typeOv: {}, regOv: {}},                                                      w: 6},
     {item: {ref: "modulus", typeOv: {}, regOv: {}},                                                         w: 15},
     {item: {ref: "parry", typeOv: {}, regOv: {}},                                                           w: 8},
     {item: {ref: "t_block_next_damage", typeOv: {}, regOv: {}},                                             w: 30},
@@ -190,7 +190,8 @@ export const effectPool_positive: WeightedItem<{ref: string, typeOv: StatusEffec
     {item: {ref: "t_heal_fixed_on_turn_start_and_end", typeOv: {}, regOv: {}},                              w: 15},
     {item: {ref: "t_luck_increase", typeOv: {}, regOv: {}},                                                 w: 10},
     {item: {ref: "t_movement_increase_flat", typeOv: {name: "Velocity"}, regOv: {numRegs: {increase: 3}}},  w: 8},
-    {item: {ref: "t_movement_increase_modifier", typeOv: {}, regOv: {}},                                    w: 25},
+    {item: {ref: "t_movement_multiplier_increase_flat", typeOv: {name: "Movement Mult"}, regOv: {}},        w: 12},
+    {item: {ref: "t_movement_increase_modifier", typeOv: {}, regOv: {numRegs: {percentIncrease: 0.3}}},     w: 4},
     {item: {ref: "t_luck_increase", typeOv: {}, regOv: {}},                                                 w: 10},
 ]
 

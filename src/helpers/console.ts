@@ -2,7 +2,7 @@
 
 import { get } from "svelte/store"
 import { actionQueue, awaitingDiceButton, characterInputOnTurn, characterList, choiceList, choicePrompt, currentlyExecutingActions, debugModeActionQueue, debugModeNextAction, globalStatusEffects, lastChoiceSelectionIndex, minigameTotalResults, musicVolumeModifier, runningMinigame, runTransitionOverlay, showingInventory, tileChoiceId, tileIdsToChoose } from "../store/store"
-import { runAction_card, runAction_choiceTile, runAction_damage, runAction_editCharacterItemList, runAction_ifElse_condition, runAction_job, runAction_loadReg_newDice, runAction_loadReg_newItem, runAction_message, runAction_money, runAction_printToConsole, runAction_teleport } from "./actions"
+import { runAction_card, runAction_choiceTile, runAction_damage, runAction_editCharacterItemList, runAction_ifElse_condition, runAction_job, runAction_loadReg_newDice, runAction_loadReg_newItem, runAction_message, runAction_money, runAction_printToConsole, runAction_sound, runAction_teleport } from "./actions"
 import { getCharAllEffects, getCharFromId, getCharFromRef, getCurrentTurnCharObj, isUniqueItemPresent } from "./char-utils"
 import { queue } from "./store-queue-utils"
 import { clearAllOverlays } from "./action-utils/action-utils"
@@ -188,6 +188,15 @@ export function registerConsoleCommands() {
         return "Successfully saved as " + fileName + ".json"
     }
 
+    window.sound = (sfx: string, vol: number = 1, rate: number = 1) => {
+        if(!allowCommandToRun()) return "Command aborted."
+        queue(actionQueue, [
+            () => runAction_sound(sfx, vol, rate),
+        ])
+        characterInputOnTurn.set(true)
+        return ("Queuing Sound.")
+    }
+
     window.tileChoiceRNG = () => {
         if(get(tileIdsToChoose).length == 0) return "Tile Choice is not currently active."
         const tileId = randomSingleElementFromBalancedList(get(tileIdsToChoose))
@@ -357,6 +366,7 @@ declare global {
         htmlColours: () => void
         minigameScoreUpdate: (amount: number, targetRef?: string | number) => void
         saveGame: (fileName: string) => void
+        sound: (sfx: string, vol?: number, rate?: number) => void
         tileChoiceRNG: () => void
         tp: () => void
         viewActionQueue: () => void

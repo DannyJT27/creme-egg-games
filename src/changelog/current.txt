@@ -1,3 +1,210 @@
+/// VERSION 1.1.2 --- 19/12/2026 --- Movement Reduction Phase 2: Movement Multiplier, Dice Limit, and more Modifiers ///
+
+    Dice Limit:
+    - The playtest revealed the insane potential of "Dice spam", involving buying out every Dice in the store and using them all at once.
+        - This resulted in Turns with 100+ movement repeatedly, which is fine for the larger map, but this makes "dead Turns" incredibly worse.
+        - The solution is to fine tune the overall potential: far less movement (this patch) and a much smaller map (upcoming)
+        - This means players are closer to each other throughout, making damage items more worth
+        - Also helps with keeping things more competitive.
+    - The first step towards this movement decrease is a limit on the number of equipped Dice.
+    - Base limit for dice equipped is now 6, which includes the Eternal D6. There will be means of increasing this limit.
+    - Upon trying to equip more than this limit, a message will be given to state the failed attempt.
+        - This required the following changes:
+            -- Use conditions for Dice Equipping based on if the limit is reached.
+            -- Messages have been moved to inside the 'editCharacterDiceList' action.
+        - These changes have been made to the following elements involving Dice equipping:
+            -- Items: 
+                -- 'Ankh', 'dice_random', 'Cubic Silhouette', 'Heirloom Shards', 'Mystery Dice Pouch', 'Snake Eyes', 'The Soul'.
+            -- Cards:
+                -- 'Nat 1', 'No pain, no gain', 'Sinister Gift'
+
+    Dice Viewing:
+    - Many players asked to view their dice midgame without rolling, which was not possible.
+    - Now it is, through a second menu within the inventory 'Inventory.svelte'.
+        - (previously 'InventoryItems.svelte', renamed for consistency)
+    - Includes a previously undetected bug with type references in 'generateDiceItemFrame()' being fixed 
+
+    Movement Multiplier:
+    - Beforehand, movement was way too OP with stacked %-based multipliers building off each other.
+    - This is a complete rework of %-based movement, with most sources now giving this instead.
+    - Acts as a +mult type exponent that decays the effects of stacking movement multipliers through making it linear.
+    - Builds up as Dice roll just like base Turn Movement.
+        - Component has been modified to display this better.
+    - After effects are applied, Turn Movement and Movement Multiplier are multiplied together.
+    - Limits and *-1 effects are applied after the final product is deduced, now being shown in seperate alerts.
+
+    Dice Modifiers - Changes and Additions:
+    - New material modifier 'Cosmic':
+        - Adds 1/5 of the rolled value to Dice Mult
+        - Awesome ass visual effect
+
+    - New modifier 'Holographic':
+        - Adds a fixed 0.2 Dice Mult on roll
+
+    - New material modifier 'Limitless':
+        - Makes the Dice roll again if it rolls a number higher than its expected value.
+
+    - New modifier 'Negative':
+        - Increases Dice Equipped Limit by 1 whilst equipped.
+        - Effectively doesn't take up a dice slot, similar to Balatro negative jokers.
+        - Applies negative colouring to the Dice.
+
+    - New modifier 'Sacred':
+        - Adds +1 Durability and +1 Luck.
+        - Also gives a Blessing Card upon being equipped.
+
+    - New modifier 'Sturdy':
+        - Give Dice a 30% chance to not lose durability on each roll
+            -- Common but decently expensive
+            -- Should help counteract the overall durability nerf
+
+    - New modifier 'Unstable':
+        - Increases Variance Factor by half the rolled value.
+            -- Playtests didn't really have enough increase of this, so I'm adding it where-ever possible
+
+    - Changes to 'Foil':
+        - Reduced Price Multiplier (x1.3 -> x1.2)
+        - Tweaked logic to now just apply a +1 Turn Movement effect like a regular Status Effect whilst equipped.
+            -- This approach is far more compatible with other modifiers and less buggy.
+
+    - Changes to 'Refined':
+        - Increased weight (250 -> 360)
+            -- Should help counteract the overall durability nerf
+
+    Status Effect Changes for Movement Multiplier:
+    - 'Groundwork':
+        - Reduced Weight in the Positive Effect pool (25 -> 6)
+        - Decreased odds of Movement consumption (75% -> 66%)
+            -- This is a pretty huge buff, mainly to counteract the movement nerf considering how rare the effect is.
+    - Reduced effectiveness of 't_movement_increase_modifier' in Positive Effect pool:
+        - Reduced Weight (25 -> 4)
+        - Added overrided weight value (0.2 -> 0.3)
+    - Added 't_movement_multiplier_increase_flat' in Positive Effect pool:
+
+    Item Balancing (non-corrupted values unless specified otherwise):
+    - Note: In this patch, almost all Movement-based Items were reworked around the new Movement Mult System.
+    - Items and Cards with this as their only change (with minimal change to equivalent movement bonus) will not be detailed:
+        - Blessing Cards: Agility Charm, Huss Huss Huss.
+        - Common: High Octane Stimulants.
+        - Uncommon: DS Lite, Roller Skates, Swiftness Potion.
+        - Rare: Spinel Tonic, White Monster 6-Pack.
+        - Epic: Growth Nectar.
+        - Legendary: The Creme Egg, 2023 Porsche 911 GT3 RS.
+
+    Now for the rest of Item Balancing:
+    - Common:
+        - 'Sand': Less sell value.
+            -- Reduced Cost ($1 -> $0.2)
+                -- Not a Shop Item, so all this does is lower its sell value.
+                -- Players sold sand for extra cash, which is now much easier with a Shop every Turn.
+
+    - Uncommon:
+        - 'Flipped Card': Changed weird-suit effect.
+            -- Replaced +Turn Movement with a Random Status Effect.
+            -- Duration scales with absolute card rank.
+
+        - 'Prayer Beads': Lowered potential.
+            -- Reduced cap on Turn Movement (15 -> 8)
+
+        - 'Snake Eyes': Lowered RNG range due to limit
+            -- Changed dice count reg RNG (2-15, -3L -> 2-5, -1L)
+                -- No point in a number above 5 when the base limit is 5.
+
+        - 'Sharpness II': Underperformed
+            -- Reduced Cost ($24 -> $15)
+            -- Fixed description to be consistent with game logic (during Turn)
+
+    - Rare:
+        - 'Justice': Effect isn't that visible.
+            -- Reduced Cost ($32 -> $21)
+            -- Reduced Rarity (Rare -> Uncommon)
+            -- Reduced Weighting (0.9 -> 0.6)
+            -- Increased Weighting in Tarot Card pool (12 -> 13)
+
+        - 'Modulus': bot usage prevention
+            -- Can no longer be used by Bots since it messes up their targetting logic
+
+        - 'Mystery Dice Pouch': Accessibility was not raised with respect to the nerf
+            -- Reduced Cost ($40 -> $20)
+            -- Increased Weight (1.0 -> 1.1)
+
+        - 'The Tower': Effect isn't that visible.
+            -- Reduced Cost ($30 -> $20)
+            -- Reduced Rarity (Rare -> Uncommon)
+            -- Reduced Weighting (0.8 -> 0.5)
+            -- Increased Weighting in Tarot Card pool (9 -> 11)
+
+    - Epic:
+        - 'Bed': increased accessibility
+            -- Reduced Cost ($64 -> $32)
+            -- Increased Weight (1.0 -> 1.1)
+            -- No longer a Unique Item.
+                -- In theory this doesn't have consequences...
+        
+        - 'ebay': Adjusted based on shop change
+            -- Increased Cost ($19.99 -> $39.99)
+            -- Increased Dice Frequency (0.1 -> 0.3)
+            -- Changed description for consistency.
+    
+    - Legendary:
+        - 'Benthic Bloom': Tweaked for upcoming Item Limit:
+            -- Reduced Cost ($175 -> $75)
+
+        - 'Hone': Turns out quadrupling was way too busted...
+            -- Reduced multiplier of odds (4x -> 2x)
+                -- This reverts the buff from before, but now there are more modifiers anyway, so technically it's more powerful still.
+
+        - 'Sharpness V': Underperformed
+            -- Reduced Rarity (Legendary -> Epic)
+            -- Reduced Cost ($48 -> $30)
+            -- Fixed description to be consistent with game logic (during Turn)
+
+    Other new content:
+    - Dice (3):
+        - Charged D4, Charged D8, Sugar Cube
+    - Items (4):
+        - Rare: Ectoplasm, 
+        - Epic: Enchanting Table,
+        - Legendary: Antimatter, Unbreaking III,
+
+    Tweaks and Bug Fixes:
+    - Increased odds of a Landmine spawning on each 'Minefield Tile' (15% -> 30%)
+    - 'Nat 1' Cataclysm Card now applies the new 'Negative' modifier to the given dice to ensure all players get it.
+    - 'The Blind Tourney' Cataclysm Card can no longer be doubled due to inconsistent stacking.
+    - 'Malevolent Shrine' Cataclysm Card can no longer be doubled since it assumes the player who pulled it dies.
+    - Reduced weight of 'Malevolent Shrine' Cataclysm Card (0.6 -> 0.2)
+    - 'Scavenger' Curse Card can no longer be doubled to prevent bots from being spammed.
+    - 'London' Curse Card was WIP last patch with some code being accidentally pushed early. Commented out for now.
+    - Updated Shop Item Purchase sound.
+    - 'ira ferox' Tile was actually giving money instead of taking it, which is now fixed.
+    - 'anima venans' Tile now only gives the Bot summoned 1 dice instead of 2 to account for movement rework.
+    - Fixed the dimension 'overworldReturnTile' not being saved, turns out it was previously setting the tile AFTER tp'ing.
+    - Updated base regs of Voucher Effects so that backup values are more consistent with new Item values.
+    - 'Countdown Numbers' Solo Minigame now actually gives 10 points instead of 1 since that's what Jimmy Karr says.
+    - 'Dietosis' Dice had the wrong ref this whole time????
+    - 'D2' and 'Coin' had different descriptions despite being identical. 'D2' description has been changed accordingly.
+
+    Changelog Redo (in seperate commit):
+    - Split patches by the major release they are linked to.
+    - Previous major releases are stashed in 'history' folder.
+    - This is to avoid a future where all changes are crammed into one long file.
+
+    Backend:
+    - Movements Remaining is now reset every turn. This stops it from being carried over when a bug occurs (since that would now break).
+        - In an ideal scenario this has made no change since it only prevents a bug from when another bug occurs.
+    - Massive split up of computeEffectiveValue_movement to account for Movement Multiplier changes
+    - Gameloop now checks for whether a Turn Cycle Minigame has been played for Turn Shops using the minigame history.
+        - Previous system would bug out and give Shops early if Bots are in play.
+    - Removed loads of blank quips 'quip: ""' in Dice Modifiers, fixing description box code to work without it.
+    - 'editCharacterDiceList' parameter 'silent' is now false by default (silent: boolean = true -> silent: boolean = false).
+    - Added 'REALGAME' flag to disable all debug content without needing to change every individual constant.
+    - Moved Item Rarity Colours to 'items.ts' for more accessibility.
+        - Note that HTML Tag Colours does NOT follow this change, using its own slightly different colour scheme.
+    - Moved Dice Rarity assignment logic to a helper file so that it can be accessed elsewhere.
+        - "dice_random" now uses this to change the alert colour based on the equipped dice. Also now shows the Dice equipped.
+    - Removed glitchy animation frames in Event Cards.
+
+
 /// VERSION 1.1.1 --- 17/12/2026 --- Corruption RNG for Dice + some new content and fixes ///
 
     Corruption Reg for Dice.

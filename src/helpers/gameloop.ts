@@ -4,7 +4,7 @@ import { PLAYER_LIST, PLAYER_TURN_CYCLES_PER_MINIGAME, TURNS_BETWEEN_SAVES } fro
 import { actionQueue, currentlyExecutingActions, characterInputOnTurn, currentCharIdTurn, rollingDiceDisplay, turnNum, turnQueue, playerTurnQueueCycleTemplate, awaitingDiceButton, globalStatusEffects, endTurnEarly, characterInItemPhase, characterList, movementsRemaining, botHasItemsToUse, showingInventory, botCloseInventoryRequest, debugModeActionQueue, debugModeNextAction, playerTurnsUntilNextMinigame, turnCycleMinigamePlayerRankings, autosavingIcon, chanceForNoHavoc } from "../store/store";
 import { MapDimension, type GameAction, type GameCharacter } from "../types/types";
 import { clearAllOverlays, waitForStoreValue, waitSeconds } from "./action-utils/action-utils";
-import { charHasEffect, charHasUsableItem, decrementTurnsOnAllEffects, filterUsableItems, fullCharListByPlacement, getCharAllEffects, getCharFromId, getCurrentTurnCharObj, isCharAlive, isCharInDimension } from "./char-utils";
+import { charHasEffect, charHasUsableItem, decrementTurnsOnAllEffects, filterUsableItems, fullCharListByPlacement, getCharAllEffects, getCharFromId, getCurrentTurnCharObj, isCharAlive, isCharInDimension, totalTurnCycleMinigamesPlayed } from "./char-utils";
 import { dequeue, putListAtFrontOfQueue, queue } from "./store-queue-utils";
 import { get } from "svelte/store";
 import { runAction_alert, runAction_card, runAction_choice, runAction_cleanseHavocEffects, runAction_deleteCharacterDiceOnZero, runAction_event, runAction_ifElse_condition, runAction_itemUse, runAction_killPlayer, runAction_loopGen_charList, runAction_message, runAction_messageNotificationSpecialActions, runAction_minigame, runAction_move, runAction_overlay, runAction_respawn, runAction_scrollToCharacter, runAction_shop, runAction_sound, runAction_transitionIn, runAction_transitionOut, runAction_turnCycleMinigameResultHandling, runAction_updateStoreValue, runAction_voiceRule, runAction_voiceRuleStrike, runAction_waitSeconds, runDynamicAction_loadReg_effectInfo, runDynamicAction_loadReg_itemInfoForPrecond, runDynamicAction_loadReg_itemUserInfo } from "./actions";
@@ -59,6 +59,7 @@ export async function runGameLoop(runFromLoadingSave: boolean) {
         // Some backend turn setup 
         endTurnEarly.set(false)
         characterInItemPhase.set(true)
+        movementsRemaining.set(0)
         clearAllOverlays()
 
         // Removal of dead bots, since they don't respawn
@@ -157,7 +158,7 @@ export async function runGameLoop(runFromLoadingSave: boolean) {
             }
 
             // If past the first Turn Cycle Minigame, open the player's shop
-            if(currentChar.player && get(turnNum) > (PLAYER_LIST.length * PLAYER_TURN_CYCLES_PER_MINIGAME))
+            if(currentChar.player && totalTurnCycleMinigamesPlayed() > 0)
                 queue(actionQueue, [
                     () => runAction_sound("bell", 0.7, randomNumberRange(1, 1.1)),
                     () => runAction_shop({

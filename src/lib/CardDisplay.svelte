@@ -25,14 +25,16 @@
     function animateIn(node: HTMLDivElement) {
         cardEl = node
         contentVisible = false // Hide content before flipping
+        canDismiss = false
 
-        gsap.timeline()
-            // Start at bottom, no content
-            .set(node, { y: '60vh', scaleX: 1, opacity: 0 })
+        // Runs synchronously before the timeline starts ticking
+        gsap.set(node, { y: '60vh', scaleX: 1, autoAlpha: 0 })
+
+        const tl = gsap.timeline()
             // Slide up with bounce
             .to(node, {
                 y: 0,
-                opacity: 1,
+                autoAlpha: 1,
                 duration: 0.5,
                 ease: 'back.out(1.8)',
                 onStart: () => playSoundEffect("whoosh_small", 0.5, 1.5)
@@ -55,13 +57,19 @@
             })
             // Brief pause before allowing click out
             .to(node, { duration: 0.3, onComplete: () => canDismiss = true })
+
+        return {
+            destroy() {
+                tl.kill()
+            }
+        }
     }
 
     function dismiss() {
         if (!canDismiss) return
+        canDismiss = false
         gsap.timeline()
-            .to(cardEl, { y: '60vh', opacity: 0, duration: 0.4, ease: 'power2.in' })
-            .then(() => canDismiss = false)
+            .to(cardEl, { y: '60vh', autoAlpha: 0, duration: 0.4, ease: 'power2.in' })
             .then(() => showCardDisplay.set(false))
     }
 </script>
@@ -108,6 +116,7 @@
         font-family: 'Comic Sans MS', 'Comic Sans', cursive;
         box-shadow: 0 12px 48px rgba(0, 0, 0, 0.5);
         transition: background 0.1s ease, border-color 0.1s ease;
+        visibility: hidden;
     }
 
     .category-label {

@@ -1,6 +1,6 @@
 // Runs game actions
 import { get, type Readable, type Writable } from "svelte/store";
-import { actionQueue, alertDisplayDetails, alertItemDisplay, awaitingChoice, botCharReg, cardDisplayReference, characterInItemPhase, characterList, characterMoveAnimation, charListLoopReg, charListReg, charReg, choiceIgnoreStupidity, choiceList, choicePrompt, currentShopConfig, damageDealtReg, destroyedTileIds, dialogueCharacterToDisplay, dialogueInstantClose, dialogueText, diceReg, diceRolledNumberOverride, diceRollValueReg, dimensionalMapSectionList, droppedItemTraps, effectOwnerReg, effectReg, endTurnEarly, feedMessages, fireTileUpdate, globalStatusEffects, itemChoice, itemListReg, itemPrecondCheckReg, itemReg, itemsToChoose, itemUserReg, lastCardPulledReg, lastChoiceSelectionIndex, mapScrollPosition, messageCharacterToDisplay, messageItemToDisplay, messageToDisplay, minigameChoices, minigameCurrentTurnChar, minigameGameChooser, minigamePlayers, minigameRoundCountOverride, minigameTotalResults, movementsRemaining, numValueReg, playerTurnQueueCycleTemplate, playingCardChoice, playingCardDeck, playingCardListLoopReg, playingCardListReg, playingCardsToChoose, proceedFromDialogue, rngRangeValueReg1, rngRangeValueReg2, runningMinigame, runTransitionOverlay, screenOverlays, shopRerolls, showCardDisplay, showingAlert, showingDialogue, showingMessage, showingShop, tileChoiceId, tileIdsToChoose, tileListLoopReg, tileListReg, tileReg, transitionOverlayDuration, trapReg, turnNum, turnQueue, turnStartEventHistory, voiceRuleExtraDuration } from "../store/store";
+import { actionQueue, alertDisplayDetails, alertItemDisplay, awaitingChoice, botCharReg, cardDisplayReference, characterInItemPhase, characterList, characterMoveAnimation, charListLoopReg, charListReg, charReg, choiceIgnoreStupidity, choiceList, choicePrompt, currentShopConfig, damageDealtReg, destroyedTileIds, dialogueCharacterToDisplay, dialogueInstantClose, dialogueText, diceReg, diceRolledNumberOverride, diceRollValueReg, dimensionalMapSectionList, droppedItemTraps, effectOwnerReg, effectReg, endTurnEarly, feedMessages, fireTileUpdate, globalStatusEffects, itemChoice, itemListReg, itemPrecondCheckReg, itemReg, itemsToChoose, itemUserReg, lastCardPulledReg, lastChoiceSelectionIndex, mapScrollPosition, messageCharacterToDisplay, messageItemToDisplay, messageToDisplay, minigameChoices, minigameCurrentTurnChar, minigameGameChooser, minigamePlayers, minigameRoundCountOverride, minigameTotalResults, movementMultiplier, movementsRemaining, numValueReg, playerTurnQueueCycleTemplate, playingCardChoice, playingCardDeck, playingCardListLoopReg, playingCardListReg, playingCardsToChoose, proceedFromDialogue, rngRangeValueReg1, rngRangeValueReg2, runningMinigame, runTransitionOverlay, screenOverlays, shopRerolls, showCardDisplay, showingAlert, showingDialogue, showingMessage, showingShop, tileChoiceId, tileIdsToChoose, tileListLoopReg, tileListReg, tileReg, transitionOverlayDuration, trapReg, turnNum, turnQueue, turnStartEventHistory, voiceRuleExtraDuration } from "../store/store";
 import { MapDimension, type ColourGradient, type Dice, type GameAction, type GameCharacter, type GameCharDisplay, type Item, type Job, type MinigameTypes, type PlayingCard, type RegisterValues, type ShopConfig, type StatusEffect, type StatusEffectTypeOverrides, type Tile, type Trap, type WeightedItem } from "../types/types";
 import { generateDiceItemFrame, getFormattedDeathMessage, ifElseActionBlockRemoval, waitForStoreValue, waitSeconds } from "./action-utils/action-utils";
 import { playSoundEffect, playSoundEffectAndWait, transitionGlobalVolume } from "./sfx-audio";
@@ -8,12 +8,12 @@ import { charHasEffect, cleanseAllLocalEffectsOnRespawn, findEffectByRef, genera
 import { getAllTilesInDimension, getCharsOnTile, getTileDimension, getTileGlobalXPos, getTileLandActions, getTilePassingActions, hideDescription, markTileAsModified } from "./map-utils";
 import { generateCorruptedNumReg, hitChance, randomMultipleElementsFromBalancedList, nrangeRngValue, randomDerangementShuffleList, randomNumberRange, randomShuffleList, randomWholeNumberRange, randomSingleElementFromBalancedList, randomSingleElementFromWeightedList } from "./rng";
 import { dequeueMultiple, emptyQueue, putListAtFrontOfQueue, queue } from "./store-queue-utils";
-import { computeEffectiveBoolean_damageBlock, computeEffectiveValue_card, computeEffectiveValue_chance, computeEffectiveValue_damage, computeEffectiveValue_heal, computeEffectiveValue_money, computeEffectiveValue_movementIndividual, computeEffectiveValue_respawnHealth, computeEffectiveValue_shopRerolls } from "./action-utils/action-value-effects";
+import { computeEffectiveBoolean_damageBlock, computeEffectiveValue_card, computeEffectiveValue_chance, computeEffectiveValue_damage, computeEffectiveValue_diceEquippedLimit, computeEffectiveValue_heal, computeEffectiveValue_money, computeEffectiveValue_movementIndividual, computeEffectiveValue_respawnHealth, computeEffectiveValue_shopRerolls } from "./action-utils/action-value-effects";
 import { STATUS_EFFECT_TYPES, type StatusEffectRef } from "../constants/status-effects";
 import { ALL_CARDS, type EventCardRef } from "../constants/cards";
 import { accessCurrentLoopChar, accessCurrentTurnChar, accessFullCharList, accessFullDimensionalMapList, accessItemReg, accessTileChoiceRegisterTile } from "./action-utils/action-register-access";
 import { chList_alive, chList_notChar, chList_notThisTurn, chListJoin_addChar, tlList_next, tlList_prev } from "./action-utils/list-filters";
-import { type DiceModifierRef, type DiceTypeRef } from "../constants/dice";
+import { DICE_MODIFIERS, type DiceModifierRef, type DiceTypeRef } from "../constants/dice";
 import { TRAP_TYPES, type TrapTypeRef } from "../constants/traps";
 import { ALL_DIAGNOSES, type DiagnosisRef } from "../constants/diagnosis";
 import { ALL_ITEMS, type ItemTypeRef } from "../constants/items";
@@ -23,7 +23,7 @@ import { getStreamlinedFullItemPoolWithRarityWeightings } from "../constants/wei
 import { ALL_JOBS, type JobRef } from "../constants/jobs";
 import { createBot, type BotCharsRef } from "../constants/characters";
 import { TILE_TYPES, type TileTypeRef } from "../constants/tiles";
-import { CARD_HISTORY_LIMIT, NON_GLOBAL_EVENT_WEIGHT_MODIFIER, VOICE_RULE_DEFAULT_DURATION } from "../constants/game-config";
+import { CARD_HISTORY_LIMIT, MAX_DICE_EQUIPPED, NON_GLOBAL_EVENT_WEIGHT_MODIFIER, VOICE_RULE_DEFAULT_DURATION } from "../constants/game-config";
 import { ALL_EVENTS, type EventRef } from "../constants/events";
 import { addMusic, removeMusic } from "./music";
 import { getPlayingCardName, playingCardsEqual } from "./play-card-utils";
@@ -665,7 +665,7 @@ export async function runAction_editCharacterDiceList(
     diceObj: Dice,
     remove: boolean = false, // adds it by default
     preventValueChanges: boolean = false, // for cases where dices need to be precisely copied
-    silent: boolean = true,
+    silent: boolean = false,
 ) {
     characterList.update(chars => {
         const char = chars.find(c => c.charId === target.charId)
@@ -673,12 +673,35 @@ export async function runAction_editCharacterDiceList(
             if(remove && !diceObj.modifiers.some(m => m === "eternal")) {
                 char.dice = char.dice.filter(d => d != diceObj)
             } else {
+                // Check dice limit
+                if(char.dice.length >= computeEffectiveValue_diceEquippedLimit(MAX_DICE_EQUIPPED, char) && !diceObj.modifiers.includes("negative")) {
+                    if(isCharsCurrentTurn(char)) putListAtFrontOfQueue(actionQueue, [
+                        () => runAction_message("You were ?ORANGE[unable to equip this Dice] due to having too many already equipped.", undefined, generateDiceItemFrame(diceObj))
+                    ])
+                    return [...chars] // Early return to not equip the dice
+                }
+
                 char.dice.push(diceObj)
-                if(!isCharsCurrentTurn(char) && !silent) queueCharNotifications(char, [{
-                    text: "You have gained a " + getFullDiceName(diceObj) + ".", 
-                    persistThroughDeath: true,
-                    itemDisplay: generateDiceItemFrame(diceObj)
-                }])
+
+                // Prio-queue on-equip effects BEFORE the messages below so that the message appears first
+                diceObj.modifiers.forEach(m => {
+                    if(DICE_MODIFIERS[m].actionsOnEquip.length > 0) putListAtFrontOfQueue(actionQueue, DICE_MODIFIERS[m].actionsOnEquip)
+                })
+
+                // Notify equipping of dice
+                if(!silent) {
+                    if(isCharsCurrentTurn(char)) {
+                        putListAtFrontOfQueue(actionQueue, [
+                            () => runAction_message("You've equipped a " + getFullDiceName(diceObj), undefined, generateDiceItemFrame(diceObj))
+                        ])
+                    } else {
+                        queueCharNotifications(char, [{
+                            text: "You have gained a " + getFullDiceName(diceObj) + ".", 
+                            persistThroughDeath: true,
+                            itemDisplay: generateDiceItemFrame(diceObj)
+                        }])
+                    }
+                }
 
                 if(!preventValueChanges) { // Special cases where dice values update upon being equipped:
                     // Magic 8 Ball - update values range to apply variance of new owner
@@ -693,8 +716,11 @@ export async function runAction_editCharacterDiceList(
                     const effectList = getCharAllEffects(char)
                     effectList.forEach(effect => {
                         if(effect.type.ref === "reborn") diceObj.turnsLeft += 5
+                        if(effect.type.ref === "t_bonus_dice_durability") diceObj.turnsLeft += effect.type.regs.numRegs?.increase ?? 0
                     })
                 }
+
+                
 
                 // Stats
                 char.stats.diceUsed += 1
@@ -863,8 +889,9 @@ export async function runAction_effectFromWeightedPoolItem_ACYCLIC(
     details: {ref: string, typeOv: StatusEffectTypeOverrides, regOv: RegisterValues},
     duration: number = 1,
     extraTurnIfAlreadyMoved: boolean = true, // Effect gains an extra turn of usage if the character gets it during/after turn movement phase
+    silent: boolean = false,
 ) {
-    await runAction_effect (target, details.ref as StatusEffectRef, details.typeOv, details.regOv, duration, extraTurnIfAlreadyMoved)
+    await runAction_effect (target, details.ref as StatusEffectRef, details.typeOv, details.regOv, duration, extraTurnIfAlreadyMoved, silent)
 }
 
 // Acyclic wrapper for use in status-effects.ts
@@ -1314,6 +1341,13 @@ export async function runAction_loadReg_itemList(
     items: Item[]
 ) {
     itemListReg.set(items)
+}
+
+// Updates the movements remaining store value and instantly queues a movement for the current turn character
+export async function runAction_loadReg_movementMultiplierUpdate(
+    addValue: number = 1,
+) {
+    movementMultiplier.update(m => Math.round(100 * (m + addValue)) / 100)
 }
 
 // Updates the movements remaining store value and instantly queues a movement for the current turn character
@@ -2001,6 +2035,8 @@ export async function runAction_teleport(
 
     // Dimension change actions - only when a set tile is given since dimensions aren't linked
     if(changingDimension) { 
+        if(getTileDimension(oldTile) === MapDimension.overworld) target.overworldReturnTile = oldTile // Save position for future reference
+
         switch (getTileDimension(newTile)) { // Dimension being entered
             case MapDimension.overworld:
                 break // Nothing. Checks related to overworldReturnTile are handled in dimension action
@@ -2027,7 +2063,7 @@ export async function runAction_teleport(
 
         switch (getTileDimension(oldTile)) { // Dimension being left
             case MapDimension.overworld:
-                target.overworldReturnTile = target.onTile // Save position for future reference
+                // Do nothing, overworldReturnTile is already saved
                 break
             case MapDimension.hell:
                 putListAtFrontOfQueue(actionQueue, [ // Cleanse dimension specific effect
@@ -2409,7 +2445,9 @@ export async function runDynamicAction_loadReg_charInfoForLoop(char: GameCharact
 export async function runDynamicAction_loadReg_tileInfo(tile: Tile) {tileReg.set(tile)}
 export async function runDynamicAction_loadReg_tileInfoForLoop(tile: Tile) {tileListLoopReg.set(tile)}
 export async function runDynamicAction_loadReg_itemInfo(item: Item) {itemReg.set(item)}
-export async function runDynamicAction_loadReg_itemInfoForPrecond(item: Item) {itemPrecondCheckReg.set(item)}
+export async function runDynamicAction_loadReg_itemInfoForPrecond(item: Item) {
+    itemPrecondCheckReg.set(item)
+}
 export async function runDynamicAction_loadReg_itemUserInfo(char: GameCharacter) {itemUserReg.set(char)}
 export async function runDynamicAction_loadReg_diceInfo(dice: Dice) {diceReg.set(dice)}
 export async function runDynamicAction_loadReg_effectInfo(effect: StatusEffect, owner?: GameCharacter) {

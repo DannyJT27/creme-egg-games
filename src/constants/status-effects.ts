@@ -79,6 +79,17 @@ export const STATUS_EFFECT_TYPES = {
         // No actions - handled in MapTile.svelte
     },
 
+    dice_cutout: {
+        ref: "dice_cutout", category: "positive", info: {name: "Dice Cut-out",
+        description: "?MOVEMULT[+$nreg_increase Movement Multiplier] per unused Dice slot."},
+        imgOverride: "dice_icon",
+        colourOverride: "#aecfa1",
+        regs: {
+            numRegs: {increase: 0.1}
+        },
+        // No actions - presence is used by computeEffectiveBoolean_movementMultiplier
+    },
+
     dimension_effects_end: {
         ref: "dimension_effects_end", category: "positive", info: {name: "?END[The End]",
         description: "?MOVE[+7 Turn Movement]. Total ?MOVE[Turn Movement] has a minimum value of 1.\nYou cannot be ?CHAOS[teleported or displaced] outside of your own ?MOVE[Turn Movement]."},
@@ -109,7 +120,7 @@ export const STATUS_EFFECT_TYPES = {
 
     groundwork: {
         ref: "groundwork", category: "positive", info: {name: "?BRIGHT[Groundwork]",
-        description: "Each Tile Movement has only a ?CHANCE[75% Chance] to consume ?MOVE[Remaining Movement].",
+        description: "Each Tile Movement has only a ?CHANCE[66% Chance] to consume ?MOVE[Remaining Movement].",
         quip: "It's only worded like this to avoid the ?CHANCE[Murphy's Law] combo."},
         unique: true,
         uniqueStacking: true,
@@ -121,14 +132,14 @@ export const STATUS_EFFECT_TYPES = {
 
     growth_nectar: {
         ref: "growth_nectar", category: "positive", info: {name: "?DEW[Growth Nectar]",
-        description: "?MOVE[+$nreg_percentIncrease% Turn Movement] per Positive Effect that you have.",
-        quip: "Bonus movement stacks linearly (e.g. 15%+15%+15% = 45% increase). Does not count ?GTURN[Global Effects]. The ?DEW[Growth Nectar] Effect DOES count."},
+        description: "?MOVEMULT[+$nreg_increase Movement Multiplier] per Positive Effect that you have.",
+        quip: "Does not count ?GTURN[Global Effects]. The ?DEW[Growth Nectar] Effect DOES count."},
         imgOverride: "plant",
         colourOverride: "#b0ea52",
         regs: {
-            numRegs: {percentIncrease: 0.15}
+            numRegs: {increase: 0.15}
         },
-        // No actions - presence is used by computeEffectiveBoolean_movement
+        // No actions - presence is used by computeEffectiveBoolean_movementMultiplier
     },
 
     i_prayer_beads: {
@@ -146,7 +157,7 @@ export const STATUS_EFFECT_TYPES = {
                 () => runAction_itemEditRegs(
                     // There should only be one since the item is unique, so we can safely use .find
                     accessCurrentTurnChar().items.find(i => i.type.ref === "prayer_beads") ?? /* Won't ever run due to previous action -> */accessCurrentTurnChar().items[0],
-                    {numRegs: {storedMovement: Math.min(15, (accessCurrentTurnChar().items.find(i => i.type.ref === "prayer_beads")?.type.regs.numRegs?.storedMovement ?? 0) + 1)}}
+                    {numRegs: {storedMovement: Math.min(8, (accessCurrentTurnChar().items.find(i => i.type.ref === "prayer_beads")?.type.regs.numRegs?.storedMovement ?? 0) + 1)}}
                 ),
             // FALSE v
                 () => runAction_printToConsole("i_prayer_beads failed to find the relevant Item and has cleansed itself.", true),
@@ -238,6 +249,16 @@ export const STATUS_EFFECT_TYPES = {
         // No actions - presence is used by computeEffectiveBoolean_damageBlock
     },
 
+    t_bonus_dice_durability: {
+        ref: "t_bonus_dice_durability", category: "positive", info: {name: "Bonus Dice Durability",
+        description: "Equipping a Dice gives it +$nreg_increase extra Durability."},
+        imgOverride: "dice_icon",
+        regs: {
+            numRegs: {increase: 1},
+        },
+        // No actions - handled in editCharacterDiceList
+    },
+
     t_cant_overtake: {
         ref: "t_cant_overtake", category: "positive", info: {name: "Big Boned",
         description: "Other characters cannot overtake you. They are blocked from moving onto the Tile you are standing on."},
@@ -275,7 +296,7 @@ export const STATUS_EFFECT_TYPES = {
 
     t_damage_inflicted_increase_flat: {
         ref: "t_damage_inflicted_increase_flat", category: "positive", info: {name: "Dealt Damage Increase",
-        description: "Increase all dealt ?DMG[Damage] to others during your turn by $nreg_damageIncrease."},
+        description: "Increase all dealt ?DMG[Damage] to others during ?TURN[your Turn] by $nreg_damageIncrease."},
         imgOverride: "sword",
         regs: {
             numRegs: {damageIncrease: 2}
@@ -285,7 +306,7 @@ export const STATUS_EFFECT_TYPES = {
 
     t_damage_inflicted_increase_modifier: {
         ref: "t_damage_inflicted_increase_flat", category: "positive", info: {name: "Dealt Damage Increase",
-        description: "Increase all dealt ?DMG[Damage] to others during your turn by $nreg_percentDamageIncrease%."},
+        description: "Increase all dealt ?DMG[Damage] to others during ?TURN[your Turn] by $nreg_percentDamageIncrease%."},
         imgOverride: "sword",
         regs: {
             numRegs: {percentDamageIncrease: 0.25}
@@ -465,6 +486,29 @@ export const STATUS_EFFECT_TYPES = {
         // No actions - handled in computeEffectiveValue_movement
     },
 
+    t_movement_multiplier_increase_flat: {
+        ref: "t_movement_multiplier_increase_flat", category: "positive", info: {name: "Increased Movement Multiplier",
+        description: "?MOVEMULT[+$nreg_increase Movement Multiplier] ?TURN[each Turn]."},
+        imgOverride: "up_arrow",
+        regs: {
+            numRegs: {increase: 0.1},
+        },
+        // No actions - handled in computeEffectiveValue_movementMultiplier
+    },
+
+    voucher_antimatter: {
+        ref: "voucher_antimatter", category: "positive", info: {name: "Antimatter",
+        description: "+$nreg_increase Dice Equipped Limit."},
+        imgOverride: "up_arrow",
+        hidden: true,
+        uncurable: true,
+        persistThroughDeath: true, // Permanent and hidden
+        regs: {
+            numRegs: {increase: 1},
+        },
+        // No actions - handled in computeEffectiveValue_diceEquippedLimit
+    },
+
     voucher_hone: {
         ref: "voucher_hone", category: "positive", info: {name: "Hone",
         description: "Doubled frequency of Dice Modifiers."},
@@ -484,7 +528,7 @@ export const STATUS_EFFECT_TYPES = {
         uncurable: true,
         persistThroughDeath: true, // Permanent and hidden
         regs: {
-            numRegs: {percentDecrease: 0.1},
+            numRegs: {percentDecrease: 0.15},
         },
         // No actions - handled in computeEffectiveValue_shopPrices
     },
@@ -497,7 +541,7 @@ export const STATUS_EFFECT_TYPES = {
         uncurable: true,
         persistThroughDeath: true, // Permanent and hidden
         regs: {
-            numRegs: {increase: 3},
+            numRegs: {increase: 2},
         },
         // No actions - handled in computeEffectiveValue_shopBonusItems
     },
@@ -510,7 +554,7 @@ export const STATUS_EFFECT_TYPES = {
         uncurable: true,
         persistThroughDeath: true, // Permanent and hidden
         regs: {
-            numRegs: {increase: 2},
+            numRegs: {increase: 1},
         },
         // No actions - handled in computeEffectiveValue_shopRerolls
     },

@@ -16,7 +16,7 @@
     import AlertDisplay from './AlertDisplay.svelte';
     import DiceRollDisplay from './DiceTurnRollDisplay.svelte';
     import TileChoiceText from './TileChoiceText.svelte';
-    import InventoryItems from './InventoryItems.svelte';
+    import Inventory from './Inventory.svelte';
     import ItemChoice from './ItemChoice.svelte';
     import Killfeed from './Killfeed.svelte';
     import MinigameHandler from './MinigameHandler.svelte';
@@ -46,7 +46,7 @@
 <RollDiceButton />
 
 <!-- Inventory -->
-<InventoryItems />
+<Inventory />
 
 <!-- Dice -->
 {#if $rollingDiceDisplay}

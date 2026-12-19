@@ -40,7 +40,7 @@
         // Actions
         runAction_money(char, 0 - effectiveCost(item.type.cost))
         runAction_editCharacterItemList(char, item)
-        runAction_sound("money", 0.6, randomNumberRange(0.8, 1.2))
+        runAction_sound("bell", 0.6, randomNumberRange(1.2, 1.6))
 
         // Stats
         char.stats.moneySpent += effectiveCost(item.type.cost)

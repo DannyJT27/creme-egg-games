@@ -31,13 +31,16 @@ const sounds: Record<string, Howl> = {
 
     // Dice
     contract:       new Howl({ src: [DIR_DICE + 'contract.ogg'] }),
+    cosmic:         new Howl({ src: [DIR_DICE + 'cosmic.ogg'] }),
     dicegone:       new Howl({ src: [DIR_DICE + 'dicegone.ogg'] }),
     dicehit:        new Howl({ src: [DIR_DICE + 'dicehit.ogg'] }),
     dicehitneg:     new Howl({ src: [DIR_DICE + 'dicehitneg.ogg'] }),
     foil:           new Howl({ src: [DIR_DICE + 'foil.ogg'] }),
     glass:          new Howl({ src: [DIR_DICE + 'glass.ogg'] }),
     glasshit:       new Howl({ src: [DIR_DICE + 'glasshit.ogg'] }),
+    holographic:    new Howl({ src: [DIR_DICE + 'holographic.ogg'] }),
     jackpot:        new Howl({ src: [DIR_DICE + 'jackpot.ogg'] }),
+    limitless:      new Howl({ src: [DIR_DICE + 'limitless.ogg'] }),
     movementfx:     new Howl({ src: [DIR_DICE + 'movementfx.ogg'] }),
     polychrome:     new Howl({ src: [DIR_DICE + 'polychrome.ogg'] }),
     roll:           new Howl({ src: [DIR_DICE + 'roll.ogg'] }),

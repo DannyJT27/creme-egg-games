@@ -765,7 +765,6 @@ export const TILE_TYPES = {
             () => runAction_effect(accessCurrentTurnChar(), "tile_reroll_dance", {}, {}, 1, false), // Indicate Dance Floor
             () => runAction_loadReg_newDice(randomSingleElementFromWeightedList(getDiceTypeStreamlinedWeightedList()), "random", 4),
             () => runAction_editCharacterDiceList(accessCurrentTurnChar(), accessDiceReg()),
-            () => runAction_message("You've equipped a " + getFullDiceName(accessDiceReg()), undefined, generateDiceItemFrame(accessDiceReg())),
         ], 
         baseRegs: {},
     },
@@ -791,7 +790,7 @@ export const TILE_TYPES = {
         colour: { cols: ['#87640b', '#957950', '#544631', '#796d2a'], dir: -11},
         info: {
             name: "Minefield Tile",
-            description: "At the start of the game, this Tile had a ?CHANCE[15% Chance] to have a ?TRAP[Landmine Trap] spawned on it.\nThe Landmine ?TRAP[Trap] deals ?DMG[50 Damage] when walked over (single-use)."
+            description: "At the start of the game, this Tile had a ?CHANCE[30% Chance] to have a ?TRAP[Landmine Trap] spawned on it.\nThe Landmine ?TRAP[Trap] deals ?DMG[50 Damage] when walked over (single-use)."
         },
         baseRegs: {},
         actionsOnLand: [],
@@ -1935,8 +1934,6 @@ export const TILE_TYPES = {
                 () => runAction_bot("something", accessCurrentTurnChar().overworldReturnTile ?? accessCurrentTurnChar().spawnTile),
                 () => runAction_loadReg_newDice("void_orb", ["eternal", "contract"], 1),
                 () => runAction_editCharacterDiceList(accessBotCharReg(), accessDiceReg(), false, false, true),
-                () => runAction_loadReg_newDice("void_orb", ["eternal", "contract"], 1),
-                () => runAction_editCharacterDiceList(accessBotCharReg(), accessDiceReg(), false, false, true),
                 () => runAction_effect(accessBotCharReg(), "bot_perishable", {}, {}, 20, false, true),
                 () => runAction_effect(accessBotCharReg(), "t_silence", {
                     name: "?LATIN[aetherius]",
@@ -2023,7 +2020,7 @@ export const TILE_TYPES = {
             () => runAction_sound("thammer_smash", 0.1, 2),
             () => runAction_sound("iraferox", 0.4, 0.6),
             () => runAction_damage(accessCurrentTurnChar(), accessCurrentTurnChar(), accessRngRangeRegisterVal(), "$name ?LATIN[shouldn't have done that].", undefined, true),
-            () => runAction_money(accessCurrentTurnChar(), accessDamageDealtReg().healthLost * 66),
+            () => runAction_money(accessCurrentTurnChar(), accessDamageDealtReg().healthLost * -66),
             () => runAction_message("You took ?DMG[" + accessDamageDealtReg().value + " Damage] and lost ?MONEY[$" + accessDamageDealtReg().healthLost * 66 + "]"),
         ],
         baseRegs: {},
@@ -2409,7 +2406,7 @@ export function tileGenerationActions(tile: Tile) : Tile {
 
     // Desert Minefield has a chance to spawn with a natural landmine
     if(tile.type.ref === "desert_minefield") {
-        if (hitChance(0.15)) {
+        if (hitChance(0.3)) {
             tile.traps.push({
                 type: TRAP_TYPES["landmine_natural"],
                 onTile: tile,

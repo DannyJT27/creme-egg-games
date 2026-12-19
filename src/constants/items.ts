@@ -1,10 +1,10 @@
 import { generateDiceItemFrame, preconditionEval, waitSeconds } from "../helpers/action-utils/action-utils"
-import { accessBotCharReg, accessCharListReg, accessChoiceRegisterIndex, accessCurrentItemOwner, accessCurrentLoopChar, accessCurrentLoopPlayingCard, accessCurrentLoopTile, accessCurrentTurnChar, accessDamageDealtReg, accessDialogueCurrentLine, accessDiceReg, accessDroppedItemsTrapList, accessFullCharList, accessItemChoiceRegisterItem, accessItemListReg, accessItemNumVals, accessItemReg, accessItemStrVals, accessLastCardPulledReg, accessMinigameResults, accessNumValueReg, accessPlayingCardChoiceReg, accessPlayingCardDeck, accessPlayingCardListReg, accessPrecondItemNumVals, accessPrecondItemStrVals, accessRngRangeRegisterVal, accessTileChoiceRegisterTile, accessTileListReg, accessTurnNum } from "../helpers/action-utils/action-register-access"
+import { accessBotCharReg, accessCharListReg, accessChoiceRegisterIndex, accessCurrentItemOwner, accessCurrentLoopChar, accessCurrentLoopPlayingCard, accessCurrentLoopTile, accessCurrentTurnChar, accessDamageDealtReg, accessDialogueCurrentLine, accessDiceReg, accessDroppedItemsTrapList, accessFullCharList, accessItemChoiceRegisterItem, accessItemListReg, accessItemNumVals, accessItemReg, accessItemStrVals, accessLastCardPulledReg, accessMinigameResults, accessNumValueReg, accessPlayingCardChoiceReg, accessPlayingCardDeck, accessPlayingCardListReg, accessPrecondItemNumVals, accessPrecondItemReg, accessPrecondItemStrVals, accessRngRangeRegisterVal, accessTileChoiceRegisterTile, accessTileListReg, accessTurnNum } from "../helpers/action-utils/action-register-access"
 import { chList_alive, chList_inDimension, chList_notChar, chList_notThisTurn, chList_players, chList_withinDist, chList_xPosGreaterThan, chListSort_furthest, chListSort_randomise, chListTemplate_aliveNearToChar, tlList_adjacent, tlList_inDimension, tlList_notTile, tlList_unlocked, tlList_withinDist, tlList_xPosGreaterThanValue, tlListJoin_addTile, tlListJoin_twoLists } from "../helpers/action-utils/list-filters"
-import { runAction_alert, runAction_card, runAction_choice, runAction_choiceItem, runAction_choiceTile, runAction_cleanseCategoryEffects, runAction_cleanseEffect, runAction_overlay, runAction_damage, runAction_editCharacterDiceList, runAction_editCharacterItemList, runAction_editDiceModifiers, runAction_editDiceValues, runAction_effect, runAction_endTurn, runAction_heal, runAction_ifElse_chance, runAction_ifElse_charHasEffect, runAction_ifElse_condition, runAction_itemCorrupt, runAction_loadReg_charList, runAction_loadReg_itemList, runAction_loadReg_newDice, runAction_loadReg_numValueReg, runAction_loadReg_rollRangeRng, runAction_loopGen_charList, runAction_loopGen_number, runAction_loopGen_tileList, runAction_maxHealth, runAction_message, runAction_money, runAction_randomItemUse_ACYCLIC, runAction_sound, runAction_teleport, runAction_trap, runAction_varianceFactor, runAction_volumeGlobal, runAction_waitSeconds, runAction_overlayRemoval, runAction_updateSpawn, runAction_job, runAction_loadReg_newItem_ACYCLIC, runAction_shop, runAction_dialogueLine, runAction_dialogueClose, runAction_bot, runAction_editDiceTurns, runAction_minigame, runAction_itemEditRegs, runAction_healthSet, runAction_trapDurabilityDecrement, runAction_event, runAction_tileTypeUpdate, runAction_tileReactivityUpdate, runAction_tileHide, runAction_loadActionsToRunInstantly, runAction_music, runAction_loadReg_tileList, runAction_playingCardReplace, runAction_loadReg_playingCardList, runAction_loopGen_playingCardList, runAction_choicePlayingCard, runAction_playingCardAdd, runAction_discordMessagePlayer, runAction_effectFromWeightedPoolItem_ACYCLIC, runAction_voiceRule, runAction_updateStoreValueNumeric, runAction_insertCharacterToNextTurn } from "../helpers/actions"
-import { botSpawnConditions, canDiceHaveModifier, charCorruptableItems, charHasEffect, filterUsableItems, getDiceTypeStreamlinedWeightedList, getDiceTypeWeightedList, getFullDiceName, isCharAlive, isCharInDimension, isCharInFirst, isCharsCurrentTurn, isItemCorruptable, isUniqueItemPresent_ACYCLIC } from "../helpers/char-utils"
+import { runAction_alert, runAction_card, runAction_choice, runAction_choiceItem, runAction_choiceTile, runAction_cleanseCategoryEffects, runAction_cleanseEffect, runAction_overlay, runAction_damage, runAction_editCharacterDiceList, runAction_editCharacterItemList, runAction_editDiceModifiers, runAction_editDiceValues, runAction_effect, runAction_endTurn, runAction_heal, runAction_ifElse_chance, runAction_ifElse_charHasEffect, runAction_ifElse_condition, runAction_itemCorrupt, runAction_loadReg_charList, runAction_loadReg_itemList, runAction_loadReg_newDice, runAction_loadReg_numValueReg, runAction_loadReg_rollRangeRng, runAction_loopGen_charList, runAction_loopGen_number, runAction_loopGen_tileList, runAction_maxHealth, runAction_message, runAction_money, runAction_randomItemUse_ACYCLIC, runAction_sound, runAction_teleport, runAction_trap, runAction_varianceFactor, runAction_volumeGlobal, runAction_waitSeconds, runAction_overlayRemoval, runAction_updateSpawn, runAction_job, runAction_loadReg_newItem_ACYCLIC, runAction_shop, runAction_dialogueLine, runAction_dialogueClose, runAction_bot, runAction_editDiceTurns, runAction_minigame, runAction_itemEditRegs, runAction_healthSet, runAction_trapDurabilityDecrement, runAction_event, runAction_tileTypeUpdate, runAction_tileReactivityUpdate, runAction_tileHide, runAction_loadActionsToRunInstantly, runAction_music, runAction_loadReg_tileList, runAction_playingCardReplace, runAction_loadReg_playingCardList, runAction_loopGen_playingCardList, runAction_choicePlayingCard, runAction_playingCardAdd, runAction_discordMessagePlayer, runAction_effectFromWeightedPoolItem_ACYCLIC, runAction_voiceRule, runAction_updateStoreValueNumeric, runAction_insertCharacterToNextTurn, runAction_dimension } from "../helpers/actions"
+import { botSpawnConditions, canDiceHaveModifier, charCanEquipDice, charCorruptableItems, charHasEffect, filterUsableItems, getDiceRarity, getDiceTypeStreamlinedWeightedList, getDiceTypeWeightedList, getFullDiceName, isCharAlive, isCharInDimension, isCharInFirst, isCharsCurrentTurn, isItemCorruptable, isUniqueItemPresent_ACYCLIC, randomDiceSelection } from "../helpers/char-utils"
 import { getTileDimension, getTileGlobalXPos, tileEuclideanDistance } from "../helpers/map-utils"
-import { hitChance, randomMultipleElementsFromBalancedList, randomItemSelectionFromWeightedPool, randomNumberRange, randomShuffleList, randomSingleItemRefFromWeightedPool_ACYCLIC, randomWholeNumberRange, randomSingleElementFromBalancedList, randomSingleElementFromWeightedList } from "../helpers/rng"
+import { hitChance, randomMultipleElementsFromBalancedList, randomItemSelectionFromWeightedPool, randomNumberRange, randomShuffleList, randomSingleItemRefFromWeightedPool_ACYCLIC, randomWholeNumberRange, randomSingleElementFromBalancedList, randomSingleElementFromWeightedList, randomModifiersOfFixedCount } from "../helpers/rng"
 import { MapDimension, type ItemRarity, type ItemType, type Precondition } from "../types/types"
 import { DICE, type DiceModifierRef, type DiceTypeRef } from "./dice"
 import { DECK_CARD_MINIMUM, DECK_RANK_TOTAL_MINIMUM, IMMORTAL_MOVEMENT_CAP } from "./game-config"
@@ -16,6 +16,13 @@ import { generateNewPlayingCard, getDeckSize, getLowestTotalCardRanks, getNumber
 import { minigamePoolGenFromHistory } from "../helpers/minigame-utils"
 import { playerTurnsUntilNextMinigame } from "../store/store"
 
+export const ITEM_RARITY_COLOURS: Record<string, string> = {
+    common: '#888888',
+    uncommon: '#44aa44',
+    rare: '#4488ff',
+    epic: '#9944cc',
+    legendary: '#cc2222',
+}
 // Guaranteed preconditions
 const NO_COND : Precondition = () => preconditionEval(true)
 const CANNOT_USE : Precondition = () => preconditionEval(false)
@@ -71,7 +78,7 @@ export const ALL_ITEMS = {
 
             //() => runAction_card("curse", true, true, [], "scavenger"),
 
-            //() => runAction_dimension(accessCurrentItemOwner(), MapDimension.super_hell),
+            () => runAction_dimension(accessCurrentItemOwner(), MapDimension.super_hell),
 
             //() => runAction_event("amazon"),
 
@@ -79,7 +86,9 @@ export const ALL_ITEMS = {
 
             //() => runAction_updateStoreValue(playEndingCutsceneForCharacter, accessCurrentTurnChar()), // Triggers ending sequence
 
-            () => runAction_minigame([accessCurrentItemOwner()], accessCurrentItemOwner(), "solo", undefined, minigamePoolGenFromHistory("solo")),
+            //() => runAction_minigame([accessCurrentItemOwner()], accessCurrentItemOwner(), "solo", undefined, minigamePoolGenFromHistory("solo")),
+
+            //() => runAction_effect(accessCurrentItemOwner(), "directionally_challenged", {}, {numRegs: {divisor: 1}}, -1),
         ],
     },
 
@@ -154,13 +163,27 @@ export const ALL_ITEMS = {
         unique: false,
         regs: {},
         numRegRngs: {}, // This prevents dice from being corrupted, which is ok. Don't really want to bother with that.
-        useCondition: NO_COND,
+        useCondition: () => preconditionEval(
+            charCanEquipDice(accessCurrentItemOwner()) ||
+            (accessPrecondItemReg().diceRef ?? accessCurrentItemOwner().dice[0]).modifiers.includes("negative") // Negative dice can be used no matter what
+        ),
         startDurability: 1, // Item is consumed upon equipping the dice
         actionsOnUse: [
-            // Will always have a .diceRef, but TS can't detect that, hence the default D6 'just in case'
-            () => runAction_editCharacterDiceList(accessCurrentItemOwner(), accessItemReg().diceRef ?? {type: DICE["d6"],values: [1, 2, 3, 4, 5, 6],turnsLeft: -1,modifiers: []}),
             () => runAction_sound("movementfx", 0.5, 1.5),
-            () => runAction_alert("Dice equipped!"),
+            () => runAction_alert(
+                "Dice equipped!",
+                {cols: [ITEM_RARITY_COLOURS[getDiceRarity((accessItemReg().diceRef ?? {type: DICE["d6"],values: [1,2,3,4,5,6],turnsLeft:1,modifiers:[]}).type.ref as DiceTypeRef)]], dir: 0},
+                true,
+                generateDiceItemFrame((accessItemReg().diceRef ?? {type: DICE["d6"],values: [1,2,3,4,5,6],turnsLeft:1,modifiers:[]}))
+            ),
+            () => runAction_editCharacterDiceList(
+                accessCurrentItemOwner(), 
+                // Will always have a .diceRef, but TS can't detect that, hence the default D6 'just in case'
+                accessItemReg().diceRef ?? {type: DICE["d6"],values: [1,2,3,4,5,6],turnsLeft:1,modifiers:[]}, 
+                false, 
+                false, 
+                true // Prevents message from being displayed since the player knows what Dice they equipped already
+            ),
         ]
     },
 
@@ -223,7 +246,6 @@ export const ALL_ITEMS = {
                 () => runAction_damage(accessCurrentItemOwner(), accessCurrentItemOwner(), 30, "$name ?DEEPRED[suffered a doctor's fate]."),
         ],
     },
-
 
     bandages: {
         // Appearance:
@@ -343,13 +365,12 @@ export const ALL_ITEMS = {
         numRegRngs: {
             turns: {min: 2, max: 20, luck: -1},
         },
-        useCondition: NO_COND,
+        useCondition: () => preconditionEval(charCanEquipDice(accessCurrentItemOwner())),
         actionsOnUse: [
             () => runAction_sound("movementfx", 0.5, 1.5),
             () => runAction_alert("Dice equipped!", {cols: ['#ffffff', '#ac9ab4'], dir: 77}),
             () => runAction_loadReg_newDice(randomSingleElementFromWeightedList(getDiceTypeStreamlinedWeightedList()), "random", accessItemNumVals().turns),
             () => runAction_editCharacterDiceList(accessCurrentItemOwner(), accessDiceReg()),
-            () => runAction_message("You've equipped a " + getFullDiceName(accessDiceReg()), undefined, generateDiceItemFrame(accessDiceReg())),
         ],
     },
 
@@ -420,7 +441,7 @@ export const ALL_ITEMS = {
     high_octane_stimulants: {
         // Appearance:
         ref: "high_octane_stimulants", rarity: "common", info: {name: "High-Octane Stimulants",
-        description: "Take ?DMG[$nreg_damage Damage]. Gain ?MOVE[+$nreg_movementIncrease% Turn Movement] for ?TURN[$nreg_turns Turn]. Effect cannot be stacked.",
+        description: "Take ?DMG[$nreg_damage Damage]. Gain ?MOVEMULT[+$nreg_movementIncrease Movement Multiplier] for ?TURN[$nreg_turns Turn]. Effect cannot be stacked.",
         quip: "\"By the time you see me coming...\""},
         imgOverride: "stim",
 
@@ -430,11 +451,11 @@ export const ALL_ITEMS = {
 
         // Behaviour:
         startDurability: 3,
-        regs: {numRegs: {damage: 2, movementIncrease: 0.35, turns: 1}},
+        regs: {numRegs: {damage: 2, movementIncrease: 0.3, turns: 1}},
         numRegRngs: {
             startDurability: {min: 1, max: 10, luck: -1},
             damage: {min: 1, max: 10},
-            movementIncrease: {min: 0.01, max: 1.99, dec: 2, luck: -2},
+            movementIncrease: {min: 0.01, max: 1.49, dec: 2, luck: -2},
             turn: {min: 1, max: 4, luck: -2},
         },
         useCondition: () => preconditionEval(
@@ -444,9 +465,9 @@ export const ALL_ITEMS = {
         actionsOnUse: [
             () => runAction_overlay("octane", "#69a32e", 0.8, 10, 10, 2000),
             () => runAction_damage(accessCurrentItemOwner(), accessCurrentItemOwner(), accessItemNumVals().damage ?? 2, "$name ?DEEPRED[didn't see it coming]."),
-            () => runAction_effect(accessCurrentItemOwner(), "t_movement_increase_modifier", 
+            () => runAction_effect(accessCurrentItemOwner(), "t_movement_multiplier_increase_flat", 
                 {name: "Octane Stim", quip: "\"Run fast. Hit fast. Win fast.\"", colourOverride: '#6ee06e'},
-                {numRegs: {percentIncrease: accessItemNumVals().movementIncrease ?? 0.35}},
+                {numRegs: {increase: accessItemNumVals().movementIncrease ?? 0.3}},
                 accessItemNumVals().turns ?? 1,
             ),
         ],
@@ -790,7 +811,7 @@ export const ALL_ITEMS = {
         description: "?MOVE[-$nreg_movementDecrease% Turn Movement] whilst held."},
 
         // Shop Details:
-        cost: 1, weightModifier: 0, // Not a shop item
+        cost: 0.2, weightModifier: 0, // Not a shop item
         unique: false,
 
         // Behaviour:
@@ -1171,7 +1192,7 @@ export const ALL_ITEMS = {
     ds_lite: {
         // Appearance:
         ref: "ds_lite", rarity: "uncommon", info: {name: "DS Lite",
-        description: "Play a ?SOLO[Solo Minigame] (choose from 3 options).\nIf you win, gain ?MOVE[+$nreg_movementIncrease% Turn Movement] for ?TURN[$nreg_turns Turns]."},
+        description: "Play a ?SOLO[Solo Minigame] (choose from 3 options).\nIf you win, gain ?MOVEMULT[+$nreg_movementIncrease Movement Multiplier] for ?TURN[$nreg_turns Turns]."},
 
         // Shop Details:
         cost: 39.99, weightModifier: 0.5,
@@ -1179,9 +1200,9 @@ export const ALL_ITEMS = {
 
         // Behaviour:
         startDurability: 1,
-        regs: {numRegs: {movementIncrease: 0.75, turns: 2}},
+        regs: {numRegs: {movementIncrease: 0.7, turns: 2}},
         numRegRngs: {
-            movementIncrease: {min: 0.6, max: 1.25, luck: 1, dec: 2},
+            movementIncrease: {min: 0.3, max: 1.4, luck: 1, dec: 2},
             turns: {min: 2, max: 5, luck: -2},
         },
         useCondition: () => preconditionEval(accessCurrentItemOwner().player),
@@ -1192,11 +1213,11 @@ export const ALL_ITEMS = {
                 // TRUE v
                     () => runAction_sound("win", 0.5, 1.1),
                     () => runAction_message("You won the ?SOLO[Minigame]!"),
-                    () => runAction_effect(accessCurrentItemOwner(), "t_movement_increase_modifier", {
+                    () => runAction_effect(accessCurrentItemOwner(), "t_movement_multiplier_increase_flat", {
                         name: "?SOLO[Solo Minigame Victor]",
                         colourOverride: "#1fe69a",
                     }, {
-                        numRegs: {percentIncrease: accessItemNumVals().movementIncrease}
+                        numRegs: {increase: accessItemNumVals().movementIncrease}
                     }, accessItemNumVals().turns),
                 // FALSE v
                     () => runAction_sound("fail", 0.8, 0.8),
@@ -1212,7 +1233,7 @@ export const ALL_ITEMS = {
         "\n?SPADES[Spades] - Take ?ORANGE[X] ?DMG[Damage] (?HEAL[Heal if negative])." + 
         "\n?DIAMONDS[Diamonds] - +?MONEY[$(]?ORANGE[X] ?MONEY[* 5)]." + 
         "\n?CLUBS[Clubs] - Increase your ?NRANGE[Variance Factor] by ?CHAOS[(|]?ORANGE[X]?CHAOS[| / 2)]." + 
-        "\n?CSHRINE[Other Suits] - ?MOVE[+]?ORANGE[X] ?MOVE[Turn Movement] for ?TURN[this Turn]."},
+        "\n?CSHRINE[Other Suits] - Gain a random positive Status Effect that lasts ?TURN[(|]?ORANGE[X]?TURN[| / 2) Turns (min. 1)]."},
 
         // Shop Details:
         cost: 13.13, weightModifier: 0.8,
@@ -1228,10 +1249,10 @@ export const ALL_ITEMS = {
             () => runAction_loadReg_playingCardList([randomSingleElementFromBalancedList(accessPlayingCardDeck())]),
             () => runAction_choicePlayingCard("You've drawn this card.", accessPlayingCardListReg()),
             () => runAction_loadReg_numValueReg(0),
-            () => runAction_loopGen_number(accessPlayingCardChoiceReg().values.length, 21),
+            () => runAction_loopGen_number(accessPlayingCardChoiceReg().values.length, 19),
             // LOOP v
                 // Long if-else chain for each suit because try-catch isn't an action
-                () => runAction_ifElse_condition(accessPlayingCardChoiceReg().suit === "hearts", 4, 14),
+                () => runAction_ifElse_condition(accessPlayingCardChoiceReg().suit === "hearts", 4, 12),
                 // TRUE v
                     // HEARTS - Heal, with Damage for negative
                     () => runAction_ifElse_condition(accessPlayingCardChoiceReg().values[accessNumValueReg()] < 0, 1, 2),
@@ -1241,7 +1262,7 @@ export const ALL_ITEMS = {
                         () => runAction_sound("heal", 0.6, 1.1),
                         () => runAction_heal(accessCurrentItemOwner(), Math.round(accessPlayingCardChoiceReg().values[accessNumValueReg()])),
                 // FALSE v
-                    () => runAction_ifElse_condition(accessPlayingCardChoiceReg().suit === "spades", 4, 9),
+                    () => runAction_ifElse_condition(accessPlayingCardChoiceReg().suit === "spades", 4, 7),
                     // TRUE v
                         // SPADES - Damage, with Heal for negative
                         () => runAction_ifElse_condition(accessPlayingCardChoiceReg().values[accessNumValueReg()] < 0, 2, 1),
@@ -1251,36 +1272,24 @@ export const ALL_ITEMS = {
                         // FALSE v
                             () => runAction_damage(accessCurrentItemOwner(), accessCurrentItemOwner(), Math.ceil(accessPlayingCardChoiceReg().values[accessNumValueReg()]), "$name ?DEEPRED[folded like a cheap suit]."),
                     // FALSE v
-                        () => runAction_ifElse_condition(accessPlayingCardChoiceReg().suit === "diamonds", 2, 6),
+                        () => runAction_ifElse_condition(accessPlayingCardChoiceReg().suit === "diamonds", 2, 4),
                         // TRUE v
                             // DIAMONDS - Money * 5
                             () => runAction_sound("money", 0.6, 0.8),
                             () => runAction_money(accessCurrentItemOwner(), accessPlayingCardChoiceReg().values[accessNumValueReg()] * 5),
                         // FALSE v
-                            () => runAction_ifElse_condition(accessPlayingCardChoiceReg().suit === "clubs", 2, 3),
+                            () => runAction_ifElse_condition(accessPlayingCardChoiceReg().suit === "clubs", 2, 1),
                             // TRUE v
                                 // DIAMONDS - Variance
                                 () => runAction_sound("mult", 0.5, 1.1),
                                 () => runAction_varianceFactor(accessCurrentItemOwner(), Math.round(Math.abs(accessPlayingCardChoiceReg().values[accessNumValueReg()] / 2))),
                             // FALSE v
                                 // Any other suit - movement modifier (positive or negative)
-                                () => runAction_ifElse_condition(accessPlayingCardChoiceReg().values[accessNumValueReg()] < 0, 1, 1),
-                                // TRUE v
-                                    () => runAction_effect(
-                                        accessCurrentItemOwner(), 
-                                        "t_movement_reduction_flat",
-                                        {name: "Flipped Card"},
-                                        {numRegs: {decrease: Math.floor(-1 * accessPlayingCardChoiceReg().values[accessNumValueReg()])}},
-                                        1, true, true,
-                                    ),
-                                // FALSE v
-                                    () => runAction_effect(
-                                        accessCurrentItemOwner(), 
-                                        "t_movement_increase_flat",
-                                        {name: "Flipped Card"},
-                                        {numRegs: {increase: Math.max(1, Math.ceil(accessPlayingCardChoiceReg().values[accessNumValueReg()]))}},
-                                        1, true, true,
-                                    ),
+                                () => runAction_effectFromWeightedPoolItem_ACYCLIC(
+                                    accessCurrentItemOwner(), 
+                                    randomSingleElementFromWeightedList(effectPool_positive),
+                                    Math.max(1, Math.round(Math.abs(accessPlayingCardChoiceReg().values[accessNumValueReg()] / 2))), true, true
+                                ),
             () => runAction_loadReg_numValueReg(accessNumValueReg() + 1),
             () => runAction_waitSeconds(0.5),
         ],
@@ -1659,6 +1668,38 @@ export const ALL_ITEMS = {
         ],
     },
 
+    justice: {
+        // Appearance:
+        ref: "justice", rarity: "uncommon", info: {name: "?GLASS[Justice]",
+        description: "Pick a random numbered ?GRAY[(no symbol)] playing card inside the ?DECK[Custom Deck] and ?CHAOS[double its rank]."},
+
+        // Shop Details:
+        cost: 21, weightModifier: 0.6,
+        unique: false,
+
+        // Behaviour:
+        startDurability: 1,
+        regs: {},
+        numRegRngs: {},
+        useCondition: () => preconditionEval(
+            accessPlayingCardDeck().filter(c => c.charOverride === "").length > 0 // At least 1 numbered card (no letter)
+        ),
+        actionsOnUse: [
+            () => runAction_sound("card_flip", 1, 0.7),
+            () => runAction_sound("mult", 0.7, 1.4),
+            () => runAction_loadReg_numValueReg(randomWholeNumberRange(0, accessPlayingCardDeck().filter(c => c.charOverride === "").length - 1)),
+            () => runAction_playingCardReplace(
+                accessPlayingCardDeck().filter(c => c.charOverride === "")[accessNumValueReg()], 
+                {
+                    ...accessPlayingCardDeck().filter(c => c.charOverride === "")[accessNumValueReg()], 
+                    // For non-symbol cards, the values are limited to 1 so the code works around this assumption
+                    values: [2 * accessPlayingCardDeck().filter(c => c.charOverride === "")[accessNumValueReg()].values[0]],
+                    pokerValues: [2 * accessPlayingCardDeck().filter(c => c.charOverride === "")[accessNumValueReg()].pokerValues[0]]
+                }
+            ),
+        ],
+    },
+
     landmine: {
         // Appearance:
         ref: "landmine", rarity: "uncommon", info: {name: "Landmine",
@@ -1913,7 +1954,7 @@ export const ALL_ITEMS = {
     prayer_beads: {
         // Appearance:
         ref: "prayer_beads", rarity: "uncommon", info: {name: "Prayer Beads",
-        description: "?MOVE[-1 Turn Movement] whilst held. On use, gain ?MOVE[+]?CHANGE[{$nreg_storedMovement}] ?MOVE[Turn Movement] for ?TURN[1 Turn].\nThe gained movement ?CHANGE[increases by {1}] at the ?TURN[end of each Turn], capping at 15."},
+        description: "?MOVE[-1 Turn Movement] whilst held. On use, gain ?MOVE[+]?CHANGE[{$nreg_storedMovement}] ?MOVE[Turn Movement] for ?TURN[1 Turn].\nThe gained movement ?CHANGE[increases by {1}] at the ?TURN[end of each Turn], capping at 8."},
 
         // Shop Details:
         cost: 16, weightModifier: 1,
@@ -1992,7 +2033,8 @@ export const ALL_ITEMS = {
     roller_skates: {
         // Appearance:
         ref: "roller_skates", rarity: "uncommon", info: {name: "Roller Skates",
-        description: "Gain ?MOVE[+$nreg_movementIncrease% Turn Movement] for ?TURN[$nreg_turns Turn]. Effect cannot be stacked.\nWhilst this boost is active, you also have a ?CHANCE[$nreg_crashChance% chance] on each ?MOVE[Movement] to slip over, ending your Turn early."},
+        description: "Gain ?MOVEMULT[+$nreg_movementIncrease Movement Multiplier] for ?TURN[$nreg_turns Turn]. Effect cannot be stacked. " + 
+        "Whilst this boost is active, you also have a ?CHANCE[$nreg_crashChance% chance] on each ?MOVE[Movement] to slip over, ending your Turn early."},
 
         // Shop Details:
         cost: 25, weightModifier: 0.9,
@@ -2000,10 +2042,10 @@ export const ALL_ITEMS = {
 
         // Behaviour:
         startDurability: 3,
-        regs: {numRegs: {turns: 1, movementIncrease: 0.5, crashChance: 0.15}},
+        regs: {numRegs: {turns: 1, movementIncrease: 0.4, crashChance: 0.15}},
         numRegRngs: {
             turns: {min: 1, max: 4, luck: -1},
-            movementIncrease: {min: 0.4, max: 0.8, luck: -1, dec: 1},
+            movementIncrease: {min: 0.3, max: 0.7, luck: -1, dec: 1},
             crashChance: {min: 0.01, max: 0.09, dec: 1},
         },
         useCondition: () => preconditionEval(
@@ -2012,9 +2054,9 @@ export const ALL_ITEMS = {
         ),
         actionsOnUse: [
             () => runAction_sound("whoosh", 0.4, 1.5),
-            () => runAction_effect(accessCurrentItemOwner(), "t_movement_increase_modifier", 
+            () => runAction_effect(accessCurrentItemOwner(), "t_movement_multiplier_increase_flat", 
                 {name: "Roller Skates"},
-                {numRegs: {percentIncrease: accessItemNumVals().movementIncrease ?? 0.5}},
+                {numRegs: {increase: accessItemNumVals().increase ?? 0.4}},
                 accessItemNumVals().turns ?? 1,
             ),
             () => runAction_effect(accessCurrentItemOwner(), "t_slip_chance", 
@@ -2050,11 +2092,11 @@ export const ALL_ITEMS = {
     sharpness_2: {
         // Appearance:
         ref: "sharpness_2", rarity: "uncommon", info: {name: "?ENCHANT[Sharpness II]",
-        description: "Increase all ?DMG[Damage] dealt to other characters by ?DMG[$nreg_increase] for ?TURN[this Turn]."},
+        description: "Increase all ?DMG[Damage] dealt to other characters during ?TURN[your Turn] by ?DMG[$nreg_increase] for ?TURN[this Turn]."},
         imgOverride: "ench_book",
 
         // Shop Details:
-        cost: 24, weightModifier: 1,
+        cost: 15, weightModifier: 1,
         unique: false,
 
         // Behaviour:
@@ -2075,7 +2117,6 @@ export const ALL_ITEMS = {
         ],
     },
 
-
     snake_eyes: {
         // Appearance:
         ref: "snake_eyes", rarity: "uncommon", info: {name: "Snake Eyes",
@@ -2091,18 +2132,18 @@ export const ALL_ITEMS = {
         startDurability: 1,
         regs: {numRegs: {totalDice: 2, turns: 7, diceRange: 1}},
         numRegRngs: {
-            totalDice: {min: 2, max: 15, luck: -3},
+            totalDice: {min: 2, max: 5, luck: -1},
             turns: {min: 1, max: 20, luck: -1},
             diceRange: {min: 2, max: 5, luck: -2},
         },
-        useCondition: NO_COND,
+        useCondition: () => preconditionEval(charCanEquipDice(accessCurrentItemOwner())),
         actionsOnUse: [
             () => runAction_loopGen_number(accessItemNumVals().totalDice, 2),
-            // LOOP v
-                () => runAction_loadReg_newDice("d" + accessItemNumVals().diceRange as DiceTypeRef, "random", 7),
-                () => runAction_editCharacterDiceList(accessCurrentItemOwner(), accessDiceReg()),
             () => runAction_sound("plague", 0.5, 1.5),
             () => runAction_alert("Dice equipped!", {cols: ['#13de80', '#1aab28'], dir: 7}),
+            // LOOP v
+                () => runAction_loadReg_newDice("d" + accessItemNumVals().diceRange as DiceTypeRef, "random", 7),
+                () => runAction_editCharacterDiceList(accessCurrentItemOwner(), accessDiceReg(), false, false, true),
         ],
     },
 
@@ -2134,7 +2175,7 @@ export const ALL_ITEMS = {
     swiftness_potion: {
         // Appearance:
         ref: "swiftness_potion", rarity: "uncommon", info: {name: "?MOVE[Swiftness] Potion",
-        description: "Gain ?MOVE[+$nreg_movementIncrease% Turn Movement] for ?TURN[$nreg_turns Turns]."},
+        description: "Gain ?MOVEMULT[+$nreg_movementIncrease Movement Multiplier] for ?TURN[$nreg_turns Turns]."},
 
         // Shop Details:
         cost: 20, weightModifier: 1,
@@ -2150,9 +2191,9 @@ export const ALL_ITEMS = {
         useCondition: NO_COND,
         actionsOnUse: [
             () => runAction_sound("drink", 0.8, randomNumberRange(1, 1.2)),
-            () => runAction_effect(accessCurrentItemOwner(), "t_movement_increase_modifier", 
+            () => runAction_effect(accessCurrentItemOwner(), "t_movement_multiplier_increase_flat", 
                 {name: "?MOVE[Swiftness] Potion"},
-                {numRegs: {percentIncrease: accessItemNumVals().movementIncrease ?? 0.2}},
+                {numRegs: {increase: accessItemNumVals().movementIncrease ?? 0.2}},
                 accessItemNumVals().turns ?? 3,
             ),
         ],
@@ -2302,6 +2343,38 @@ export const ALL_ITEMS = {
         ],
     },
 
+    the_tower: {
+        // Appearance:
+        ref: "the_tower", rarity: "uncommon", info: {name: "?METAL[The Tower]",
+        description: "Pick a random numbered ?GRAY[(no symbol)] playing card inside the ?DECK[Custom Deck] and ?CHAOS[multiply its rank by -1]."},
+
+        // Shop Details:
+        cost: 20, weightModifier: 0.5,
+        unique: false,
+
+        // Behaviour:
+        startDurability: 1,
+        regs: {},
+        numRegRngs: {},
+        useCondition: () => preconditionEval(
+            accessPlayingCardDeck().filter(c => c.charOverride === "").length > 0 // At least 1 numbered card (no letter)
+        ),
+        actionsOnUse: [
+            () => runAction_sound("card_flip", 1, 0.7),
+            () => runAction_sound("mult", 0.7, 1.4),
+            () => runAction_loadReg_numValueReg(randomWholeNumberRange(0, accessPlayingCardDeck().filter(c => c.charOverride === "").length - 1)),
+            () => runAction_playingCardReplace(
+                accessPlayingCardDeck().filter(c => c.charOverride === "")[accessNumValueReg()], 
+                {
+                    ...accessPlayingCardDeck().filter(c => c.charOverride === "")[accessNumValueReg()], 
+                    // For non-symbol cards, the values are limited to 1 so the code works around this assumption
+                    values: [0 - accessPlayingCardDeck().filter(c => c.charOverride === "")[accessNumValueReg()].values[0]],
+                    pokerValues: [0 - accessPlayingCardDeck().filter(c => c.charOverride === "")[accessNumValueReg()].pokerValues[0]]
+                }
+            ),
+        ],
+    },
+
     the_world: {
         // Appearance:
         ref: "the_world", rarity: "uncommon", info: {name: "?SPADES[The World]",
@@ -2442,13 +2515,13 @@ export const ALL_ITEMS = {
         startDurability: 1,
         regs: {},
         numRegRngs: {},
-        useCondition: () => preconditionEval(accessCurrentItemOwner().dice.length > 1),
+        useCondition: () => preconditionEval(accessCurrentItemOwner().dice.length > 1 && charCanEquipDice(accessCurrentItemOwner())),
         actionsOnUse: [
             () => runAction_sound("balatrohit", 1, 1.2),
             () => runAction_loadReg_numValueReg(randomWholeNumberRange(1, accessCurrentItemOwner().dice.length - 1)),
-            () => runAction_editCharacterDiceList(accessCurrentItemOwner(), structuredClone(accessCurrentItemOwner().dice[accessNumValueReg()]), false, true),
             () => runAction_alert("Dice copied!", {cols: ['#1e30aa', '#88acf3', '#dfe4f9', '#223194'], dir: -55}),
             () => runAction_message("You received a copy of your " + getFullDiceName(accessCurrentItemOwner().dice[accessNumValueReg()]), undefined, generateDiceItemFrame(accessCurrentItemOwner().dice[accessNumValueReg()])),
+            () => runAction_editCharacterDiceList(accessCurrentItemOwner(), structuredClone(accessCurrentItemOwner().dice[accessNumValueReg()]), false, true, true /* silent because it has custom message*/),
         ],
     },
 
@@ -2664,6 +2737,30 @@ export const ALL_ITEMS = {
         ],
     },
 
+    dice_cutout: {
+        // Appearance:
+        ref: "dice_cutout", rarity: "rare", info: {name: "Dice Cut-out",
+        description: "Gain the Dice Cut-out Effect for ?TURN[this Turn], giving ?MOVEMULT[+$nreg_movementIncrease Movement Multiplier] per unused Dice Slot."},
+
+        // Shop Details:
+        cost: 22, weightModifier: 0.9,
+        unique: false,
+
+        // Behaviour:
+        startDurability: 1,
+        regs: {numRegs: {movementIncrease: 0.1}},
+        numRegRngs: {
+            movementIncrease: {min: 0.05, max: 0.2, luck: -1, dec: 2},
+        },
+        useCondition: NO_COND,
+        actionsOnUse: [
+            () => runAction_sound("select", 0.5, randomNumberRange(1.5, 1.7)),
+            () => runAction_effect(accessCurrentItemOwner(), "dice_cutout", {}, {numRegs: {
+                increase: accessItemNumVals().movementIncrease
+            }}, 1, true),
+        ],
+    },
+
     digging_claw: {
         // Appearance:
         ref: "digging_claw", rarity: "rare", info: {name: "Shroomite Digging Claw",
@@ -2688,28 +2785,49 @@ export const ALL_ITEMS = {
         ],
     },
 
-    eraser: {
+    dnd: {
         // Appearance:
-        ref: "eraser", rarity: "rare", info: {name: "Comically Large Eraser",
-        description: "Select a non-?DEEPRED[Locked] tile within ?DIST[$nreg_distance ETu] and convert it to an ?GRAY[Empty Tile]."},
+        ref: "dnd", rarity: "rare", info: {name: "Dungeons & Dragons Box",
+        description: "Choose a Dice to add to your inventory from a list of $nreg_choices options."},
 
         // Shop Details:
-        cost: 45, weightModifier: 0.9,
+        cost: 25, weightModifier: 1.1,
         unique: false,
 
         // Behaviour:
-        startDurability: 3,
-        regs: {numRegs: {distance: 5}},
+        startDurability: 1,
+        regs: {numRegs: {choices: 4}},
         numRegRngs: {
-            startDurability: {min: 2, max: 6},
-            distance: {min: 1, max: 12, dec: 1},
+            choices: {min: 3, max: 10, luck: -2},
         },
-        useCondition: () => preconditionEval(tlList_unlocked(true, tlList_withinDist(accessCurrentItemOwner().onTile, tileUnitsToDist(accessItemNumVals().distance) + 10)).length > 0),
+        useCondition: NO_COND,
         actionsOnUse: [
-            () => runAction_choiceTile("?GRAY[Choose a tile to convert]", tlList_unlocked(true, tlList_withinDist(accessCurrentItemOwner().onTile, tileUnitsToDist(accessItemNumVals().distance) + 10))),
-            () => runAction_sound("bathbomb", 0.3, 2),
-            () => runAction_tileTypeUpdate(accessTileChoiceRegisterTile(), "empty"),
-            () => runAction_tileReactivityUpdate(),
+            () => runAction_sound("pack_open", 1, 1.3),
+            () => runAction_choiceItem("Choose a Dice to keep.", randomDiceSelection(accessItemNumVals().choices ?? 3)),
+            () => runAction_editCharacterItemList(accessCurrentItemOwner(), accessItemChoiceRegisterItem()),
+            () => runAction_sound("balatrohit", 0.8, 1.5),
+        ],
+    },
+
+    ectoplasm: {
+        // Appearance:
+        ref: "ectoplasm", rarity: "rare", info: {name: "Ectoplasm",
+        description: "Apply ?WHITE[Negative] to a random custom dice that you currently have equipped. ?WHITE[Negative] dice do not take up an Equipped Dice slot, allowing you to equip another Dice.",
+        quip: "(Default D6 and already ?WHITE[Negative] dice don't count)"},
+
+        // Shop Details:
+        cost: 12, weightModifier: 1,
+        unique: false,
+
+        // Behaviour:
+        startDurability: 1,
+        regs: {},
+        numRegRngs: {},
+        useCondition: () => preconditionEval(accessCurrentItemOwner().dice.filter(d => !d.modifiers.some(m => m === "negative")).length > 1),
+        actionsOnUse: [
+            () => runAction_sound("dicehitneg", 0.7, 1.3),
+            () => runAction_loadReg_numValueReg(randomWholeNumberRange(1, accessCurrentItemOwner().dice.filter(d => !d.modifiers.some(m => m === "negative")).length - 1)),
+            () => runAction_editDiceModifiers(accessCurrentItemOwner().dice.filter(d => !d.modifiers.some(m => m === "negative"))[accessNumValueReg()], ["negative"]),
         ],
     },
 
@@ -2795,6 +2913,31 @@ export const ALL_ITEMS = {
             () => runAction_sound("teleport", 0.8, 1),
             () => runAction_overlay("tp", "#b964d3", 0.5, 10, 0, 400),
             () => runAction_teleport(accessCurrentItemOwner(), 0, true, "teleport", accessTileChoiceRegisterTile()),
+        ],
+    },
+
+    eraser: {
+        // Appearance:
+        ref: "eraser", rarity: "rare", info: {name: "Comically Large Eraser",
+        description: "Select a non-?DEEPRED[Locked] tile within ?DIST[$nreg_distance ETu] and convert it to an ?GRAY[Empty Tile]."},
+
+        // Shop Details:
+        cost: 45, weightModifier: 0.9,
+        unique: false,
+
+        // Behaviour:
+        startDurability: 3,
+        regs: {numRegs: {distance: 5}},
+        numRegRngs: {
+            startDurability: {min: 2, max: 6},
+            distance: {min: 1, max: 12, dec: 1},
+        },
+        useCondition: () => preconditionEval(tlList_unlocked(true, tlList_withinDist(accessCurrentItemOwner().onTile, tileUnitsToDist(accessItemNumVals().distance) + 10)).length > 0),
+        actionsOnUse: [
+            () => runAction_choiceTile("?GRAY[Choose a tile to convert]", tlList_unlocked(true, tlList_withinDist(accessCurrentItemOwner().onTile, tileUnitsToDist(accessItemNumVals().distance) + 10))),
+            () => runAction_sound("bathbomb", 0.3, 2),
+            () => runAction_tileTypeUpdate(accessTileChoiceRegisterTile(), "empty"),
+            () => runAction_tileReactivityUpdate(),
         ],
     },
 
@@ -2933,38 +3076,6 @@ export const ALL_ITEMS = {
         actionsOnUse: [],
         // No actions - all handled by effect
         passiveEffectRef: "i_gesture"
-    },
-
-    justice: {
-        // Appearance:
-        ref: "justice", rarity: "rare", info: {name: "?GLASS[Justice]",
-        description: "Pick a random numbered ?GRAY[(no symbol)] playing card inside the ?DECK[Custom Deck] and ?CHAOS[double its rank]."},
-
-        // Shop Details:
-        cost: 32, weightModifier: 0.9,
-        unique: false,
-
-        // Behaviour:
-        startDurability: 1,
-        regs: {},
-        numRegRngs: {},
-        useCondition: () => preconditionEval(
-            accessPlayingCardDeck().filter(c => c.charOverride === "").length > 0 // At least 1 numbered card (no letter)
-        ),
-        actionsOnUse: [
-            () => runAction_sound("card_flip", 1, 0.7),
-            () => runAction_sound("mult", 0.7, 1.4),
-            () => runAction_loadReg_numValueReg(randomWholeNumberRange(0, accessPlayingCardDeck().filter(c => c.charOverride === "").length - 1)),
-            () => runAction_playingCardReplace(
-                accessPlayingCardDeck().filter(c => c.charOverride === "")[accessNumValueReg()], 
-                {
-                    ...accessPlayingCardDeck().filter(c => c.charOverride === "")[accessNumValueReg()], 
-                    // For non-symbol cards, the values are limited to 1 so the code works around this assumption
-                    values: [2 * accessPlayingCardDeck().filter(c => c.charOverride === "")[accessNumValueReg()].values[0]],
-                    pokerValues: [2 * accessPlayingCardDeck().filter(c => c.charOverride === "")[accessNumValueReg()].pokerValues[0]]
-                }
-            ),
-        ],
     },
 
     karambit: {
@@ -3338,7 +3449,7 @@ export const ALL_ITEMS = {
     mocha: {
         // Appearance:
         ref: "mocha", rarity: "rare", info: {name: "Mocha",
-        description: "Gain ?MOVE[+% Turn Movement] equal to the current ?GTURN[Turn Number] for ?TURN[this Turn].",
+        description: "Gain ?MOVEMULT[+0.01 Movement Multiplier] for every ?GTURN[Turn] thats been played for ?TURN[this Turn].",
         quip: "Do not ask me how to pronounce this."},
 
         // Shop Details:
@@ -3352,11 +3463,11 @@ export const ALL_ITEMS = {
         useCondition: NO_COND,
         actionsOnUse: [
             () => runAction_sound("drink", 0.8, randomNumberRange(1, 1.2)),
-            () => runAction_effect(accessCurrentItemOwner(), "t_movement_increase_modifier", {
+            () => runAction_effect(accessCurrentItemOwner(), "t_movement_multiplier_increase_flat", {
                 name: "Mocha Boost",
                 colourOverride: "#8b743e"
             }, {
-                numRegs: {percentIncrease: accessTurnNum() / 100}
+                numRegs: {increase: accessTurnNum() / 100}
             }, 1, true, true),
         ],
     },
@@ -3377,7 +3488,7 @@ export const ALL_ITEMS = {
         numRegRngs: {
             turns: {min: 3, max: 10},
         },
-        useCondition: NO_COND,
+        useCondition: () => preconditionEval(accessCurrentItemOwner().player),
         actionsOnUse: [
             () => runAction_sound("whoosh", 0.2, 0.5),
             () => runAction_effect(accessCurrentItemOwner(), "modulus", {}, {}, accessItemNumVals().turns)
@@ -3392,7 +3503,7 @@ export const ALL_ITEMS = {
         imgOverride: "pouch",
 
         // Shop Details:
-        cost: 40, weightModifier: 1,
+        cost: 20, weightModifier: 1.1,
         unique: false,
 
         // Behaviour:
@@ -3402,7 +3513,7 @@ export const ALL_ITEMS = {
             totalDice: {min: 1, max: 4},
             turns: {min: 2, max: 4},
         },
-        useCondition: NO_COND,
+        useCondition: () => preconditionEval(charCanEquipDice(accessCurrentItemOwner())),
         actionsOnUse: [
             () => runAction_sound("movementfx", 0.5, 1.5),
             () => runAction_alert("Dice equipped!", {cols: ['#8613de', '#1a1cab'], dir: 77}),
@@ -3410,7 +3521,6 @@ export const ALL_ITEMS = {
             // LOOP v
                 () => runAction_loadReg_newDice(randomSingleElementFromWeightedList(getDiceTypeStreamlinedWeightedList()), "random", accessItemNumVals().turns),
                 () => runAction_editCharacterDiceList(accessCurrentItemOwner(), accessDiceReg()),
-                () => runAction_message("You've equipped a " + getFullDiceName(accessDiceReg()), undefined, generateDiceItemFrame(accessDiceReg())),
         ],
     },
 
@@ -3614,7 +3724,8 @@ export const ALL_ITEMS = {
     spinel_tonic: {
         // Appearance:
         ref: "spinel_tonic", rarity: "rare", info: {name: "?LUNAR[Spinel Tonic]",
-        description: "?LUNAR[Whilst held], you gain ?MOVE[+$nreg_movementIncrease% Turn Movement] and take ?DMG[$nreg_damageReduction% less Damage].\nAt the end of your ?TURN[Turn], you have a ?CHANCE[25% Chance] of gaining a stack of ?DEEPRED[permanent] ?GRAY[Tonic Affliction], applying ?MOVE[-15% Turn Movement].",
+        description: "?LUNAR[Whilst held], you gain ?MOVEMULT[+$nreg_movementIncrease Movement Multiplier] and take ?DMG[$nreg_damageReduction% less Damage].\n" + 
+        "At the end of your ?TURN[Turn], you have a ?CHANCE[25% Chance] of gaining a stack of ?DEEPRED[permanent] ?GRAY[Tonic Affliction], applying ?MOVE[-15% Turn Movement].",
         quip: "?LUNAR[The Newt isn't a fan of its designs being] ?CORRUPT[tampered with]."},
 
         // Shop Details:
@@ -3623,9 +3734,9 @@ export const ALL_ITEMS = {
 
         // Behaviour:
         startDurability: 1,
-        regs: {numRegs: {movementIncrease: 0.8, damageReduction: 0.2}},
+        regs: {numRegs: {movementIncrease: 0.75, damageReduction: 0.2}},
         numRegRngs: {
-            movementIncrease: {min: 0.05, max: 0.25, dec: 2},
+            movementIncrease: {min: 0.01, max: 0.05, dec: 2},
             damageReduction: {min: 0.01, max: 0.1, dec: 2},
         },
         useCondition: CANNOT_USE,
@@ -3746,38 +3857,6 @@ export const ALL_ITEMS = {
         ],
     },
 
-    the_tower: {
-        // Appearance:
-        ref: "the_tower", rarity: "rare", info: {name: "?METAL[The Tower]",
-        description: "Pick a random numbered ?GRAY[(no symbol)] playing card inside the ?DECK[Custom Deck] and ?CHAOS[multiply its rank by -1]."},
-
-        // Shop Details:
-        cost: 30, weightModifier: 0.8,
-        unique: false,
-
-        // Behaviour:
-        startDurability: 1,
-        regs: {},
-        numRegRngs: {},
-        useCondition: () => preconditionEval(
-            accessPlayingCardDeck().filter(c => c.charOverride === "").length > 0 // At least 1 numbered card (no letter)
-        ),
-        actionsOnUse: [
-            () => runAction_sound("card_flip", 1, 0.7),
-            () => runAction_sound("mult", 0.7, 1.4),
-            () => runAction_loadReg_numValueReg(randomWholeNumberRange(0, accessPlayingCardDeck().filter(c => c.charOverride === "").length - 1)),
-            () => runAction_playingCardReplace(
-                accessPlayingCardDeck().filter(c => c.charOverride === "")[accessNumValueReg()], 
-                {
-                    ...accessPlayingCardDeck().filter(c => c.charOverride === "")[accessNumValueReg()], 
-                    // For non-symbol cards, the values are limited to 1 so the code works around this assumption
-                    values: [0 - accessPlayingCardDeck().filter(c => c.charOverride === "")[accessNumValueReg()].values[0]],
-                    pokerValues: [0 - accessPlayingCardDeck().filter(c => c.charOverride === "")[accessNumValueReg()].pokerValues[0]]
-                }
-            ),
-        ],
-    },
-
     tougher_times: {
         // Appearance:
         ref: "tougher_times", rarity: "rare", info: {name: "Tougher Times",
@@ -3808,7 +3887,7 @@ export const ALL_ITEMS = {
     white_monster: {
         // Appearance:
         ref: "white_monster", rarity: "rare", info: {name: "White Monster 6-Pack",
-        description: "?MOVE[+$nreg_movementIncrease% Turn Movement] for ?TURN[1 Turn]. ?DEEPRED[Drinking multiple at once is not recommended]."},
+        description: "?MOVEMULT[+$nreg_movementIncrease Movement Multiplier] for ?TURN[1 Turn]. ?DEEPRED[Drinking multiple at once is] ?DMG[not recommended]."},
 
         // Shop Details:
         cost: 34, weightModifier: 1,
@@ -3819,7 +3898,7 @@ export const ALL_ITEMS = {
         regs: {numRegs: {movementIncrease: 0.2}},
         numRegRngs: {
             startDurability: {min: 1, max: 20, luck: -1},
-            movementIncrease: {min: 0.01, max: 0.79, dec: 2, luck: -1},
+            movementIncrease: {min: 0.01, max: 0.59, dec: 2, luck: -1},
         },
         useCondition: () => preconditionEval(
             accessCurrentItemOwner().player || // Stops only bots from repeating this item (otherwise they just kill themselves)
@@ -3831,11 +3910,11 @@ export const ALL_ITEMS = {
             // TRUE v
                 () => runAction_waitSeconds(0.2),
                 () => runAction_damage(accessCurrentItemOwner(), accessCurrentItemOwner(), 35, "$name ?DEEPRED[overdosed on White Monster]."),
-            () => runAction_effect(accessCurrentItemOwner(), "t_movement_increase_modifier", { // Triggers as long as the player survives.
+            () => runAction_effect(accessCurrentItemOwner(), "t_movement_multiplier_increase_flat", { // Triggers as long as the player survives.
                 name: "White Monster Boost",
                 colourOverride: "#b6b6b6",
             }, {numRegs: {
-                percentIncrease: accessItemNumVals().movementIncrease
+                increase: accessItemNumVals().movementIncrease
             }}, 1, false),
         ],
     },
@@ -4097,8 +4176,8 @@ export const ALL_ITEMS = {
         quip: "I sure can't wait to use this in a different Dimension."},
 
         // Shop Details:
-        cost: 64, weightModifier: 1,
-        unique: true,
+        cost: 32, weightModifier: 1.1,
+        unique: false,
 
         // Behaviour:
         startDurability: 1,
@@ -4272,10 +4351,10 @@ export const ALL_ITEMS = {
     ebay: {
         // Appearance:
         ref: "ebay", rarity: "epic", info: {name: "?LEGENDARY[e]?RARE[b]?MONEY[a]?UNCOMMON[y]",
-        description: "Enter a normal ?RARE[Item Shop]."},
+        description: "Enter an ?RARE[Item Shop] with 8 slots."},
 
         // Shop Details:
-        cost: 19.99, weightModifier: 0.7,
+        cost: 39.99, weightModifier: 0.7,
         unique: false,
 
         // Behaviour:
@@ -4288,7 +4367,7 @@ export const ALL_ITEMS = {
             () => runAction_shop({
                 // Default shop settings
                 whitelistRarities: ["common", "uncommon", "rare", "epic", "legendary"],
-                diceFrequency: 0.1,
+                diceFrequency: 0.3,
                 corruptFrequency: 0.02, 
                 priceMult: 1,
                 sellMult: 1,
@@ -4296,6 +4375,34 @@ export const ALL_ITEMS = {
                 streamlineFactor: 1,
                 rerollCost: 20,
             }),
+        ],
+    },
+
+    enchanting_table: {
+        // Appearance:
+        ref: "enchanting_table", rarity: "epic", info: {name: "?ENCHANT[Enchanting Table]",
+        description: "Equip a D$nreg_diceRange with exactly $nreg_modifiers random Modifiers.",
+        quip: "I definitely recommend ?CORRUPT[corrupting] this one."},
+
+        // Shop Details:
+        cost: 32, weightModifier: 1.1,
+        unique: false,
+
+        // Behaviour:
+        startDurability: 1,
+        regs: {numRegs: {diceRange: 6, modifiers: 3}},
+        numRegRngs: {
+            diceRange: {min: 1, max: 10, luck: 1},
+            modifiers: {min: 4, max: 12, luck: -2},
+        },
+        useCondition: () => preconditionEval(charCanEquipDice(accessCurrentItemOwner())),
+        actionsOnUse: [
+            () => runAction_sound("enchant", 1, 1),
+            () => runAction_loadReg_newDice(
+                "d" + (accessItemNumVals().diceRange ?? 6) as DiceTypeRef, 
+                randomModifiersOfFixedCount(accessItemNumVals().modifiers, 1.5, DICE["d" + (accessItemNumVals().diceRange ?? 6) as DiceTypeRef].incompatibleModifiers)
+            ),
+            () => runAction_editCharacterDiceList(accessCurrentItemOwner(), accessDiceReg()),
         ],
     },
 
@@ -4408,8 +4515,8 @@ export const ALL_ITEMS = {
     growth_nectar: {
         // Appearance:
         ref: "growth_nectar", rarity: "epic", info: {name: "?DEW[Growth Nectar]",
-        description: "Gain the ?DEW[Growth Nectar] Effect for ?TURN[$nreg_turns Turns], giving ?MOVE[+$nreg_movementIncrease% Turn Movement] per Positive Effect that you have.",
-        quip: "Bonus movement stacks linearly (e.g. 15%+15%+15% = 45% increase). Does not count ?GTURN[Global Effects]. The ?DEW[Growth Nectar] Effect DOES count."},
+        description: "Gain the ?DEW[Growth Nectar] Effect for ?TURN[$nreg_turns Turns], giving ?MOVEMULT[+$nreg_movementIncrease Movement Multiplier] per Positive Effect that you have.",
+        quip: "Does not count ?GTURN[Global Effects]. The ?DEW[Growth Nectar] Effect DOES count."},
 
         // Shop Details:
         cost: 40, weightModifier: 1,
@@ -5130,6 +5237,35 @@ export const ALL_ITEMS = {
         ],
     },
 
+    sharpness_5: {
+        // Appearance:
+        ref: "sharpness_5", rarity: "epic", info: {name: "?ENCHANT[Sharpness V]",
+        description: "Increase all ?DMG[Damage] dealt to other characters during ?TURN[your Turn] by ?DMG[$nreg_increase] for ?TURN[$nreg_turns Turns]."},
+        imgOverride: "ench_book",
+
+        // Shop Details:
+        cost: 30, weightModifier: 1,
+        unique: false,
+
+        // Behaviour:
+        startDurability: 1,
+        regs: {numRegs: {increase: 5, turns: 3}},
+        numRegRngs: {
+            increase: {min: 4, max: 8},
+            turns: {min: 2, max: 5},
+        },
+        useCondition: NO_COND,
+        actionsOnUse: [
+            () => runAction_sound("enchant", 1, 1),
+            () => runAction_effect(accessCurrentItemOwner(), "t_damage_inflicted_increase_flat", {
+                name: "?ENCHANT[Sharpness V]",
+                colourOverride: "#8a528b",
+            }, {
+                numRegs: {damageIncrease: accessItemNumVals().increase}
+            }, accessItemNumVals().turns),
+        ],
+    },
+
     sigil: {
         // Appearance:
         ref: "sigil", rarity: "epic", info: {name: "Sigil",
@@ -5154,7 +5290,7 @@ export const ALL_ITEMS = {
             // LOOP v
                 () => runAction_editCharacterDiceList(accessCurrentItemOwner(), accessCurrentItemOwner().dice[1], true),
                 () => runAction_loadReg_newDice(("d" + accessItemNumVals().diceRange) as DiceTypeRef, [], accessItemNumVals().turns),
-                () => runAction_editCharacterDiceList(accessCurrentItemOwner(), accessDiceReg()),
+                () => runAction_editCharacterDiceList(accessCurrentItemOwner(), accessDiceReg(), false, false, true),
         ],
     },
 
@@ -5454,6 +5590,28 @@ export const ALL_ITEMS = {
         ],
     },
 
+    antimatter: {
+        // Appearance:
+        ref: "antimatter", rarity: "legendary", info: {name: "?GLASS[Antimatter]",
+        description: "Permanently increase the limit on the amount of Dice you can have equipped at once by $nreg_increase. Effect can be stacked."},
+
+        // Shop Details:
+        cost: 100, weightModifier: 0.6,
+        unique: false,
+
+        // Behaviour:
+        startDurability: 1,
+        regs: {numRegs: {increase: 1}},
+        numRegRngs: {
+            increase: {min: 2, max: 3, luck: -2},
+        },
+        useCondition: NO_COND,
+        actionsOnUse: [
+            () => runAction_sound("bell", 0.8, 1.2),
+            () => runAction_effect(accessCurrentItemOwner(), "voucher_antimatter", {}, {numRegs: {increase: accessItemNumVals().increase ?? 1}}, -1),
+        ],
+    },
+
     atomic_bomb: {
         // Appearance:
         ref: "atomic_bomb", rarity: "legendary", info: {name: "?REDSTEEL[Atomic Bomb]",
@@ -5594,7 +5752,7 @@ export const ALL_ITEMS = {
         quip: "?VIOLET[\"Luck? Who needs luck, in a place like this.\"]"},
 
         // Shop Details:
-        cost: 175, weightModifier: 0.7,
+        cost: 75, weightModifier: 0.7,
         unique: true,
 
         // Behaviour:
@@ -5784,7 +5942,7 @@ export const ALL_ITEMS = {
     creme_egg: {
         // Appearance:
         ref: "creme_egg", rarity: "legendary", info: {name: "?CREME[The Creme Egg]",
-        description: "?OHEAL[Overheal $nreg_heal HP] and cure all negative Status Effects. Gain ?MOVE[+$nreg_movementIncrease% Turn Movement] for ?TURN[$nreg_turns Turns].",
+        description: "?OHEAL[Overheal $nreg_heal HP] and cure all negative Status Effects. Gain ?MOVEMULT[+$nreg_movementIncrease Movement Multiplier] for ?TURN[$nreg_turns Turns].",
         quip: "?CREME[Thank you all :)]"},
 
         // Shop Details:
@@ -5804,7 +5962,7 @@ export const ALL_ITEMS = {
             () => runAction_sound("heal", 0.8, 0.6),
             () => runAction_heal(accessCurrentItemOwner(), accessItemNumVals().heal ?? 1, true),
             () => runAction_cleanseCategoryEffects(accessCurrentItemOwner(), "negative"),
-            () => runAction_effect(accessCurrentItemOwner(), "t_movement_increase_modifier", {name: "?CREME[Creme Egg Buff]", colourOverride: "#d698ff"}, {numRegs: {percentIncrease: accessItemNumVals().movementIncrease}}, accessItemNumVals().turns)
+            () => runAction_effect(accessCurrentItemOwner(), "t_movement_multiplier_increase_flat", {name: "?CREME[Creme Egg Buff]", colourOverride: "#d698ff"}, {numRegs: {increase: accessItemNumVals().movementIncrease}}, accessItemNumVals().turns)
         ],
     },
 
@@ -5874,9 +6032,9 @@ export const ALL_ITEMS = {
     four: {
         // Appearance:
         ref: "four", rarity: "legendary", info: {name: "?DANCE[Four]",
-        description: "Deal ?DMG[$nreg_val AoE Damage] to all other characters within ?DIST[$nreg_val ETu]. " + 
-        "?OHEAL[Overheal $nreg_val HP]. Gain ?MONEY[$$nreg_val$nreg_val]. Equip a D$nreg_val that lasts ?TURN[$nreg_val Turns]. " + 
-        "Gain a random positive Status Effect that lasts ?TURN[$nreg_val Turns]. Increase your ?NRANGE[Variance Factor] by ?CHAOS[$nreg_val]. " + 
+        description: "Deal ?DMG[$nreg_val AoE Damage] to all other characters within ?DIST[$nreg_val ETu]. ?OHEAL[Overheal $nreg_val HP]. " + 
+        "Gain ?MONEY[$$nreg_val$nreg_val]. Gain a random positive Status Effect that lasts ?TURN[$nreg_val Turns]. " + 
+        "Increase your ?NRANGE[Variance Factor] by ?CHAOS[$nreg_val]. Equip a D$nreg_val that lasts ?TURN[$nreg_val Turns]. " + 
         "?MOVE[Jump forward] $nreg_val Tiles and trigger the Tile's effects upon landing.",
         quip: "Ain't that fantastic..."},
 
@@ -5907,15 +6065,15 @@ export const ALL_ITEMS = {
             // Money
             () => runAction_money(accessCurrentItemOwner(), accessItemNumVals().val * 11),
 
-            // Dice
-            () => runAction_loadReg_newDice("d" + accessItemNumVals().val as DiceTypeRef, "random", accessItemNumVals().val),
-            () => runAction_editCharacterDiceList(accessCurrentItemOwner(), accessDiceReg(), false, false, true),
-
             // Status Effect
             () => runAction_effectFromWeightedPoolItem_ACYCLIC(accessCurrentItemOwner(), randomSingleElementFromWeightedList(effectPool_positive), accessItemNumVals().val),
 
             // Variance
             () => runAction_varianceFactor(accessCurrentItemOwner(), accessItemNumVals().val),
+
+            // Dice
+            () => runAction_loadReg_newDice("d" + accessItemNumVals().val as DiceTypeRef, "random", accessItemNumVals().val),
+            () => runAction_editCharacterDiceList(accessCurrentItemOwner(), accessDiceReg()),
 
             // Move
             () => runAction_teleport(accessCurrentItemOwner(), accessItemNumVals().val, true, "jump"),
@@ -5964,7 +6122,7 @@ export const ALL_ITEMS = {
             turns: {min: 1, max: 3, luck: 1},
             dice: {min: 2, max: 4},
         },
-        useCondition: NO_COND,
+        useCondition: () => preconditionEval(charCanEquipDice(accessCurrentItemOwner())),
         actionsOnUse: [
             () => runAction_sound("movementfx", 0.5, 1.5),
             () => runAction_alert("Dice equipped!", {cols: ['#aa821e', '#f3f388', '#f9f2df', '#946c22'], dir: 55}),
@@ -5972,18 +6130,17 @@ export const ALL_ITEMS = {
             // LOOP v
                 () => runAction_loadReg_newDice(randomSingleElementFromWeightedList(getDiceTypeStreamlinedWeightedList()), ["heirloom"], accessItemNumVals().turns + 1 /* counteract heirloom -1 */),
                 () => runAction_editCharacterDiceList(accessCurrentItemOwner(), accessDiceReg()),
-                () => runAction_message("You've equipped a " + getFullDiceName(accessDiceReg()), undefined, generateDiceItemFrame(accessDiceReg())),
         ],
     },
 
     hone: {
         // Appearance:
         ref: "hone", rarity: "legendary", info: {name: "?DUEL[Hone]",
-        description: "Permanently quadruple the odds of each Dice Modifier appearing on random Dice during your Turn. Effect can be stacked.",
+        description: "Permanently double the odds of each Dice Modifier appearing on random Dice during your Turn. Effect can be stacked.",
         quip: "Stacks exponentially. Note that some Dice types have some incompatible Modifiers that will never appear."},
 
         // Shop Details:
-        cost: 50, weightModifier: 1.1,
+        cost: 50, weightModifier: 1.2,
         unique: false,
 
         // Behaviour:
@@ -6310,7 +6467,8 @@ export const ALL_ITEMS = {
     porsche: {
         // Appearance:
         ref: "porsche", rarity: "legendary", info: {name: "?REDSTEEL[2023 Porsche 911 GT3 RS]",
-        description: "Gain ?MOVE[+$nreg_movementIncrease% Turn Movement] for ?TURN[$nreg_turns Turn].\nWhilst this boost is active, you also have a ?CHANCE[$nreg_crashChance% chance] on each ?MOVE[Movement] to ?DEEPRED[crash and explode], taking ?DMG[900 Damage].",
+        description: "Gain ?MOVEMULT[+$nreg_movementIncrease Movement Multiplier] for ?TURN[$nreg_turns Turn]." + 
+        "\nWhilst this boost is active, you also have a ?CHANCE[$nreg_crashChance% chance] on each ?MOVE[Movement] to ?DEEPRED[crash and explode], taking ?DMG[900 Damage].",
         quip: "It's second hand."},
 
         // Shop Details:
@@ -6319,7 +6477,7 @@ export const ALL_ITEMS = {
 
         // Behaviour:
         startDurability: 1,
-        regs: {numRegs: {turns: 1, movementIncrease: 4, crashChance: 0.04}},
+        regs: {numRegs: {turns: 1, movementIncrease: 2, crashChance: 0.04}},
         numRegRngs: {
             turns: {min: 1, max: 4, luck: -1},
             movementIncrease: {min: 3, max: 8, luck: -1, dec: 1},
@@ -6328,9 +6486,9 @@ export const ALL_ITEMS = {
         useCondition: NO_COND,
         actionsOnUse: [
             () => runAction_sound("porsche", 0.3, 1.1),
-            () => runAction_effect(accessCurrentItemOwner(), "t_movement_increase_modifier", 
+            () => runAction_effect(accessCurrentItemOwner(), "t_movement_multiplier_increase_flat", 
                 {name: "?REDSTEEL[Horsepower]", quip: "Don't worry, the engineers knew exactly what they were doing.", colourOverride: '#b19b2c'},
-                {numRegs: {percentIncrease: accessItemNumVals().movementIncrease ?? 4.5}},
+                {numRegs: {increase: accessItemNumVals().movementIncrease ?? 2}},
                 accessItemNumVals().turns ?? 1,
             ),
             () => runAction_effect(accessCurrentItemOwner(), "car_crash_chance", 
@@ -6513,35 +6671,6 @@ export const ALL_ITEMS = {
         ],
     },
 
-    sharpness_5: {
-        // Appearance:
-        ref: "sharpness_5", rarity: "legendary", info: {name: "?ENCHANT[Sharpness V]",
-        description: "Increase all ?DMG[Damage] dealt to other characters by ?DMG[$nreg_increase] for ?TURN[$nreg_turns Turns]."},
-        imgOverride: "ench_book",
-
-        // Shop Details:
-        cost: 48, weightModifier: 1,
-        unique: false,
-
-        // Behaviour:
-        startDurability: 1,
-        regs: {numRegs: {increase: 5, turns: 3}},
-        numRegRngs: {
-            increase: {min: 4, max: 8},
-            turns: {min: 2, max: 5},
-        },
-        useCondition: NO_COND,
-        actionsOnUse: [
-            () => runAction_sound("enchant", 1, 1),
-            () => runAction_effect(accessCurrentItemOwner(), "t_damage_inflicted_increase_flat", {
-                name: "?ENCHANT[Sharpness V]",
-                colourOverride: "#8a528b",
-            }, {
-                numRegs: {damageIncrease: accessItemNumVals().increase}
-            }, accessItemNumVals().turns),
-        ],
-    },
-
     /*skeleton_knife: {
         // Appearance:
         ref: "skeleton_knife", rarity: "legendary", info: {name: "?SKELE[Skeleton Knife]",
@@ -6653,7 +6782,7 @@ export const ALL_ITEMS = {
             turns: {min: 3, max: 7},
             dice: {min: 2, max: 5, luck: -3},
         },
-        useCondition: NO_COND,
+        useCondition: () => preconditionEval(charCanEquipDice(accessCurrentItemOwner())),
         actionsOnUse: [
             () => runAction_sound("movementfx", 0.5, 1.5),
             () => runAction_alert("Dice equipped!", {cols: ['#1e30aa', '#88acf3', '#dfe4f9', '#223194'], dir: -55}),
@@ -6661,7 +6790,6 @@ export const ALL_ITEMS = {
             // LOOP v
                 () => runAction_loadReg_newDice(randomSingleElementFromWeightedList(getDiceTypeStreamlinedWeightedList().filter(d => DICE[d.item].weight < 18)), ["lucky"], accessItemNumVals().turns),
                 () => runAction_editCharacterDiceList(accessCurrentItemOwner(), accessDiceReg()),
-                () => runAction_message("You've equipped a " + getFullDiceName(accessDiceReg()), undefined, generateDiceItemFrame(accessDiceReg())),
         ],
     },
 
@@ -6721,6 +6849,33 @@ export const ALL_ITEMS = {
             // LOOP v
                 () => runAction_damage(accessCurrentItemOwner(), accessCurrentLoopChar(), accessItemNumVals().explosionDamage, "$name was ?DEEPRED[disintegrated] by ?TRIACTIS[hardlight flares].", undefined, false, false),
             () => runAction_waitSeconds(1), // Delay in case this is triggered with random items queued after
+        ],
+    },
+
+    unbreaking: {
+        // Appearance:
+        ref: "unbreaking", rarity: "legendary", info: {name: "?ENCHANT[Unbreaking III]",
+        description: "Any custom Dice equipped during ?TURN[this Turn] will gain ?TURN[+$nreg_durability extra Durability]."},
+        imgOverride: "ench_book",
+
+        // Shop Details:
+        cost: 48, weightModifier: 0.9,
+        unique: false,
+
+        // Behaviour:
+        startDurability: 1,
+        regs: {numRegs: {durability: 3}},
+        numRegRngs: {
+            durability: {min: 2, max: 5, luck: 1},
+        },
+        useCondition: NO_COND,
+        actionsOnUse: [
+            () => runAction_sound("enchant", 1, 1),
+            () => runAction_effect(accessCurrentItemOwner(), "t_bonus_dice_durability", {
+                name: "?ENCHANT[Unbreaking III]",
+            }, {
+                numRegs: {increase: accessItemNumVals().durability}
+            }, 1, true),
         ],
     },
 

@@ -144,6 +144,10 @@ export function accessItemBoolVals() : Record<string, boolean> {
     return get(itemReg).type.regs.boolRegs ?? {}
 }
 
+export function accessPrecondItemReg() : Item {
+    return get(itemPrecondCheckReg)
+}
+
 export function accessPrecondItemStrVals() : Record<string, string> {
     return get(itemPrecondCheckReg).type.regs.strRegs ?? {}
 }

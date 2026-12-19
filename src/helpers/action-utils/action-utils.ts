@@ -49,7 +49,7 @@ export function clearAllOverlays() {
 // Dummy Item frame for displaying dice that did not originate from an item in a message
 export function generateDiceItemFrame(dice: Dice) : Item {
     const itemFrame: Item = {
-        type: ALL_ITEMS["dice_random"],
+        type: {...ALL_ITEMS["dice_random"]},
         durability: 1,
         sellValue: 0,
         diceRef: dice,

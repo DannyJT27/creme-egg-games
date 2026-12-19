@@ -4,7 +4,7 @@ import { generateDiceItemFrame, preconditionEval } from "../helpers/action-utils
 import { accessBotCharReg, accessCharListReg, accessCharReg, accessCurrentLoopChar, accessCurrentLoopTile, accessCurrentTurnChar, accessDiceReg, accessFullCharList, accessItemReg, accessNumValueReg, accessRngRangeRegisterVal } from "../helpers/action-utils/action-register-access"
 import { chList_alive, chList_inDimension, chList_notThisTurn, chList_onTile, chList_players, chListJoin_addChar, chListSort_furthest, chListSort_randomise, chListSort_reverseOrder, tlList_adjacent, tlList_inDimension, tlList_withinDist, tlList_xPosGreaterThan } from "../helpers/action-utils/list-filters"
 import { runAction_alert, runAction_card, runAction_overlay, runAction_damage, runAction_editCharacterDiceList, runAction_effect, runAction_healthSet, runAction_ifElse_condition, runAction_ifElse_currentTurnCharIs, runAction_loadReg_charList, runAction_loadReg_movementsRemainingUpdate, runAction_loadReg_newDice, runAction_loadReg_numValueReg, runAction_loadReg_randomChar, runAction_loadReg_rollRangeRng, runAction_loopGen_charList, runAction_loopGen_number, runAction_loopGen_tileList, runAction_message, runAction_money, runAction_move, runAction_shuffleCharacters, runAction_sound, runAction_transitionIn, runAction_transitionOut, runAction_trap, runAction_varianceFactor, runAction_waitSeconds, runAction_loadReg_newItem, runAction_loadReg_newItem_ACYCLIC, runAction_editCharacterItemList, runAction_bot, runAction_heal, runAction_killPlayer, runAction_job, runAction_voiceRule, runAction_updateStoreValueNumeric, runAction_teleport, runAction_dimension, runAction_ifElse_chance } from "../helpers/actions"
-import { anyPlayersInEnd, botSpawnConditions, charHasEffect, getDiceTypeStreamlinedWeightedList, getFullDiceName, getListOfDiceWithBlacklistedModifier, isCharInDimension, isCharInFirst, isCharsCurrentTurn } from "../helpers/char-utils"
+import { anyPlayersInEnd, botSpawnConditions, charCanEquipDice, charHasEffect, getDiceTypeStreamlinedWeightedList, getFullDiceName, getListOfDiceWithBlacklistedModifier, isCharInDimension, isCharInFirst, isCharsCurrentTurn } from "../helpers/char-utils"
 import { getTileDimension } from "../helpers/map-utils"
 import { randomMultipleElementsFromBalancedList, randomNumberRange, randomSingleItemRefFromWeightedPool, randomSingleItemRefFromWeightedPool_ACYCLIC, randomSingleElementFromBalancedList, randomSingleElementFromWeightedList } from "../helpers/rng"
 import { MapDimension, type EventCard, type Precondition } from "../types/types"
@@ -35,7 +35,7 @@ export const ALL_CARDS = {
 
     agility_charm: {
         ref: "agility_charm", category: "blessing", info: {name: "Charm of Agility",
-        description: "?MOVE[+2 Turn Movement] as well as ?MOVE[+15% Turn Movement] for ?TURN[3 Turns]."},
+        description: "?MOVE[+2 Turn Movement] and ?MOVEMULT[+0.2 Movement Multiplier] for ?TURN[3 Turns]."},
         pullCondition: NO_COND,
         preventDoubling: false,
         actionsOnPull: [
@@ -45,11 +45,11 @@ export const ALL_CARDS = {
             }, {
                 numRegs: {increase: 2},
             }, 3),
-            () => runAction_effect(accessCurrentTurnChar(), "t_movement_increase_modifier", {
-                name: "Agility Charm Bonus",
+            () => runAction_effect(accessCurrentTurnChar(), "t_movement_multiplier_increase_flat", {
+                name: "Agility Charm Multiplier",
                 colourOverride: "#e9de7e",
             }, {
-                numRegs: {percentIncrease: 0.15},
+                numRegs: {increase: 0.2},
             }, 3),
         ],
         weightModifier: 0.9
@@ -57,7 +57,7 @@ export const ALL_CARDS = {
 
     agility_charm_supreme: {
         ref: "agility_charm_supreme", category: "blessing", info: {name: "?BRIGHT[Supreme Charm of Agility]",
-        description: "Gain the ?BRIGHT[Groundwork] Effect and ?MOVE[+4 Turn Movement] for ?TURNS[3 Turns]\nThe ?BRIGHT[Groundwork] Effect changes Tile Movements to only have an ?CHANCE[75% Chance] of consuming ?TURN[Remaining Movement].", 
+        description: "Gain the ?BRIGHT[Groundwork] Effect and ?MOVE[+4 Turn Movement] for ?TURNS[3 Turns]\nThe ?BRIGHT[Groundwork] Effect changes Tile Movements to only have an ?CHANCE[66% Chance] of consuming ?TURN[Remaining Movement].", 
         quip: "\"Fast is what you do best, ain't it? Just keep running.\""},
         pullCondition: NO_COND,
         preventDoubling: true,
@@ -144,15 +144,15 @@ export const ALL_CARDS = {
 
     huss: {
         ref: "huss", category: "blessing", info: {name: "Huss Huss Huss",
-        description: "?MOVE[+100% Turn Movement] for ?TURN[1 Turn]."},
+        description: "?MOVEMULT[+1 Movement Multiplier] for ?TURN[this Turn]."},
         pullCondition: NO_COND,
         preventDoubling: false,
         actionsOnPull: [
-            () => runAction_effect(accessCurrentTurnChar(), "t_movement_increase_modifier", {
+            () => runAction_effect(accessCurrentTurnChar(), "t_movement_multiplier_increase_flat", {
                 name: "Huss Huss Huss",
                 colourOverride: "#6d924d",
             }, {
-                numRegs: {percentIncrease: 1},
+                numRegs: {increase: 1},
             }, 1, true),
         ],
         weightModifier: 0.8
@@ -291,8 +291,6 @@ export const ALL_CARDS = {
         weightModifier: 0 // Replaces all blessing cards in super_hell. A high weight modifier would cause lag.
     },
 
-    // tbc more when positive effects are more diverse from the terraria potions addition
-
     // - CATACLYSM CARDS -
     // Major downsides to all characters
 
@@ -301,7 +299,7 @@ export const ALL_CARDS = {
         description: "All alive players have a ?CHANCE[50% Chance] of being Blinded for ?TURN[2 Turns]. " + 
         "If a player isn't blinded, ?ICE[Freeze] them for ?TURN[2 Turns] instead."},
         pullCondition: NO_COND,
-        preventDoubling: false,
+        preventDoubling: true,
         actionsOnPull: [
             () => runAction_sound("whoosh_small", 1, 2.5),
             () => runAction_loopGen_charList(chList_alive(true, chList_players()), 5),
@@ -468,7 +466,7 @@ export const ALL_CARDS = {
         description: "Deal ?DMG[3 Damage] to a random alive character. Repeat this 66 times, stopping early if the character who drew this card ?DEEPRED[dies].",
         quip: "?HELL[\"You can see it, Mahoraga!\"]"},
         pullCondition: () => preconditionEval(!isCharInDimension(accessCurrentTurnChar(), MapDimension.super_hell)),
-        preventDoubling: false,
+        preventDoubling: true,
         actionsOnPull: [
             () => runAction_overlay("shrine", "#ff0000", 0.7, 10, 10, 2000),
             () => runAction_sound("shrine", 1, 1),
@@ -483,18 +481,18 @@ export const ALL_CARDS = {
                     () => runAction_damage(accessCurrentTurnChar(), accessCharReg(), 3, "$name was ?DEEPRED[dismantled].", {sfx: "damage_taken", vol: 0.5}, false, false),
                     () => runAction_waitSeconds(0.12),
         ],
-        weightModifier: 0.6
+        weightModifier: 0.2
     },
 
     nat_1: {
         ref: "nat_1", category: "cataclysm", info: {name: "?EVIL[Nat 1]",
-        description: "Give every Player an ?EVIL[Evil] D20 that lasts ?TURN[2 Turns]."},
+        description: "Give every Player a ?WHITE[Negative] ?EVIL[Evil] D20 that lasts ?TURN[2 Turns]."},
         pullCondition: NO_COND,
         preventDoubling: false,
         actionsOnPull: [
             () => runAction_loopGen_charList(chList_players(), 2),
             // LOOP v
-                () => runAction_loadReg_newDice("d20", ["evil"], 2),
+                () => runAction_loadReg_newDice("d20", ["evil", "negative"], 2),
                 () => runAction_editCharacterDiceList(accessCurrentLoopChar(), accessDiceReg()),
         ],
         weightModifier: 0.4
@@ -904,11 +902,11 @@ export const ALL_CARDS = {
         weightModifier: 0.3
     },
 
-    london: {
+    /*london: {
         ref: "london", category: "curse", info: {name: "London",
-        description: "?METAL[Summon] a Scavenger which gains random Items ?TURN[every Turn] and wonders around aimlessly.\n\nIt will use the Items with ?DEEPRED[zero thought behind its actions] and will only perish for good after ?TURN[10 Turns]."},
+        description: "?METAL[Summon] 4 Pigeons with ?CSGO[Knifes] that will likely start violently swinging them."},
         pullCondition: () => preconditionEval(botSpawnConditions(accessCurrentTurnChar())),
-        preventDoubling: false,
+        preventDoubling: true,
         actionsOnPull: [
             () => runAction_sound("beetle", 0.5, 2),
             () => runAction_bot("scavenger", randomSingleElementFromBalancedList(tlList_adjacent(accessCurrentTurnChar().onTile))),
@@ -922,7 +920,7 @@ export const ALL_CARDS = {
             () => runAction_effect(accessBotCharReg(), "bot_perishable", {}, {}, 10, false, true),
         ],
         weightModifier: 0.4
-    },
+    },*/
 
     nether_portal: {
         ref: "nether_portal", category: "curse", info: {name: "?VIOLET[Nether Portal]",
@@ -938,12 +936,11 @@ export const ALL_CARDS = {
     no_gain: {
         ref: "no_gain", category: "curse", info: {name: "No pain, no gain",
         description: "Equip a random ?DEVIL[Contract] Dice that lasts ?TURN[3 Turns]."},
-        pullCondition: NO_COND,
+        pullCondition: () => preconditionEval(charCanEquipDice(accessCurrentTurnChar())),
         preventDoubling: false,
         actionsOnPull: [
             () => runAction_loadReg_newDice(randomSingleElementFromWeightedList(getDiceTypeStreamlinedWeightedList(getListOfDiceWithBlacklistedModifier("contract"))), ["contract"], 3),
             () => runAction_editCharacterDiceList(accessCurrentTurnChar(), accessDiceReg()),
-            () => runAction_message("You've unwillingly equipped a " + getFullDiceName(accessDiceReg()), undefined, generateDiceItemFrame(accessDiceReg())),
         ],
         weightModifier: 0.7
     },
@@ -1031,7 +1028,7 @@ export const ALL_CARDS = {
         ref: "scavenger", category: "curse", info: {name: "Combat Shrine",
         description: "?METAL[Summon] a Scavenger which gains random Items ?TURN[every Turn] and wonders around aimlessly.\n\nIt will use the Items with ?DEEPRED[zero thought behind its actions] and will only perish for good after ?TURN[10 Turns]."},
         pullCondition: () => preconditionEval(botSpawnConditions(accessCurrentTurnChar())),
-        preventDoubling: false,
+        preventDoubling: true, // Prevent multiple bots being spawned
         actionsOnPull: [
             () => runAction_sound("beetle", 0.5, 2),
             () => runAction_bot("scavenger", randomSingleElementFromBalancedList(tlList_adjacent(accessCurrentTurnChar().onTile))),
@@ -1055,7 +1052,6 @@ export const ALL_CARDS = {
         actionsOnPull: [
             () => runAction_loadReg_newDice(randomSingleElementFromWeightedList(getDiceTypeStreamlinedWeightedList(getListOfDiceWithBlacklistedModifier("evil"))), ["evil"], 3),
             () => runAction_editCharacterDiceList(accessCurrentTurnChar(), accessDiceReg()),
-            () => runAction_message("You've unwillingly equipped a " + getFullDiceName(accessDiceReg()), undefined, generateDiceItemFrame(accessDiceReg())),
         ],
         weightModifier: 0.8
     },
@@ -1131,7 +1127,7 @@ export const ALL_CARDS = {
 
     // - HAVOC MODIFIERS -
     // Major gamerule changes that don't overlap.
-    
+
     cavemen: {
         ref: "pistol_round", category: "havoc", info: {name: "?BROWN[Fight Like Caveman]",
         description: "Give all characters 3 random ?BROWN[Pebbles]."},

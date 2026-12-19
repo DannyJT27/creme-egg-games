@@ -345,6 +345,7 @@ export type DiceModifier = {
     extraTurnsLeft: number // Added to turnsLeft on creation
     extraLuck: number
     actionsOnRoll: GameAction[] // Trigger before the DiceType ones, assuming no types cause (instant) death
+    actionsOnEquip: GameAction[] // Queued by editCharacterDiceList upon the Dice being equipped.
 
     // Rarity
     // Doesn't use weights - Each DiceModifier has a % chance of being on any Dice that doesn't blacklist it.

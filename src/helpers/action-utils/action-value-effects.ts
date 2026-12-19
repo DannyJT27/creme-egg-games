@@ -1,14 +1,17 @@
 // Functions which handle the modification of certain values based on present effects and other factors
 
 import { DICE_MODIFIERS } from "../../constants/dice"
-import { IMMORTAL_MOVEMENT_CAP } from "../../constants/game-config"
+import { IMMORTAL_MOVEMENT_CAP, MAX_DICE_EQUIPPED } from "../../constants/game-config"
 import { tileUnitsToDist } from "../../constants/map-tile-layouts"
+import { movementsRemaining } from "../../store/store"
 import { MapDimension, type Dice, type GameCharacter } from "../../types/types"
-import { runAction_cleanseEffect } from "../actions"
+import { runAction_alert, runAction_cleanseEffect } from "../actions"
 import { getCharAllEffects, getCharFromRef, isCharInDimension, isCharsCurrentTurn } from "../char-utils"
 import { getTileGlobalXPos, tileEuclideanDistance } from "../map-utils"
 import { coinFlipBoolean, hitChance, nrangeRngValue } from "../rng"
-import { accessFullCharList } from "./action-register-access"
+import { playSoundEffect } from "../sfx-audio"
+import { accessFullCharList, accessMovementsRemainingReg } from "./action-register-access"
+import { waitSeconds } from "./action-utils"
 
 export function computeEffectiveValue_card(init: string, ch: GameCharacter) : string {
     let final = init
@@ -168,6 +171,28 @@ export function computeEffectiveBoolean_damageBlock(ch: GameCharacter) : boolean
     return final
 }
 
+export function computeEffectiveValue_diceEquippedLimit(init: number, ch: GameCharacter) : number {
+    let final = init
+
+    // Check dice - flat addition/subtraction
+    const diceList = ch.dice
+    diceList.forEach(dice => {
+        if(dice.modifiers.includes("negative")) {
+            final += 1
+        }
+    })
+    
+    // Check effects - flat addition/subtraction
+    const effectList = getCharAllEffects(ch)
+    effectList.forEach(effect => {
+        if(effect.type.ref === "voucher_antimatter") {
+            final += effect.type.regs.numRegs?.increase ?? 1
+        }
+    })
+
+    return final
+}
+
 export function computeEffectiveValue_diceLuck(dice: Dice, ch: GameCharacter) : number {
     let final = dice.type.luck
     
@@ -190,6 +215,13 @@ export function computeEffectiveValue_diceLuck(dice: Dice, ch: GameCharacter) : 
     itemList.forEach(item => {
         if(item.type.ref === "purity") {
             final -= item.type.regs.numRegs?.luckDecrease ?? 0
+        }
+    })
+
+    // Check dice modifiers - limitless force set to 0
+    modifierList.forEach(m => {
+        if(m.ref === "limitless") {
+            final = 0
         }
     })
 
@@ -237,7 +269,7 @@ export function computeEffectiveValue_modifierOdds(init: number, ch: GameCharact
     const effectList = getCharAllEffects(ch)
     effectList.forEach(effect => {
         if(effect.type.ref === "voucher_hone") {
-            final *= 0.25
+            final *= 0.5
         }
     })
 
@@ -264,6 +296,14 @@ export function computeEffectiveValue_money(init: number, ch: GameCharacter) : n
 
 export function computeEffectiveValue_movement(init: number, ch: GameCharacter) : number {
     let final = init
+
+    // Check dice - flat addition/subtraction
+    const diceList = ch.dice
+    diceList.forEach(dice => {
+        if(dice.modifiers.includes("foil")) {
+            final += 1
+        }
+    })
 
     // Check effects - flat addition/subtraction
     const effectList = getCharAllEffects(ch)
@@ -301,11 +341,6 @@ export function computeEffectiveValue_movement(init: number, ch: GameCharacter) 
 
         if(effect.type.ref === "dimension_effects_hell") {
             final *= 1.33
-        }
-
-        if(effect.type.ref === "growth_nectar") {
-            //console.log("adding growth nectar effect with count: " + effectList.filter(e => e.type.category === "positive" && !e.type.hidden).length)
-            final *= 1 + ((effect.type.regs.numRegs?.percentIncrease ?? 0) * effectList.filter(e => e.type.category === "positive" && !e.type.hidden).length)
         }
 
         if(effect.type.ref === "reborn") {
@@ -358,70 +393,7 @@ export function computeEffectiveValue_movement(init: number, ch: GameCharacter) 
         }
     })
 
-    // Check effects - multiplication AFTER others
-    effectList.forEach(effect => {
-        if(effect.type.ref === "directionally_challenged") {
-            if(effect.type.regs.numRegs?.divisor && Math.round(final) % effect.type.regs.numRegs?.divisor == 0) final *= -1
-        }
-    })
-
-    // Check effects - lower limits
-    effectList.forEach(effect => {
-        if(effect.type.ref === "dimension_effects_end") {
-            final = Math.max(final, 1)
-        }
-
-        if(effect.type.ref === "dimension_effects_super_hell") {
-            final = Math.max(final, 1)
-        }
-    })
-
-
-    // Check effects - upper limits (prioritised over lower limits)
-    effectList.forEach(effect => {
-        if(effect.type.ref === "dimension_effects_super_hell") {
-            final = Math.min(final, 6)
-        }
-
-        if(effect.type.ref === "immortality") {
-            final = Math.min(final, IMMORTAL_MOVEMENT_CAP)
-        }
-
-        if(effect.type.ref === "t_chance_to_block_damage") {
-            final = Math.min(final, IMMORTAL_MOVEMENT_CAP)
-        }
-
-        if(effect.type.ref === "t_movement_cap") {
-            if(effect.type.regs.numRegs?.cap) final = Math.min(final, effect.type.regs.numRegs.cap)
-        }
-    })
-
-    // Check special effects - bot targets
-    effectList.forEach(effect => {
-        if(effect.type.ref === "b_john_wick") {
-            if(getTileGlobalXPos(ch.onTile) > getTileGlobalXPos(getCharFromRef(effect.type.regs.strRegs?.target ?? "john_wick").onTile) && final > 0) final *= -1
-            if(getTileGlobalXPos(ch.onTile) < getTileGlobalXPos(getCharFromRef(effect.type.regs.strRegs?.target ?? "john_wick").onTile) && final < 0) final *= -1
-        }
-
-        if(effect.type.ref === "b_something") {
-            if (isCharInDimension(getCharFromRef(effect.type.regs.strRegs?.target ?? "something"), MapDimension.super_hell)) final *= coinFlipBoolean() ? 1 : -1
-            else if(getTileGlobalXPos(ch.onTile) > getTileGlobalXPos(getCharFromRef(effect.type.regs.strRegs?.target ?? "something").onTile) && final > 0) final *= -1
-            else if(getTileGlobalXPos(ch.onTile) < getTileGlobalXPos(getCharFromRef(effect.type.regs.strRegs?.target ?? "something").onTile) && final < 0) final *= -1
-        }
-    })
-
-    // Check special effects - modulus and immobile takes full priority over everything else
-    effectList.forEach(effect => {
-        if(effect.type.ref === "modulus") {
-            if(final < 0) final *= -1
-        }
-
-        if(effect.type.ref === "t_immobile") {
-            final *= 0
-        }
-    })
-
-    return Math.round(final) // Final movement must be whole number
+    return Math.round(final * 10) / 10 // This is pre-movement mult, so okay to be decimal
 }
 
 // For each 1 or -1
@@ -437,6 +409,147 @@ export function computeEffectiveValue_movementIndividual(init: number, ch: GameC
     })
 
     return final
+}
+
+// This should only have addition/subtraction, since it multiplies movement itself.
+export function computeEffectiveValue_movementMultiplier(init: number, ch: GameCharacter) : number {
+    let final = init
+    
+    // Check effects - flat addition/subtraction
+    const effectList = getCharAllEffects(ch)
+    effectList.forEach(effect => {
+        if(effect.type.ref === "dice_cutout") {
+            final += (effect.type.regs.numRegs?.increase ?? 0) * (computeEffectiveValue_diceEquippedLimit(MAX_DICE_EQUIPPED, ch) - ch.dice.length)
+        }
+
+        if(effect.type.ref === "growth_nectar") {
+            final += (effect.type.regs.numRegs?.increase ?? 0) * effectList.filter(e => e.type.category === "positive" && !e.type.hidden).length
+        }
+
+        if(effect.type.ref === "t_movement_multiplier_increase_flat") {
+            final += effect.type.regs.numRegs?.increase ?? 0
+        }
+    })
+
+    return Math.round(100 * final) / 100 // Just in case of the accursed 0.1 + 0.2 gimmick
+}
+
+// This one works slightly differently, running each change individually with alerts to show the players whats happening
+// It's used for special movement effects AFTER multiplier is applied
+// It doesn't use 'final' or 'init', instead updating the register directly.
+// Honestly its only here because it's a similar logical process to the others
+export async function computeEffectiveValue_movementPostMultAlerts(ch: GameCharacter) {
+    const effectList = getCharAllEffects(ch)
+    const ALERT_DELAY = 0.3
+
+    // Check effects - directionally challenged
+    for (const effect of effectList) {
+        if (effect.type.ref === "directionally_challenged") {
+            if (effect.type.regs.numRegs?.divisor && (Math.round(accessMovementsRemainingReg()) % effect.type.regs.numRegs?.divisor == 0)) {
+                movementsRemaining.update(m => m * -1)
+                playSoundEffect("fail", 0.3, 0.8)
+                await runAction_alert("Uhhh... which way?", {cols: [effect.type.colourOverride ?? "#62a3a3"], dir: 0}, true)
+                await waitSeconds(ALERT_DELAY)
+            }
+        }
+    }
+
+    // Check effects - dimensional lower limits
+    if (effectList.some(e => e.type.ref === "dimension_effects_end")) {
+        if (accessMovementsRemainingReg() < 1) {
+            movementsRemaining.update(m => 1)
+            playSoundEffect("bless", 0.2, 0.6)
+            await runAction_alert("Keep moving forward!", {cols: ["#8cd2b5"], dir: 0}, true)
+            await waitSeconds(ALERT_DELAY)
+        }
+    }
+
+    if (effectList.some(e => e.type.ref === "dimension_effects_super_hell")) {
+        if (accessMovementsRemainingReg() < 1) {
+            movementsRemaining.update(m => 1)
+            playSoundEffect("damage_taken", 0.2, 0.5)
+            await runAction_alert("wrong way.", {cols: ["#6e4b4b", "#4a1414", "#432121"], dir: 66}, true)
+            await waitSeconds(ALERT_DELAY)
+        }
+    }
+
+    // Check effects - upper limits (prioritised over lower limits)
+    for (const effect of effectList) {
+        if (effect.type.ref === "t_movement_cap") {
+            if (effect.type.regs.numRegs?.cap && (accessMovementsRemainingReg() > effect.type.regs.numRegs?.cap)) {
+                movementsRemaining.update(m => effect.type.regs.numRegs?.cap ?? m)
+                playSoundEffect("whoosh", 0.3, 1.3)
+                await runAction_alert("Capped!", {cols: ['#a8c8e8', '#488fd6'], dir: 55}, true)
+                await waitSeconds(ALERT_DELAY)
+            }
+        }
+    }
+
+    if (effectList.some(e => e.type.ref === "dimension_effects_super_hell")) {
+        if (accessMovementsRemainingReg() > 6) {
+            movementsRemaining.update(m => 6)
+            playSoundEffect("damage_taken", 0.2, 0.5)
+            await runAction_alert("not so fast.", {cols: ["#6e4b4b", "#4a1414", "#432121"], dir: 66}, true)
+            await waitSeconds(ALERT_DELAY)
+        }
+    }
+
+    if (effectList.some(e => e.type.ref === "immortality" || e.type.ref === "t_chance_to_block_damage")) {
+        if (accessMovementsRemainingReg() > IMMORTAL_MOVEMENT_CAP) {
+            movementsRemaining.update(m => IMMORTAL_MOVEMENT_CAP)
+            playSoundEffect("whoosh", 0.3, 1.3)
+            await runAction_alert("Capped!", {cols: ['#e0fd37', '#c5ff3d', '#30ff1d'], dir: 50}, true)
+            await waitSeconds(ALERT_DELAY)
+        }
+    }
+
+    // Check special effects - bot targets
+    if (effectList.some(e => e.type.ref === "b_john_wick")) {
+        const target = effectList.filter(e => e.type.ref === "b_john_wick")[0].type.regs.strRegs?.target ?? "john_wick"
+        if (
+            (getTileGlobalXPos(ch.onTile) > getTileGlobalXPos(getCharFromRef(target).onTile) && accessMovementsRemainingReg() > 0) ||
+            (getTileGlobalXPos(ch.onTile) < getTileGlobalXPos(getCharFromRef(target).onTile) && accessMovementsRemainingReg() < 0)
+        ) {
+            movementsRemaining.update(m => m * -1)
+            playSoundEffect("whoosh", 0.2, 1.8)
+            await runAction_alert("This way.", {cols: ['#342a2a'], dir: 0}, true)
+            await waitSeconds(ALERT_DELAY)
+        }
+    }
+
+    if (effectList.some(e => e.type.ref === "b_something")) {
+        const target = effectList.filter(e => e.type.ref === "b_something")[0].type.regs.strRegs?.target ?? "something"
+        if(isCharInDimension(getCharFromRef(target), MapDimension.super_hell)) {
+            movementsRemaining.update(m => m * (coinFlipBoolean() ? -1 : 1))
+        } else if (
+            (getTileGlobalXPos(ch.onTile) > getTileGlobalXPos(getCharFromRef(target).onTile) && accessMovementsRemainingReg() > 0) ||
+            (getTileGlobalXPos(ch.onTile) < getTileGlobalXPos(getCharFromRef(target).onTile) && accessMovementsRemainingReg() < 0)
+        ) {
+            movementsRemaining.update(m => m * -1)
+        }
+        playSoundEffect("bone_crack", 0.8, 0.3)
+        await runAction_alert("👁", {cols: ['#ffb9b9', '#ffffff', '#ffb9b9'], dir: 0}, true)
+        await waitSeconds(ALERT_DELAY)
+    }
+
+    if (effectList.some(e => e.type.ref === "modulus")) {
+        if (accessMovementsRemainingReg() < 0) {
+            movementsRemaining.update(m => m * -1)
+            playSoundEffect("movementfx", 0.3, 0.8)
+            await runAction_alert("Tatakae.", {cols: ['#e42626', '#d27f21', '#ece25b'], dir: -30}, true)
+            await waitSeconds(ALERT_DELAY)
+        }
+    }
+
+    if (effectList.some(e => e.type.ref === "t_immobile")) {
+        console.log("hello world")
+        if (accessMovementsRemainingReg() !== 0) {
+            movementsRemaining.update(m => 0)
+            playSoundEffect("spark", 0.2, 1.8)
+            await runAction_alert("...but you can't move.", {cols: ['#73f3d3', '#9bd5ff', '#afffeb', '#afffff'], dir: 50}, true)
+            await waitSeconds(ALERT_DELAY)
+        }
+    }
 }
 
 // Number range OUTPUT modifier, meaning it effects the number after the roll has already been done
