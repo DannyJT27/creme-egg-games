@@ -2,7 +2,7 @@ import { accessBotCharReg, accessChoiceRegisterIndex, accessCurrentLoopPlayingCa
 import { preconditionEval } from "../helpers/action-utils/action-utils"
 import { tlList_notTile, tlList_withinDist } from "../helpers/action-utils/list-filters"
 import { runAction_bot, runAction_card, runAction_choice, runAction_choiceItem, runAction_choicePlayingCard, runAction_damage, runAction_diagnosis, runAction_dialogueClose, runAction_dialogueLine, runAction_dialogueMultipleLines, runAction_editCharDice, runAction_editCharItems, runAction_effect, runAction_effectFromWeightedPoolItem_ACYCLIC, runAction_ifElse_chance, runAction_ifElse_condition, runAction_itemCorrupt, runAction_job, runAction_loadReg_movementsRemainingUpdate, runAction_loadReg_newDice, runAction_loadReg_newItem_ACYCLIC, runAction_loadReg_numValueReg, runAction_loadReg_playingCardList, runAction_loadReg_rollRangeRng, runAction_loopGen_number, runAction_loopGen_playingCardList, runAction_message, runAction_minigame, runAction_money, runAction_move, runAction_music, runAction_overlay, runAction_playingCardAdd, runAction_shop, runAction_sound, runAction_teleport, runAction_waitSeconds } from "../helpers/actions"
-import { botSpawnConditions, charCanGetItems, charCanOpenTurnStore, charCorruptableItems, charHasEffect, charRemainingItemSlots, getDiceTypeStreamlinedWeightedList, isItemCorruptable, totalTurnCycleMinigamesPlayed } from "../helpers/char-utils"
+import { botSpawnConditions, charCanGetItems, charCanOpenTurnShop, charCorruptableItems, charHasEffect, charRemainingItemSlots, getDiceTypeStreamlinedWeightedList, isItemCorruptable, totalTurnCycleMinigamesPlayed } from "../helpers/char-utils"
 import { minigamePoolGenFromHistory } from "../helpers/minigame-utils"
 import { generateNewPlayingCard, getDeckSize } from "../helpers/play-card-utils"
 import { randomItemSelectionFromWeightedPool, randomNumberRange, randomWholeNumberRange, randomSingleElementFromBalancedList, randomSingleElementFromWeightedList } from "../helpers/rng"
@@ -316,7 +316,7 @@ export const ALL_EVENTS = { // butter fingers drops an item in front of you
         repeatable: false,
         
         weightModifier: 0.1, 
-        pullCondition: () => preconditionEval(charCanOpenTurnStore(accessCurrentTurnChar())),
+        pullCondition: () => preconditionEval(charCanOpenTurnShop(accessCurrentTurnChar())),
         allowBots: false, // no shops
 
         actionsOnPull: [
@@ -734,7 +734,7 @@ export const ALL_EVENTS = { // butter fingers drops an item in front of you
         repeatable: true,
         
         weightModifier: 0.15, 
-        pullCondition: () => preconditionEval(charCanOpenTurnStore(accessCurrentTurnChar())),
+        pullCondition: () => preconditionEval(charCanOpenTurnShop(accessCurrentTurnChar())),
         allowBots: false, // no shops
 
         actionsOnPull: [

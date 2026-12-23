@@ -3,7 +3,7 @@ import { generateDiceItemFrame } from "../helpers/action-utils/action-utils"
 import { computeEffectiveValue_chance } from "../helpers/action-utils/action-value-effects"
 import { chList_notThisTurn, chList_players, tlList_dance, tlList_inDimension, tlList_notTile, tlList_unlocked, tlList_withinDist } from "../helpers/action-utils/list-filters"
 import { runAction_card, runAction_choice, runAction_overlay, runAction_damage, runAction_editCharItems, runAction_effect, runAction_ifElse_chance, runAction_ifElse_condition, runAction_loadActionsToRunInstantly, runAction_loadReg_movementsRemainingUpdate, runAction_loadReg_newDice, runAction_loadReg_newItem, runAction_loadReg_rollRangeRng, runAction_loopGen_number, runAction_message, runAction_minigame, runAction_money, runAction_sound, runAction_tileRegValueUpdate, runAction_updateSpawn, runAction_waitSeconds, runAction_teleport, runAction_job, runAction_shop, runAction_heal, runAction_loopGen_tileList, runAction_loadReg_tileList, runAction_varianceFactor, runAction_randomItemUse_ACYCLIC, runAction_cleanseEffect, runAction_editCharDice, runAction_tileTypeUpdate, runAction_tileReactivityUpdate, runAction_killPlayer, runAction_deleteTile, runAction_loadReg_numValueReg, runAction_dimension, runAction_loadReg_charList, runAction_loopGen_charList, runAction_bot, runAction_music, runAction_loadReg_playingCardList, runAction_choicePlayingCard, runAction_cleanseCategoryEffects, runAction_updateStoreValue, runAction_awaitStoreValue, runAction_transitionIn, runAction_transitionOut, runAction_overlayRemoval, runAction_discordMessageServer, runAction_effectUpdateRegValue, runAction_maxHealth } from "../helpers/actions"
-import { charCanGetItems, charHasEffect, getDiceTypeStreamlinedWeightedList, getFullDiceName, isItemCorruptable } from "../helpers/char-utils"
+import { charCanGetItems, charHasEffect, charMaxHP, getDiceTypeStreamlinedWeightedList, getFullDiceName, isItemCorruptable } from "../helpers/char-utils"
 import { getStartingSpawnTile, markTileAsModified } from "../helpers/map-utils"
 import { minigamePoolGenFromHistory } from "../helpers/minigame-utils"
 import { balatroJokerlessScore, computeAllHands, getBestHand, nameOfHand } from "../helpers/play-card-utils"
@@ -1058,7 +1058,7 @@ export const TILE_TYPES = {
         actionsOnLand: [],
         actionsOnPassing: [         
             () => runAction_sound("heal", 0.4, randomNumberRange(1.2, 1.5)),
-            () => runAction_heal(accessCurrentTurnChar(), Math.ceil(accessCurrentTurnChar().maxHealth * 0.6)),
+            () => runAction_heal(accessCurrentTurnChar(), Math.ceil(charMaxHP() * 0.6)),
         ], 
         baseRegs: {},
         imageUrl: 'bubbles_large',
@@ -1074,7 +1074,7 @@ export const TILE_TYPES = {
         actionsOnLand: [],
         actionsOnPassing: [         
             () => runAction_sound("heal", 0.6, randomNumberRange(1.2, 1.5)),
-            () => runAction_heal(accessCurrentTurnChar(), accessCurrentTurnChar().maxHealth, true),
+            () => runAction_heal(accessCurrentTurnChar(), charMaxHP(), true),
         ], 
         baseRegs: {},
         imageUrl: 'bubbles_large',
@@ -2101,7 +2101,7 @@ export const TILE_TYPES = {
         actionsOnPassing: [
             () => runAction_varianceFactor(accessCurrentTurnChar(), 10),
             () => runAction_loadReg_rollRangeRng(accessCurrentTurnChar(), 3, 7, 2, 30),
-            () => runAction_ifElse_condition(accessCurrentTurnChar().maxHealth > 4, 1, 0),
+            () => runAction_ifElse_condition(charMaxHP() > 4, 1, 0),
             // TRUE v
                 () => runAction_effect(accessCurrentTurnChar(), "t_max_health_decrease", {name: "?LATIN[talis est vita]", colourOverride: "#430000"}, {}, accessRngRangeRegisterVal(), false, true),
             () => runAction_sound("mult", 0.3, 2),

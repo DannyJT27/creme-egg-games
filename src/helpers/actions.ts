@@ -1,10 +1,10 @@
 // Runs game actions
 import { get, type Readable, type Writable } from "svelte/store";
-import { actionQueue, alertDisplayDetails, alertItemDisplay, awaitingChoice, botCharReg, cardDisplayReference, characterInItemPhase, characterList, characterMoveAnimation, charListLoopReg, charListReg, charReg, choiceIgnoreStupidity, choiceList, choicePrompt, currentShopConfig, damageDealtReg, destroyedTileIds, dialogueCharacterToDisplay, dialogueInstantClose, dialogueText, diceReg, diceRolledNumberOverride, diceRollValueReg, dimensionalMapSectionList, droppedItemTraps, effectOwnerReg, effectReg, endTurnEarly, feedMessages, fireTileUpdate, globalStatusEffects, itemChoice, itemListReg, itemPrecondCheckReg, itemReg, itemsToChoose, itemUserReg, lastCardPulledReg, lastChoiceSelectionIndex, mapScrollPosition, messageCharacterToDisplay, messageItemToDisplay, messageToDisplay, minigameChoices, minigameCurrentTurnChar, minigameGameChooser, minigamePlayers, minigameRoundCountOverride, minigameTotalResults, movementMultiplier, movementsRemaining, numValueReg, playerTurnQueueCycleTemplate, playingCardChoice, playingCardDeck, playingCardListLoopReg, playingCardListReg, playingCardsToChoose, proceedFromDialogue, rngRangeValueReg1, rngRangeValueReg2, runningMinigame, runTransitionOverlay, screenOverlays, shopRerolls, showCardDisplay, showingAlert, showingDialogue, showingMessage, showingShop, tileChoiceId, tileIdsToChoose, tileListLoopReg, tileListReg, tileReg, transitionOverlayDuration, trapReg, turnNum, turnQueue, turnStartEventHistory, voiceRuleExtraDuration } from "../store/store";
+import { actionQueue, alertDisplayDetails, alertItemDisplay, awaitingChoice, botCharReg, cardDisplayReference, characterInItemPhase, characterList, characterMoveAnimation, charListLoopReg, charListReg, charReg, choiceIgnoreStupidity, choiceList, choicePrompt, currentShopConfig, damageDealtReg, destroyedTileIds, dialogueCharacterToDisplay, dialogueInstantClose, dialogueText, diceReg, diceRolledNumberOverride, diceRollValueReg, dimensionalMapSectionList, droppedItemTraps, effectOwnerReg, effectReg, endTurnEarly, feedMessages, fireEffectDurationUpdate, fireTileUpdate, globalStatusEffects, itemChoice, itemListReg, itemPrecondCheckReg, itemReg, itemsToChoose, itemUserReg, lastCardPulledReg, lastChoiceSelectionIndex, mapScrollPosition, messageCharacterToDisplay, messageItemToDisplay, messageToDisplay, minigameChoices, minigameCurrentTurnChar, minigameGameChooser, minigamePlayers, minigameRoundCountOverride, minigameTotalResults, movementMultiplier, movementsRemaining, numValueReg, playerTurnQueueCycleTemplate, playingCardChoice, playingCardDeck, playingCardListLoopReg, playingCardListReg, playingCardsToChoose, proceedFromDialogue, rngRangeValueReg1, rngRangeValueReg2, runningMinigame, runTransitionOverlay, screenOverlays, shopRerolls, showCardDisplay, showingAlert, showingDialogue, showingMessage, showingShop, tileChoiceId, tileIdsToChoose, tileListLoopReg, tileListReg, tileReg, transitionOverlayDuration, trapReg, turnNum, turnQueue, turnStartEventHistory, voiceRuleExtraDuration } from "../store/store";
 import { MapDimension, type ColourGradient, type Dice, type GameAction, type GameCharacter, type GameCharDisplay, type Item, type Job, type MinigameTypes, type PlayingCard, type RegisterValues, type ShopConfig, type StatusEffect, type StatusEffectTypeOverrides, type Tile, type Trap, type WeightedItem } from "../types/types";
 import { generateDiceItemFrame, getFormattedDeathMessage, ifElseActionBlockRemoval, startsWithVowel, waitForStoreValue, waitSeconds } from "./action-utils/action-utils";
 import { playSoundEffect, playSoundEffectAndWait, transitionGlobalVolume } from "./sfx-audio";
-import { charHasEffect, cleanseAllLocalEffectsOnRespawn, findEffectByRef, generateNewDice, generateNewItem, getCharAllEffects, getCharFromId, getCurrentTurnCharObj, getFullDiceName, getPersonalWeightedListOfCards, isCharAlive, isCharInDimension, isCharsCurrentTurn, isItemCorruptable, queueCharNotifications } from "./char-utils";
+import { charHasEffect, charMaxHP, cleanseAllLocalEffectsOnRespawn, findEffectByRef, generateNewDice, generateNewItem, getCharAllEffects, getCharFromId, getCurrentTurnCharObj, getFullDiceName, getPersonalWeightedListOfCards, isCharAlive, isCharInDimension, isCharsCurrentTurn, isItemCorruptable, queueCharNotifications } from "./char-utils";
 import { getAllTilesInDimension, getCharsOnTile, getTileDimension, getTileGlobalXPos, getTileLandActions, getTilePassingActions, hideDescription, markTileAsModified } from "./map-utils";
 import { generateCorruptedNumReg, hitChance, randomMultipleElementsFromBalancedList, nrangeRngValue, randomDerangementShuffleList, randomNumberRange, randomShuffleList, randomWholeNumberRange, randomSingleElementFromBalancedList, randomSingleElementFromWeightedList } from "./rng";
 import { dequeueMultiple, emptyQueue, putListAtFrontOfQueue, queue } from "./store-queue-utils";
@@ -422,7 +422,7 @@ export async function runAction_damage(
                         putListAtFrontOfQueue(actionQueue, [
                             () => runAction_sound("drink", 0.8, randomNumberRange(1, 1.2)),
                             () => runAction_sound("heal", 0.5, randomNumberRange(1, 1.2)),
-                            () => runAction_heal(char, Math.ceil(char.maxHealth * (char.items.find(i => i.type.ref === "power_elixir")?.type.regs.numRegs?.percentHeal ?? 0.5))),
+                            () => runAction_heal(char, Math.ceil(charMaxHP(char) * (char.items.find(i => i.type.ref === "power_elixir")?.type.regs.numRegs?.percentHeal ?? 0.5))),
                             () => runAction_editCharItems(char, char.items.find(i => i.type.ref === "power_elixir"), true),
                             () => runAction_feed(char.display.displayName + " ?HEAL[was saved from death by their] ?HEALTH[Power Elixir]."),
                             () => runAction_healthSet(char, Math.max(char.currentHealth - 1, 1), true), // Silently remove the 1HP from above
@@ -448,7 +448,7 @@ export async function runAction_damage(
                 runAction_sound("money", 0.3, randomNumberRange(1.6, 2))
             }
 
-            if (charHasEffect("global", "havoc_eclipse") && char.maxHealth > char.currentHealth && char.maxHealth > 1) {
+            if (charHasEffect("global", "havoc_eclipse") && charMaxHP(char) > char.currentHealth && charMaxHP(char) > 1) {
                 runAction_effect(char, "t_max_health_decrease", {name: "Curse", quip: "?LUNAR[The moon shines brightly.]", imgOverride: "shield", colourOverride: "#9c9c9c"}, {}, -1)
             }
 
@@ -744,8 +744,6 @@ export async function runAction_editCharItems(
             if(remove) {
                 char.items = char.items.filter(i => i !== itemObj)
                 itemObj.owner = undefined
-                // Clear Passive Effect if required
-                if(itemObj.type.passiveEffectRef) runAction_cleanseEffect(target, itemObj.type.passiveEffectRef, true)
             } else {
                 if(char.items.length >= computeEffectiveValue_itemHeldLimit(MAX_ITEMS_HELD, char) && !ignoreLimit) {
                     if(isCharsCurrentTurn(char)) putListAtFrontOfQueue(actionQueue, [
@@ -773,9 +771,6 @@ export async function runAction_editCharItems(
                         }])
                     }
                 }
-
-                // Add Passive Effect if required
-                if(itemObj.type.passiveEffectRef) runAction_effect(target, itemObj.type.passiveEffectRef, {}, {}, -1)
             }
         }
         return [...chars]
@@ -864,6 +859,7 @@ export async function runAction_effect(
             const existingEffect = findEffectByRef(target, effectType)
             if(existingEffect) {
                 existingEffect.turnsLeft += duration
+                fireEffectDurationUpdate.update(b => !b)
                 if(!silent && !effect.type.hidden && (target === "global" || isCharsCurrentTurn(target))) putListAtFrontOfQueue(actionQueue, [
                     () => runAction_message(effect.type.info.name + " is a unique Effect which cannot be stacked. It's duration has been extended instead.")
                 ])
@@ -1004,7 +1000,7 @@ export async function runAction_heal(
     allowOverheal: boolean = false,
 ) {
     if (val <= 0) return
-    if (!allowOverheal && target.currentHealth > target.maxHealth) return // No healing will be done
+    if (!allowOverheal && target.currentHealth > charMaxHP(target)) return // No healing will be done
 
     characterList.update(chars => {
         const finalVal = computeEffectiveValue_heal(val, target)
@@ -1012,7 +1008,7 @@ export async function runAction_heal(
         if (char && isCharAlive(char)) {
             const beforeHealth = char.currentHealth
             char.currentHealth += finalVal
-            if (!allowOverheal && char.currentHealth > char.maxHealth) char.currentHealth = char.maxHealth
+            if (!allowOverheal && char.currentHealth > charMaxHP(char)) char.currentHealth = charMaxHP(char)
             console.log(char.display.displayName + " has been healed " + finalVal + "HP, bringing them to " + char.currentHealth + "HP.")
             if (isCharsCurrentTurn(char)) {
                 putListAtFrontOfQueue(actionQueue, [() => runAction_overlay("healed", "#2bff00", 0.7, 0, 0, 500)])
@@ -1043,7 +1039,7 @@ export async function runAction_healthSet(
             char.currentHealth = val
             console.log(char.display.displayName + " had their Health updated to " + char.currentHealth + "HP.")
             if (char.currentHealth < 0) char.currentHealth = 1 // Prevent deaths being caused by this action
-            if (!allowOverheal && char.currentHealth > char.maxHealth) char.currentHealth = char.maxHealth
+            if (!allowOverheal && char.currentHealth > charMaxHP(char)) char.currentHealth = charMaxHP(char)
 
             if (!isCharsCurrentTurn(char) && !silent) {
                 queueCharNotifications(char, [{
@@ -1542,7 +1538,7 @@ export async function runAction_loopGen_tileList(
     putListAtFrontOfQueue(actionQueue, allIterationActions)
 }
 
-// Modify a character's max health
+// Modify a character's base max health
 export async function runAction_maxHealth(
     target: GameCharacter,
     val: number = 1,
@@ -1555,7 +1551,7 @@ export async function runAction_maxHealth(
             char.maxHealth = Math.max(override ? val : char.maxHealth + val, 1)
             if (!isCharsCurrentTurn(char) && !silent) {
                 queueCharNotifications(char, [{
-                    text: "Your ?HEALTH[Max Health] has been updated to " + char.maxHealth + ".", 
+                    text: "Your ?HEALTH[Base Max Health] has been updated to " + char.maxHealth + ".", 
                     persistThroughDeath: false
                 }])
             }
@@ -1938,7 +1934,7 @@ export async function runAction_respawn(
         const char = chars.find(ch => ch.charId === getCurrentTurnCharObj().charId)
         if (char) {
             runAction_teleport(char, 0, false, "teleport", char.spawnTile, true)
-            char.currentHealth = computeEffectiveValue_respawnHealth(char.maxHealth, char)
+            char.currentHealth = computeEffectiveValue_respawnHealth(charMaxHP(char), char)
 
             // Heirloom Dice
             char.dice.forEach(d => {

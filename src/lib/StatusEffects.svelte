@@ -1,7 +1,7 @@
 <script lang="ts">
     import { getCharFromId } from '../helpers/char-utils';
     import { hideDescription, showDescription } from '../helpers/map-utils';
-    import { characterList, currentCharIdTurn, globalStatusEffects, turnNum } from '../store/store';
+    import { characterList, currentCharIdTurn, fireEffectDurationUpdate, globalStatusEffects, turnNum } from '../store/store';
     import type { StatusEffect } from '../types/types'
 
     $: displayCharRef = $turnNum > 0 ? $characterList && getCharFromId($currentCharIdTurn) : $characterList && getCharFromId($currentCharIdTurn)
@@ -40,7 +40,9 @@
         >
             <img src="/src/assets/effects/{effect.type.imgOverride ?? effect.type.ref}.png" alt={effect.type.info.name} />
             {#if effect.turnsLeft > 0}
-                <div class="turns-badge" style="background: {effect.turnsLeft === 1 ? '#ff4444' : '#c03737;'};">{effect.turnsLeft}</div>
+                <div class="turns-badge" style="background: {effect.turnsLeft === 1 ? '#ff4444' : '#c03737;'};">
+                    {$fireEffectDurationUpdate ? effect.turnsLeft : effect.turnsLeft}
+                </div>
             {/if}
         </div>
     {/each}

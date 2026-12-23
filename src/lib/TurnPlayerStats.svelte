@@ -1,7 +1,7 @@
 <script lang="ts">
     import { accessCurrentTurnChar } from "../helpers/action-utils/action-register-access";
     import { runAction_overlay, runAction_scrollToCharacter, runAction_sound, runAction_voiceRuleStrike } from "../helpers/actions";
-    import { getCharFromId } from "../helpers/char-utils";
+    import { charMaxHP, getCharFromId } from "../helpers/char-utils";
     import { hideDescription, showDescription } from "../helpers/map-utils";
     import { formatMessage } from "../helpers/msg-html-formatter";
     import { putListAtFrontOfQueue } from "../helpers/store-queue-utils";
@@ -9,13 +9,14 @@
     import CharacterSprite from "./CharacterSprite.svelte";
 
     $: displayCharRef = $characterList ? getCharFromId($currentCharIdTurn) : getCharFromId($currentCharIdTurn)
+    $: maxHp = charMaxHP(displayCharRef)
     $: isPlayer = $characterList ? getCharFromId($currentCharIdTurn).player : getCharFromId($currentCharIdTurn).player
     $: colourScheme = displayCharRef.display.iconColour ?? '#DDDDDD';
     $: turnNumber = $turnNum
     $: nextTurnCharRef = getCharFromId($turnQueue[0] ?? 1)
 
     // Health display
-    $: maxDigits = String(displayCharRef.maxHealth).length
+    $: maxDigits = String(maxHp).length
     $: healthStr = String(Math.max(0, displayCharRef.currentHealth))
     $: paddingZeros = '0'.repeat(Math.max(0, maxDigits - healthStr.length))
 
@@ -112,7 +113,7 @@
                 {/if}
                 <span>{healthStr}</span>
             {/if}
-            <span>/{displayCharRef.maxHealth}</span>
+            <span>/{maxHp}</span>
         </div>
     
         <!-- Money -->

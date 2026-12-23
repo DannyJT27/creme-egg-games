@@ -1,8 +1,8 @@
 import { accessCurrentLoopChar, accessCurrentLoopTile, accessCurrentTurnChar, accessEffectOwnerChar, accessEffectReg, accessEffNumVals, accessEffStrVals, accessFullCharList, accessItemReg, accessMovementsRemainingReg, accessNumValueReg, accessRngRangeRegisterVal } from "../helpers/action-utils/action-register-access"
 import { computeEffectiveValue_income } from "../helpers/action-utils/action-value-effects"
 import { chList_alive, chList_notThisTurn, chList_onTile, chList_withinDist, chListTemplate_aliveNearToChar, chListTemplate_aliveOnCharsTile, tlList_dance, tlList_inDimension } from "../helpers/action-utils/list-filters"
-import { runAction_card, runAction_cleanseEffect, runAction_overlay, runAction_damage, runAction_effect_ACYCLIC, runAction_endTurn, runAction_heal, runAction_ifElse_chance, runAction_ifElse_condition, runAction_loadReg_rollRangeRng, runAction_loopGen_charList, runAction_maxHealth, runAction_message, runAction_randomItemUse_ACYCLIC, runAction_sound, runAction_teleport, runAction_waitSeconds, runAction_loadReg_movementsRemainingUpdate, runAction_itemEditRegs, runAction_printToConsole, runAction_killPlayer, runAction_loopGen_number, runAction_loadReg_newItem_ACYCLIC, runAction_editCharItems, runAction_loopGen_tileList, runAction_tileTypeUpdate, runAction_tileReactivityUpdate, runAction_loadActionsToRunInstantly, runAction_music, runAction_dialogueLine, runAction_dialogueClose, runAction_itemDrop, runAction_loadReg_numValueReg, runAction_effectFromWeightedPoolItem_ACYCLIC, runAction_money, runAction_alert } from "../helpers/actions"
-import { charHasEffect_ACYCLIC, getCharFromRef, isCharAlive, isCharInDimension } from "../helpers/char-utils"
+import { runAction_card, runAction_cleanseEffect, runAction_overlay, runAction_damage, runAction_effect_ACYCLIC, runAction_endTurn, runAction_heal, runAction_ifElse_chance, runAction_ifElse_condition, runAction_loadReg_rollRangeRng, runAction_loopGen_charList, runAction_message, runAction_randomItemUse_ACYCLIC, runAction_sound, runAction_teleport, runAction_waitSeconds, runAction_loadReg_movementsRemainingUpdate, runAction_itemEditRegs, runAction_printToConsole, runAction_killPlayer, runAction_loopGen_number, runAction_loadReg_newItem_ACYCLIC, runAction_editCharItems, runAction_loopGen_tileList, runAction_tileTypeUpdate, runAction_tileReactivityUpdate, runAction_loadActionsToRunInstantly, runAction_music, runAction_dialogueLine, runAction_dialogueClose, runAction_itemDrop, runAction_loadReg_numValueReg, runAction_effectFromWeightedPoolItem_ACYCLIC, runAction_money, runAction_alert } from "../helpers/actions"
+import { charHasEffect_ACYCLIC, charMaxHP, getCharFromRef, isCharAlive, isCharInDimension } from "../helpers/char-utils"
 import { getTileDimension, getTileGlobalXPos } from "../helpers/map-utils"
 import { randomNumberRange, randomSingleItemRefFromWeightedPool_ACYCLIC, randomWholeNumberRange, randomSingleElementFromWeightedList } from "../helpers/rng"
 import { MapDimension, type StatusEffectType } from "../types/types"
@@ -12,7 +12,6 @@ import { effectPool_negative, getFullItemPoolWithBalancedWeightings, getStreamli
 
 // Definition of all Status Effects available. 
 // Effects starting with t_ are Templates, which have re-usable behaviours that can be customised through reg values
-// Effects starting with i_ are Item Passives, which are used for extra passive behaviour for certain Items
 // Effects starting with b_ are specific to Bots, usually controlling their unique behaviours
 // Effects starting with j_ are for Jobs, giving them more flexibility in their gimmicks
 export const STATUS_EFFECT_TYPES = {
@@ -31,6 +30,17 @@ export const STATUS_EFFECT_TYPES = {
     // actionsOnLastTurnWithEffect: Will only run if the effect ends on that player's turn, used for interactive actions such as messages to notify the user.
 
     // - POSITIVE -
+
+    aegis: {
+        ref: "aegis", category: "positive", info: {name: "?TRIACTIS[Aegis]",
+        description: "Your effective ?HEALTH[Max Health] is doubled.",
+        quip: "The doubling is computed after all +/- effects, and updates with changes to your ?HEALTH[Max Health]."},
+        imgOverride: "shield",
+        colourOverride: "#b7b4aa",
+        regs: {},
+        // No actions - presence is used by computeEffectiveValue_maxHealth
+    },
+
 
     agamotto: {
         ref: "agamotto", category: "positive", info: {name: "?HSHRINE[Time Loop]",
@@ -97,7 +107,7 @@ export const STATUS_EFFECT_TYPES = {
     dice_cutout: {
         ref: "dice_cutout", category: "positive", info: {name: "Dice Cut-out",
         description: "?MOVEMULT[+$nreg_increase Movement Multiplier] per unused Dice slot."},
-        imgOverride: "dice_icon",
+        imgOverride: "dice",
         colourOverride: "#aecfa1",
         regs: {
             numRegs: {increase: 0.1}
@@ -155,46 +165,6 @@ export const STATUS_EFFECT_TYPES = {
             numRegs: {increase: 0.15}
         },
         // No actions - presence is used by computeEffectiveBoolean_movementMultiplier
-    },
-
-    i_prayer_beads: {
-        ref: "i_prayer_beads", category: "positive", info: {name: "Prayer Beads",
-        description: "Increase Prayer Beads reg value by ?CHANGE[{1}]."},
-        colourOverride: "#d2e277",
-        imgOverride: "plus",
-        hidden: true,
-        uncurable: true,
-        persistThroughDeath: true,
-        regs: {},
-        actionsOnTurnEnd: [
-            () => runAction_ifElse_condition(accessCurrentTurnChar().items.find(i => i.type.ref === "prayer_beads") !== undefined, 1, 2),
-            // TRUE v
-                () => runAction_itemEditRegs(
-                    // There should only be one since the item is unique, so we can safely use .find
-                    accessCurrentTurnChar().items.find(i => i.type.ref === "prayer_beads") ?? /* Won't ever run due to previous action -> */accessCurrentTurnChar().items[0],
-                    {numRegs: {storedMovement: Math.min(8, (accessCurrentTurnChar().items.find(i => i.type.ref === "prayer_beads")?.type.regs.numRegs?.storedMovement ?? 0) + 1)}}
-                ),
-            // FALSE v
-                () => runAction_printToConsole("i_prayer_beads failed to find the relevant Item and has cleansed itself.", true),
-                () => runAction_cleanseEffect(accessCurrentTurnChar(), "i_prayer_beads", true, true), // Cleanse the effect if the item doesn't exist
-        ]
-    },
-
-    i_stone_flux: {
-        ref: "i_stone_flux", category: "positive", info: {name: "Stone Flux Pauldron",
-        description: "Increase ?HEALTH[Max Health] by 15."},
-        colourOverride: "#3584f3",
-        imgOverride: "plus",
-        hidden: true,
-        uncurable: true,
-        persistThroughDeath: true,
-        regs: {},
-        actionsOnEffectGain: [
-            () => runAction_maxHealth(accessEffectOwnerChar(), 15, true),
-        ],
-        actionsOnEffectEnd: [
-            () => runAction_maxHealth(accessEffectOwnerChar(), -15, true),
-        ]
     },
 
     immortality: {
@@ -298,6 +268,19 @@ export const STATUS_EFFECT_TYPES = {
         // No actions - presence used in various spots
     },
 
+    shop_d6_tag: {
+        ref: "shop_d6_tag", category: "positive", info: {name: "D6 Tag",
+        description: "?SHOP[Turn Shops] will have triple the frequency of Dice."},
+        colourOverride: "#ffffff",
+        imgOverride: "dice",
+        uncurable: true,
+        unique: true,
+        uniqueStacking: true,
+        persistThroughDeath: true,
+        regs: {},
+        // No actions - handled in computeEffectiveValue_shopTurnStartConfig
+    },
+
     t_block_next_damage: {
         ref: "t_block_next_damage", category: "positive", info: {name: "Damage Block",
         description: "Block the next source of incoming ?DMG[Damage] once."},
@@ -309,7 +292,7 @@ export const STATUS_EFFECT_TYPES = {
     t_bonus_dice_durability: {
         ref: "t_bonus_dice_durability", category: "positive", info: {name: "Bonus Dice Durability",
         description: "Equipping a Dice gives it +$nreg_increase extra Durability."},
-        imgOverride: "dice_icon",
+        imgOverride: "dice",
         regs: {
             numRegs: {increase: 1},
         },
@@ -400,7 +383,7 @@ export const STATUS_EFFECT_TYPES = {
             numRegs: {heal: 1, chance: 0.4},
         },
         actionsOnMovement: [
-            () => runAction_ifElse_condition(accessCurrentTurnChar().currentHealth < accessCurrentTurnChar().maxHealth, 3),
+            () => runAction_ifElse_condition(accessCurrentTurnChar().currentHealth < charMaxHP(), 3),
             // TRUE v
                 () => runAction_ifElse_chance(accessCurrentTurnChar(), accessEffNumVals().chance, 2),
                 // TRUE v
@@ -510,12 +493,6 @@ export const STATUS_EFFECT_TYPES = {
         regs: {
             numRegs: {increase: 1},
         },
-        actionsOnEffectGain: [
-            () => runAction_maxHealth(accessEffectOwnerChar(), accessEffNumVals().increase),
-        ],
-        actionsOnEffectEnd: [
-            () => runAction_maxHealth(accessEffectOwnerChar(), 0 - accessEffNumVals().increase, true),
-        ]
     },
 
     t_money_on_effect_end: {
@@ -851,71 +828,6 @@ export const STATUS_EFFECT_TYPES = {
         // No actions - handled in computeEffectiveValue_respawnHealth
     },
 
-    i_gesture: {
-        ref: "i_gesture", category: "negative", info: {name: "Gesture",
-        description: "?CHANCE[50% Chance] to gain an Item at the ?TURN[start of your Turn]. Take ?DMG[Damage] equal to Item count at the ?TURN[end of your Turn]."},
-        colourOverride: "#3584f3",
-        imgOverride: "eye",
-        hidden: true,
-        uncurable: true,
-        persistThroughDeath: true,
-        regs: {},
-        actionsOnTurnStart: [
-            () => runAction_ifElse_chance(accessCurrentTurnChar(), 0.5, 4, 0),
-            // TRUE v
-                () => runAction_sound("benthic", 0.3, 0.7),
-                () => runAction_loadReg_newItem_ACYCLIC(randomSingleItemRefFromWeightedPool_ACYCLIC(getStreamlinedFullItemPoolWithRarityWeightings())),
-                () => runAction_message("?LUNAR[A gift from an older time.]", undefined, accessItemReg()),
-                () => runAction_editCharItems(accessCurrentTurnChar(), accessItemReg(), false, true),
-        ],
-        actionsOnTurnEnd: [
-            () => runAction_ifElse_condition(accessCurrentTurnChar().items.length > 1, 3, 0), // Assumes player has gesture item
-            // TRUE v
-                () => runAction_sound("havoc", 0.5, randomNumberRange(1.5, 1.8)),
-                () => runAction_damage(accessCurrentTurnChar(), accessCurrentTurnChar(), accessCurrentTurnChar().items.length - 1, "$name was ?DEEPRED[fossilized].", undefined),
-                () => runAction_message("You took ?DMG[" + (accessCurrentTurnChar().items.length - 1) + " Damage] from your ?LUNAR[Gesture of the Drowned]."),
-        ]
-    },
-    
-    i_heart_fragment: {
-        ref: "i_heart_fragment", category: "negative", info: {name: "Heart Fragment",
-        description: "Take ?DMG[2 Non-Lethal Damage] at the end of your turn."},
-        imgOverride: "broken_heart",
-        hidden: true,
-        uncurable: true,
-        persistThroughDeath: true,
-        regs: {},
-        actionsOnTurnEnd: [
-            () => runAction_damage(accessCurrentTurnChar(), accessCurrentTurnChar(), 2, "$name's heart was broken early?", undefined, true),
-        ]
-    },
-
-    i_spinel_tonic: {
-        ref: "i_spinel_tonic", category: "negative", info: {name: "Spinel Tonic",
-        description: "?CHANCE[30% Chance] to gain a stack of ?GRAY[Tonic Affliction] at the ?TURN[end of your Turn]."},
-        colourOverride: "#3584f3",
-        imgOverride: "shoe",
-        hidden: true,
-        uncurable: true,
-        persistThroughDeath: true,
-        regs: {},
-        actionsOnTurnEnd: [
-            () => runAction_ifElse_chance(accessCurrentTurnChar(), 0.3, 3, 0),
-            // LOOP v
-                () => runAction_sound("plague", 0.3, 0.5),
-                () => runAction_effect_ACYCLIC(accessCurrentTurnChar(), "t_movement_reduction_modifier", {
-                    name: "?GRAY[Tonic Affliction]",
-                    quip: "?LUNAR[Although permanent, it can be cured.]",
-                    imgOverride: "tonic",
-                    colourOverride: "#2b347d",
-                    persistThroughDeath: true,
-                }, {
-                    numRegs: {percentDecrease: 0.15}
-                }, -1),
-                () => runAction_message("?LUNAR[The Tonic burns away at your insides...]", undefined, accessCurrentTurnChar().items.filter(i => i.type.ref === "spinel_tonic")[0]),
-        ]
-    },
-
     keep_inventory_false: {
         ref: "t_max_health_decrease", category: "negative", info: {name: "/gamerule keepInventory false",
         description: "You will drop all of your ?RARE[Items] on ?DEEPRED[death]."},
@@ -1202,12 +1114,6 @@ export const STATUS_EFFECT_TYPES = {
         regs: {
             numRegs: {decrease: 1},
         },
-        actionsOnEffectGain: [
-            () => runAction_maxHealth(accessEffectOwnerChar(), 0 - accessEffNumVals().decrease),
-        ],
-        actionsOnEffectEnd: [
-            () => runAction_maxHealth(accessEffectOwnerChar(), accessEffNumVals().decrease, true),
-        ]
     },
 
     t_money_loss_on_effect_end: {
@@ -1408,6 +1314,18 @@ export const STATUS_EFFECT_TYPES = {
                     () => runAction_sound("warden_shot", 0.5, 0.8),
                     () => runAction_damage(accessCurrentTurnChar(), accessCurrentTurnChar(), 50, "$name was ?DEEPRED[obliterated] by The Warden."),
         ]
+    },
+
+    hallowed_shrine: {
+        ref: "hallowed_shrine", category: "other", info: {name: "?HSHRINE[Hand of Death]",
+        description: "You have invoked the ?HSHRINE[Hallowed Shrine] once this ?TURN[Turn]."},
+        colourOverride: "#8ede92",
+        imgOverride: "handlife",
+        uncurable: true,
+        unique: true,
+        persistThroughDeath: true,
+        regs: {},
+        // Does nothing - presence is used by the item
     },
 
     havoc_colourblind: { // GLOBAL ONLY
@@ -1618,18 +1536,6 @@ export const STATUS_EFFECT_TYPES = {
         persistThroughDeath: true, // Global assumes this anyway
         regs: {},
         // No actions - handled in gameloop
-    },
-
-    i_hallowed_shrine: {
-        ref: "i_hallowed_shrine", category: "other", info: {name: "?HSHRINE[Hand of Death]",
-        description: "You have invoked the ?HSHRINE[Hallowed Shrine] once this ?TURN[Turn]."},
-        colourOverride: "#8ede92",
-        imgOverride: "handlife",
-        uncurable: true,
-        unique: true,
-        persistThroughDeath: true,
-        regs: {},
-        // Does nothing - presence is used by the item
     },
 
     shop_override_corrupt: {

@@ -1,3 +1,76 @@
+/// VERSION 1.1.4 --- 23/12/2026 --- Reworking some bits and bobs ///
+
+    Max Health Modifiers:
+    - Prior to this update, Max Health was in a weird state of having its own adjustment means.
+    - Unlike all other stats which use computeEffectiveValue, Max Health is changed by a single action that increases or decreases it.
+    - Originally this was fine since there were only linear modifiers to Max Health, but as time went on problems arose.
+        - The current system has no consistent means of making Max Health multipliers, which is a design limitation.
+        - It also relied on temporary Max Health effects removing the exact amount after expiring. There were many bugs regarding the removal.
+    - The system has now been made consistent with 'computeEffectiveValue_maxHealth'.
+    - 'runAction_maxHealth' is still in use to modify BASE max health with intention to only be used for permanent changes.
+
+    Item Passive Effects:
+    - This is another badly designed, buggy, and very limiting system.
+    - Linking a status effect to an Item using only a ref meant limited customisability from corruption.
+    - It also had limits in terms of effect-item communications causing some Items like 'Prayer Beads' to not work with multiple in play.
+    - With the changes to Max Health, all remaining i_ effects are start-of-turn and end-of-turn only.
+        - This means that the system is easily able to be replaced by 'actionsOnTurnStart' and 'actionsOnTurnEnd' attributes inside the Item type.
+    - With this change, relevant Items have been tweaked to account for this.
+    - Previous limitations such as Unique-ness and non-corruption have also been removed based on the changes, listed in Item Balancing.
+    - All i_ status effects have been removed and repurposed into their newer design equivalents.
+
+    Item Balancing (non-corrupted values unless specified otherwise):
+    - Common:
+        - 'Lesser Healing Potion': reduced Potion Sickness duration
+            -- Reduced base duration of Potion Sickness (4 -> 3)
+
+    - Uncommon: 
+        - 'Prayer Beads': removal of passive status effect
+            -- No longer flagged as Unique.
+            -- Slightly changed description for consistency.
+
+    - Rare:
+        - 'Gesture of the Drowned': removal of passive status effect
+            -- No longer flagged as Unique.
+                -- I could add corruptability now, but it would remove the cool quip and also be kind of pointless.
+
+        - 'Greater Healing Potion': reduced Potion Sickness duration
+            -- Reduced base duration of Potion Sickness (3 -> 2)
+
+        - 'Spinel Tonic': removal of passive status effect
+            -- No longer flagged as Unique.
+            -- Increased base chance for affliction (30% -> 35%)
+            -- Added reg RNG to chance for affliction
+                -- Previously wasn't possible due to it being handled by a fixed effect.
+
+        - 'Stone Flux Pauldron': removal of passive status effect
+            -- Max Health given is now corruptable and added in computeEffectiveValue_maxHealth
+
+    - Legendary:
+        - 'Bottled Chaos': nerf...?
+            -- Increased Cost ($63 -> $145)
+            -- Reduced Weighting (0.9 -> 0.7)
+            -- Reduced base Turns (8 -> 6)
+            -- No longer flagged as Unique
+                -- This... may backfire?
+
+    Other new content:
+    - Items (4):
+        - Uncommon: 'Gnarled Woodsprite',
+        - Rare: 'D6 Tag', 
+        - Epic: 'Aegis', 'Banana Farm', 
+
+    Backend:
+    - Status Effect duration displays now react to uniqueStacking duration increases immediately.
+    - 'Alert' component now strips Tag Colours before calculating alert length.
+    - Slightly increased speed of all Alerts.
+    - 'i_hallowed_shrine' renamed to 'hallowed_shrine' in accordance with removal of i_ status effects.
+    - Reverted unique weight for 'Benthic Bloom' in the ROR2 Item Pool.
+        - Previous patches explained how this Item has been nerfed overall so this change was due.
+    - 'dice_icon' effect asset renamed to 'dice' for consistency
+    - Some description wording tweaks
+    - 'charCanOpenTurnStore' renamed 'Store' to 'Shop' for consistency
+
 /// VERSION 1.1.3 --- 23/12/2026 --- Shop Overhaul Phase 2: Item Limit, Shop Effects, and improvements to Jobs ///
 
     Item Limit:

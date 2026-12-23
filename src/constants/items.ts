@@ -2,7 +2,7 @@ import { generateDiceItemFrame, preconditionEval, waitSeconds } from "../helpers
 import { accessBotCharReg, accessCharListReg, accessChoiceRegisterIndex, accessCurrentItemOwner, accessCurrentLoopChar, accessCurrentLoopPlayingCard, accessCurrentLoopTile, accessCurrentTurnChar, accessDamageDealtReg, accessDialogueCurrentLine, accessDiceReg, accessDroppedItemsTrapList, accessFullCharList, accessItemChoiceRegisterItem, accessItemListReg, accessItemNumVals, accessItemReg, accessItemStrVals, accessLastCardPulledReg, accessMinigameResults, accessNumValueReg, accessPlayingCardChoiceReg, accessPlayingCardDeck, accessPlayingCardListReg, accessPrecondItemNumVals, accessPrecondItemReg, accessPrecondItemStrVals, accessRngRangeRegisterVal, accessTileChoiceRegisterTile, accessTileListReg, accessTurnNum } from "../helpers/action-utils/action-register-access"
 import { chList_alive, chList_hasInventorySpace, chList_inDimension, chList_notChar, chList_notThisTurn, chList_players, chList_withinDist, chList_xPosGreaterThan, chListSort_furthest, chListSort_randomise, chListTemplate_aliveNearToChar, tlList_adjacent, tlList_inDimension, tlList_notTile, tlList_unlocked, tlList_withinDist, tlList_xPosGreaterThanValue, tlListJoin_addTile, tlListJoin_twoLists } from "../helpers/action-utils/list-filters"
 import { runAction_alert, runAction_card, runAction_choice, runAction_choiceItem, runAction_choiceTile, runAction_cleanseCategoryEffects, runAction_cleanseEffect, runAction_overlay, runAction_damage, runAction_editCharDice, runAction_editCharItems, runAction_editDiceModifiers, runAction_editDiceValues, runAction_effect, runAction_endTurn, runAction_heal, runAction_ifElse_chance, runAction_ifElse_charHasEffect, runAction_ifElse_condition, runAction_itemCorrupt, runAction_loadReg_charList, runAction_loadReg_itemList, runAction_loadReg_newDice, runAction_loadReg_numValueReg, runAction_loadReg_rollRangeRng, runAction_loopGen_charList, runAction_loopGen_number, runAction_loopGen_tileList, runAction_maxHealth, runAction_message, runAction_money, runAction_randomItemUse_ACYCLIC, runAction_sound, runAction_teleport, runAction_trap, runAction_varianceFactor, runAction_volumeGlobal, runAction_waitSeconds, runAction_overlayRemoval, runAction_updateSpawn, runAction_job, runAction_loadReg_newItem_ACYCLIC, runAction_shop, runAction_dialogueLine, runAction_dialogueClose, runAction_bot, runAction_editDiceTurns, runAction_minigame, runAction_itemEditRegs, runAction_healthSet, runAction_trapDurabilityDecrement, runAction_event, runAction_tileTypeUpdate, runAction_tileReactivityUpdate, runAction_tileHide, runAction_loadActionsToRunInstantly, runAction_music, runAction_loadReg_tileList, runAction_playingCardReplace, runAction_loadReg_playingCardList, runAction_loopGen_playingCardList, runAction_choicePlayingCard, runAction_playingCardAdd, runAction_discordMessagePlayer, runAction_effectFromWeightedPoolItem_ACYCLIC, runAction_voiceRule, runAction_updateStoreValueNumeric, runAction_insertCharacterToNextTurn, runAction_dimension, runAction_printToConsole } from "../helpers/actions"
-import { botSpawnConditions, canDiceHaveModifier, charCanEquipDice, charCanGetItems, charCorruptableItems, charHasEffect, charRemainingItemSlots, cloneDice, cloneItem, filterUsableItems, getDiceRarity, getDiceTypeStreamlinedWeightedList, getDiceTypeWeightedList, getFullDiceName, isCharAlive, isCharInDimension, isCharInFirst, isCharsCurrentTurn, isItemCorruptable, isUniqueItemPresent_ACYCLIC, randomDiceSelection } from "../helpers/char-utils"
+import { botSpawnConditions, canDiceHaveModifier, charCanEquipDice, charCanGetItems, charCanOpenTurnShop, charCorruptableItems, charHasEffect, charMaxHP, charRemainingItemSlots, cloneDice, cloneItem, filterUsableItems, getDiceRarity, getDiceTypeStreamlinedWeightedList, getDiceTypeWeightedList, getFullDiceName, isCharAlive, isCharInDimension, isCharInFirst, isCharsCurrentTurn, isItemCorruptable, isUniqueItemPresent_ACYCLIC, randomDiceSelection } from "../helpers/char-utils"
 import { getTileDimension, getTileGlobalXPos, tileEuclideanDistance } from "../helpers/map-utils"
 import { hitChance, randomMultipleElementsFromBalancedList, randomItemSelectionFromWeightedPool, randomNumberRange, randomShuffleList, randomSingleItemRefFromWeightedPool_ACYCLIC, randomWholeNumberRange, randomSingleElementFromBalancedList, randomSingleElementFromWeightedList, randomModifiersOfFixedCount } from "../helpers/rng"
 import { MapDimension, type ItemRarity, type ItemType, type Precondition } from "../types/types"
@@ -10,7 +10,7 @@ import { DICE, type DiceModifierRef, type DiceTypeRef } from "./dice"
 import { DECK_CARD_MINIMUM, DECK_RANK_TOTAL_MINIMUM, IMMORTAL_MOVEMENT_CAP } from "./game-config"
 import { distToTileUnits, tileUnitsToDist } from "./map-tile-layouts"
 import { effectPool_negative, effectPool_positive, getFullItemPoolWithBalancedWeightings, getFullItemPoolWithRarityWeightings, getStreamlinedFullItemPoolWithRarityWeightings, itemPool_ror2, itemPool_spectralCards, itemPool_tarotCards, itemPool_terrariaPotions, itemPool_voucher, modifierPool_randomEquippedStreamlined, tilePool_generalRandom } from "./weighted-pools"
-import { computeEffectiveValue_chance } from "../helpers/action-utils/action-value-effects"
+import { computeEffectiveValue_chance, computeEffectiveValue_income } from "../helpers/action-utils/action-value-effects"
 import { ALL_BOT_CHARS, ALL_DIALOGUE_CHARS } from "./characters"
 import { generateNewPlayingCard, getDeckSize, getLowestTotalCardRanks, getNumberOfSuitInDeck } from "../helpers/play-card-utils"
 import { minigamePoolGenFromHistory } from "../helpers/minigame-utils"
@@ -237,7 +237,7 @@ export const ALL_ITEMS = {
             heal: {min: 1, max: 2},
             chance: {min: 0.1, max: 0.3, luck: 1, dec: 2},
         },
-        useCondition: () => preconditionEval(accessCurrentItemOwner().currentHealth < accessCurrentItemOwner().maxHealth),
+        useCondition: () => preconditionEval(accessCurrentItemOwner().currentHealth < charMaxHP(accessCurrentItemOwner())),
         actionsOnUse: [
             () => runAction_sound("eat", 0.8, randomNumberRange(1, 1.2)),
             () => runAction_heal(accessCurrentItemOwner(), accessItemNumVals().heal ?? 1),
@@ -263,7 +263,7 @@ export const ALL_ITEMS = {
             startDurability: {min: 1, max: 12, luck: -1},
             heal: {min: 1, max: 20, luck: -1},
         },
-        useCondition: () => preconditionEval(accessCurrentItemOwner().currentHealth / accessCurrentItemOwner().maxHealth <= 0.75),
+        useCondition: () => preconditionEval(accessCurrentItemOwner().currentHealth / charMaxHP(accessCurrentItemOwner()) <= 0.75),
         actionsOnUse: [
             () => runAction_sound("heal", 0.8, randomNumberRange(1, 1.2)),
             () => runAction_heal(accessCurrentItemOwner(), accessItemNumVals().heal ?? 1)
@@ -352,8 +352,8 @@ export const ALL_ITEMS = {
     cubic: {
         // Appearance:
         ref: "cubic", rarity: "common", info: {name: "Cubic Silhouette",
-        description: "Equip a random dice which lasts ?TURN[$nreg_turns Turns].",       
-        quip: "The dice can potentially have random modifiers."},
+        description: "Equip a random Dice which lasts ?TURN[$nreg_turns Turns].",       
+        quip: "The Dice can potentially have random modifiers."},
 
         // Shop Details:
         cost: 16, weightModifier: 1,
@@ -435,7 +435,9 @@ export const ALL_ITEMS = {
         actionsOnUse: [
             () => runAction_damage(accessCurrentItemOwner(), accessCurrentItemOwner(), 99, "$name's heart was truly ?DEEPRED[broken].", {sfx: "glass", vol: 0.6}),
         ],
-        passiveEffectRef: "i_heart_fragment",
+        actionsOnTurnEnd: [
+            () => runAction_damage(accessCurrentTurnChar(), accessCurrentTurnChar(), 2, "$name's heart was broken early?", undefined, true),
+        ]
     },
 
     high_octane_stimulants: {
@@ -529,13 +531,13 @@ export const ALL_ITEMS = {
 
         // Behaviour:
         startDurability: 1,
-        regs: {numRegs: {heal: 10, turns: 4, sicknessReduction: 0.9}},
+        regs: {numRegs: {heal: 10, turns: 3, sicknessReduction: 0.9}},
         numRegRngs: {
             heal: {min: 8, max: 16},
             turns: {min: 2, max: 5, luck: -1},
             sicknessReduction: {min: 0.7, max: 0.99, luck: -1, dec: 2},
         },
-        useCondition: () => preconditionEval(accessCurrentItemOwner().currentHealth < accessCurrentItemOwner().maxHealth),
+        useCondition: () => preconditionEval(accessCurrentItemOwner().currentHealth < charMaxHP(accessCurrentItemOwner())),
         actionsOnUse: [
             () => runAction_sound("drink", 0.8, randomNumberRange(1, 1.2)),
             () => runAction_sound("heal", 0.5, randomNumberRange(1, 1.2)),
@@ -565,7 +567,7 @@ export const ALL_ITEMS = {
             startDurability: {min: 1, max: 10, luck: -1},
             heal: {min: 1, max: 15},
         },
-        useCondition: () => preconditionEval(accessCurrentItemOwner().currentHealth < accessCurrentItemOwner().maxHealth),
+        useCondition: () => preconditionEval(accessCurrentItemOwner().currentHealth < charMaxHP(accessCurrentItemOwner())),
         actionsOnUse: [
             () => runAction_sound("eat", 0.8, randomNumberRange(1, 1.2)),
             () => runAction_heal(accessCurrentItemOwner(), accessItemNumVals().heal ?? 1)
@@ -593,7 +595,7 @@ export const ALL_ITEMS = {
                 description: "?HEAL[Heal] to ?HEALTH[full Health] on the ?TURN[start of your next turn].",
                 colourOverride: "#a5ada1",
                 hidden: true,
-            }, {numRegs: {heal: accessCurrentItemOwner().maxHealth}}, 2, false),
+            }, {numRegs: {heal: charMaxHP(accessCurrentItemOwner())}}, 2, false),
         ],
     },
 
@@ -1105,7 +1107,7 @@ export const ALL_ITEMS = {
     aura: {
         // Appearance:
         ref: "aura", rarity: "uncommon", info: {name: "Aura",
-        description: "Apply a random Modifier (from a subset of possible options) to a random custom dice that you currently have equipped.",
+        description: "Apply a random Modifier (from a subset of possible options) to a random custom Dice that you currently have equipped.",
         quip: "(Default D6 doesn't count)"},
 
         // Shop Details:
@@ -1160,7 +1162,7 @@ export const ALL_ITEMS = {
     bootstraps: {
         // Appearance:
         ref: "bootstraps", rarity: "uncommon", info: {name: "Bootstraps",
-        description: "Gain ?MOVE[+$nreg_movement Movement] per digit in your ?MONEY[Money] (excluding decimals) for ?TURN[this Turn].",
+        description: "Gain ?MOVE[+$nreg_movement Movement] for ?TURN[this Turn] per digit in your ?MONEY[Money] (excluding decimals).",
         quip: "No, the minus sign doesn't count either."},
 
         // Shop Details:
@@ -1554,6 +1556,31 @@ export const ALL_ITEMS = {
         // All that for a single item bro...
     },
 
+    gnarled_woodsprite: {
+        // Appearance:
+        ref: "gnarled_woodsprite", rarity: "uncommon", info: {name: "Gnarled Woodsprite",
+        description: "Whilst held, ?HEAL[heal $nreg_heal HP] at the ?TURN[end of your Turn]."},
+
+        // Shop Details:
+        cost: 22, weightModifier: 0.9,
+        unique: false,
+
+        // Behaviour:
+        startDurability: 1,
+        regs: {numRegs: {heal: 1}},
+        numRegRngs: {
+            heal: {min: 1, max: 3, luck: -2},
+        },
+        useCondition: CANNOT_USE,
+        actionsOnUse: [],
+        actionsOnTurnEnd: [
+            () => runAction_ifElse_condition(accessCurrentTurnChar().currentHealth < charMaxHP(accessCurrentTurnChar()), 2, 0),
+            // TRUE v
+                () => runAction_sound("heal", 0.2, randomNumberRange(2, 2.3)),
+                () => runAction_heal(accessCurrentTurnChar(), accessItemNumVals().heal),
+        ]
+    },
+
     he_grenade: {
         // Appearance:
         ref: "he_grenade", rarity: "uncommon", info: {name: "?FIRE[High Explosive] Grenade",
@@ -1603,7 +1630,7 @@ export const ALL_ITEMS = {
     immolate: {
         // Appearance:
         ref: "immolate", rarity: "uncommon", info: {name: "Immolate",
-        description: "Destroy every custom dice that you currently have equipped. Receive ?MONEY[$$nreg_money] per dice destroyed.",
+        description: "Destroy every custom Dice that you currently have equipped. Receive ?MONEY[$$nreg_money] per Dice destroyed.",
         quip: "(Default D6 doesn't count)"},
 
         // Shop Details:
@@ -2035,15 +2062,16 @@ export const ALL_ITEMS = {
     prayer_beads: {
         // Appearance:
         ref: "prayer_beads", rarity: "uncommon", info: {name: "Prayer Beads",
-        description: "?MOVE[-1 Turn Movement] whilst held. On use, gain ?MOVE[+]?CHANGE[{$nreg_storedMovement}] ?MOVE[Turn Movement] for ?TURN[1 Turn].\nThe gained movement ?CHANGE[increases by {1}] at the ?TURN[end of each Turn], capping at 8."},
+        description: "Whilst held, you have?MOVE[-1 Turn Movement].\nOn use, gain ?MOVE[+]?CHANGE[{$nreg_storedMovement}] ?MOVE[Turn Movement] for ?TURN[1 Turn]. " + 
+        "The gained movement ?CHANGE[increases by {1}] at the ?TURN[end of each Turn] whilst holding this Item, capping at $nreg_cap."},
 
         // Shop Details:
         cost: 16, weightModifier: 1,
-        unique: true, // This item is finicky and might break with multiple copies. Also the i_prayer_beads effect is currently coded to only assume one instance.
+        unique: false,
 
         // Behaviour:
         startDurability: 1,
-        regs: {numRegs: {storedMovement: 0}},
+        regs: {numRegs: {storedMovement: 0, cap: 8}},
         numRegRngs: {},
         useCondition: () => preconditionEval(accessPrecondItemNumVals().storedMovement != 0),
         actionsOnUse: [
@@ -2053,8 +2081,17 @@ export const ALL_ITEMS = {
                 colourOverride: "#aecf76",
             }, {numRegs: {increase: accessItemNumVals().storedMovement}}, 1, true),
         ],
-        // Movement decrease handled in computeEffectiveValue_movement, NumReg increase handled in the i_ effect
-        passiveEffectRef: "i_prayer_beads",
+        actionsOnTurnEnd: [
+            () => runAction_ifElse_condition(accessItemNumVals().storedMovement < accessItemNumVals().cap, 3),
+            //  TRUE v
+                () => runAction_sound("sparkle", 0.5, 1.5),
+                () => runAction_itemEditRegs(
+                    accessItemReg(), 
+                    {numRegs: {storedMovement: Math.min(accessItemNumVals().cap, (accessItemNumVals().storedMovement ?? 0) + 1)}}
+                ),
+                () => runAction_alert("Stored!", {cols: ['#d2f642', '#97d16d', '#34aa77', '#61acee'], dir: 45}, true, accessItemReg()),
+        ]
+        // Movement decrease handled in computeEffectiveValue_movement
     },
 
     red_whip: {
@@ -2074,7 +2111,7 @@ export const ALL_ITEMS = {
             movementIncrease: {min: 1, max: 7},
             turns: {min: 1, max: 4, luck: -2},
         },
-        useCondition: () => preconditionEval(accessCurrentItemOwner().currentHealth >= accessCurrentItemOwner().maxHealth),
+        useCondition: () => preconditionEval(accessCurrentItemOwner().currentHealth >= charMaxHP(accessCurrentItemOwner())),
         actionsOnUse: [
             () => runAction_sound("whoosh", 0.4, 1.5),
             () => runAction_effect(accessCurrentItemOwner(), "t_movement_increase_flat", {
@@ -2201,7 +2238,7 @@ export const ALL_ITEMS = {
         // Appearance:
         ref: "snake_eyes", rarity: "uncommon", info: {name: "Snake Eyes",
         description: "Equip $nreg_totalDice D$nreg_diceRange's which last ?TURN[$nreg_turns Turns].",
-        quip: "The dice can potentially have random modifiers."},
+        quip: "The Dice can potentially have random modifiers."},
         imgOverride: "snake",
 
         // Shop Details:
@@ -2282,8 +2319,8 @@ export const ALL_ITEMS = {
     talisman: {
         // Appearance:
         ref: "talisman", rarity: "uncommon", info: {name: "Talisman",
-        description: "Apply ?GOLDEN[Gilded] to a random custom dice that you currently have equipped. ?GOLDEN[Gilded] dice give money equal to twice the rolled value.",
-        quip: "(Default D6 and already ?GOLDEN[Gilded] dice don't count)"},
+        description: "Apply ?GOLDEN[Gilded] to a random custom Dice that you currently have equipped. ?GOLDEN[Gilded] Dice give money equal to twice the rolled value.",
+        quip: "(Default D6 and already ?GOLDEN[Gilded] Dice don't count)"},
 
         // Shop Details:
         cost: 16, weightModifier: 1,
@@ -2614,7 +2651,7 @@ export const ALL_ITEMS = {
     ankh: {
         // Appearance:
         ref: "ankh", rarity: "rare", info: {name: "Ankh",
-        description: "Duplicate a random custom dice that you currently have equipped.",
+        description: "Duplicate a random custom Dice that you currently have equipped.",
         quip: "(Default D6 doesn't count)"},
 
         // Shop Details:
@@ -2726,7 +2763,7 @@ export const ALL_ITEMS = {
             startDurability: {min: 1, max: 12},
             heal: {min: 1, max: 12, luck: -1},
         },
-        useCondition: () => preconditionEval(accessCurrentItemOwner().currentHealth < accessCurrentItemOwner().maxHealth),
+        useCondition: () => preconditionEval(accessCurrentItemOwner().currentHealth < charMaxHP(accessCurrentItemOwner())),
         actionsOnUse: [
             () => runAction_sound("eat", 0.8, randomNumberRange(1, 1.2)),
             () => runAction_heal(accessCurrentItemOwner(), accessItemNumVals().heal ?? 1)
@@ -2755,8 +2792,8 @@ export const ALL_ITEMS = {
         useCondition: NO_COND,
         actionsOnUse: [
             () => runAction_sound("heal", 0.8, 0.5),
-            () => runAction_heal(accessCurrentItemOwner(), accessItemNumVals().healPercent * accessCurrentItemOwner().maxHealth),
-            () => runAction_heal(accessCurrentItemOwner(), accessItemNumVals().overhealPercent * accessCurrentItemOwner().maxHealth, true),
+            () => runAction_heal(accessCurrentItemOwner(), accessItemNumVals().healPercent * charMaxHP(accessCurrentItemOwner())),
+            () => runAction_heal(accessCurrentItemOwner(), accessItemNumVals().overhealPercent * charMaxHP(accessCurrentItemOwner()), true),
             () => runAction_waitSeconds(0.4),
             () => runAction_endTurn(),
         ],
@@ -2944,11 +2981,32 @@ export const ALL_ITEMS = {
         ],
     },
 
+    dsix_tag: {
+        // Appearance:
+        ref: "dsix_tag", rarity: "rare", info: {name: "D6 Tag",
+        description: "Your next ?SHOP[Turn Shop] will have triple the frequency of Dice. Effect cannot be stacked (if you try, it will carry over to the Turn after)."},
+        imgOverride: "d6_tag",
+
+        // Shop Details:
+        cost: 35, weightModifier: 1,
+        unique: false,
+
+        // Behaviour:
+        startDurability: 1,
+        regs: {},
+        numRegRngs: {},
+        useCondition: () => preconditionEval(charCanOpenTurnShop(accessCurrentItemOwner())),
+        actionsOnUse: [
+            () => runAction_sound("balatrohit", 0.7, randomNumberRange(1.3, 1.5)),
+            () => runAction_effect(accessCurrentItemOwner(), "shop_d6_tag", {}, {}, charHasEffect(accessCurrentItemOwner(), "shop_d6_tag") ? 1 : 2, false),
+        ],
+    },
+
     ectoplasm: {
         // Appearance:
         ref: "ectoplasm", rarity: "rare", info: {name: "Ectoplasm",
-        description: "Apply ?WHITE[Negative] to a random custom dice that you currently have equipped. ?WHITE[Negative] dice do not take up an Equipped Dice slot, allowing you to equip another Dice.",
-        quip: "(Default D6 and already ?WHITE[Negative] dice don't count)"},
+        description: "Apply ?WHITE[Negative] to a random custom Dice that you currently have equipped. ?WHITE[Negative] Dice do not take up an Equipped Dice slot, allowing you to equip another Dice.",
+        quip: "(Default D6 and already ?WHITE[Negative] Dice don't count)"},
 
         // Shop Details:
         cost: 12, weightModifier: 1,
@@ -3174,8 +3232,8 @@ export const ALL_ITEMS = {
     hex: {
         // Appearance:
         ref: "hex", rarity: "rare", info: {name: "Hex",
-        description: "Apply ?RAINBOW[Polychrome] to a random custom dice that you currently have equipped. ?RAINBOW[Polychrome] dice have 1.5x roll values.",
-        quip: "(Default D6 and already ?RAINBOW[Polychrome] dice don't count)"},
+        description: "Apply ?RAINBOW[Polychrome] to a random custom Dice that you currently have equipped. ?RAINBOW[Polychrome] Dice have 1.5x roll values.",
+        quip: "(Default D6 and already ?RAINBOW[Polychrome] Dice don't count)"},
 
         // Shop Details:
         cost: 20, weightModifier: 1,
@@ -3201,16 +3259,31 @@ export const ALL_ITEMS = {
 
         // Shop Details:
         cost: 33, weightModifier: 0.5,
-        unique: true,
+        unique: false,
 
         // Behaviour:
         startDurability: 1,
         regs: {},
-        numRegRngs: {}, // Can't corrupt this one since all its values are set by the effect
+        numRegRngs: {},
         useCondition: CANNOT_USE,
         actionsOnUse: [],
-        // No actions - all handled by effect
-        passiveEffectRef: "i_gesture"
+        actionsOnTurnStart: [
+            () => runAction_ifElse_condition(charCanGetItems(), 5, 0),
+            // TRUE v
+                () => runAction_ifElse_chance(accessCurrentTurnChar(), 0.5, 4, 0),
+                // TRUE v
+                    () => runAction_sound("benthic", 0.3, 0.7),
+                    () => runAction_loadReg_newItem_ACYCLIC(randomSingleItemRefFromWeightedPool_ACYCLIC(getStreamlinedFullItemPoolWithRarityWeightings())),
+                    () => runAction_message("?LUNAR[A gift from an older time.]", undefined, accessItemReg()),
+                    () => runAction_editCharItems(accessCurrentTurnChar(), accessItemReg(), false, true),
+        ],
+        actionsOnTurnEnd: [
+            () => runAction_ifElse_condition(accessCurrentTurnChar().items.length > 1, 3, 0), // Assumes player has gesture item
+            // TRUE v
+                () => runAction_sound("havoc", 0.5, randomNumberRange(1.5, 1.8)),
+                () => runAction_damage(accessCurrentTurnChar(), accessCurrentTurnChar(), accessCurrentTurnChar().items.length - 1, "$name was ?DEEPRED[fossilized].", undefined),
+                () => runAction_message("You took ?DMG[" + (accessCurrentTurnChar().items.length - 1) + " Damage] from your ?LUNAR[Gesture of the Drowned]."),
+        ],
     },
 
     karambit: {
@@ -3418,7 +3491,7 @@ export const ALL_ITEMS = {
     mocha: {
         // Appearance:
         ref: "mocha", rarity: "rare", info: {name: "Mocha",
-        description: "Gain ?MOVEMULT[+0.01 Movement Multiplier] for every ?GTURN[Turn] thats been played for ?TURN[this Turn].",
+        description: "Gain ?MOVEMULT[+0.01 Movement Multiplier] for ?TURN[1 Turn] for every ?GTURN[Turn] thats been played during this game.",
         quip: "Do not ask me how to pronounce this."},
 
         // Shop Details:
@@ -3444,7 +3517,7 @@ export const ALL_ITEMS = {
     modulus: {
         // Appearance:
         ref: "modulus", rarity: "rare", info: {name: "Modulus Function",
-        description: "Gain the Modulus Effect for ?TURN[$nreg_turns Turns]. Whilst active, your ?TURN[Turn Movement] is guaranteed to be positive through use of its absolute value.",
+        description: "Gain the Modulus Effect for ?TURN[$nreg_turns Turns]. Whilst active, your ?MOVE[Turn Movement] is guaranteed to be positive through use of its absolute value.",
         quip: "?FIRE[\"Tatakae.\"]"},
 
         // Shop Details:
@@ -3467,8 +3540,8 @@ export const ALL_ITEMS = {
     mystery_dice_pouch: {
         // Appearance:
         ref: "mystery_dice_pouch", rarity: "rare", info: {name: "Mystery Dice Pouch",
-        description: "Equip $nreg_totalDice random dice which last ?TURN[$nreg_turns Turns].",       
-        quip: "The dice can potentially have random modifiers."},
+        description: "Equip $nreg_totalDice random Dice which last ?TURN[$nreg_turns Turns].",       
+        quip: "The Dice can potentially have random modifiers."},
         imgOverride: "pouch",
 
         // Shop Details:
@@ -3833,7 +3906,7 @@ export const ALL_ITEMS = {
         useCondition: NO_COND,
         actionsOnUse: [
             () => runAction_sound("heal", 0.5, 1.8),
-            () => runAction_heal(accessCurrentItemOwner(), accessCurrentItemOwner().maxHealth, true)
+            () => runAction_heal(accessCurrentItemOwner(), charMaxHP(accessCurrentItemOwner()), true)
         ],
     },
 
@@ -3888,30 +3961,7 @@ export const ALL_ITEMS = {
         // Appearance:
         ref: "spinel_tonic", rarity: "rare", info: {name: "?LUNAR[Spinel Tonic]",
         description: "?LUNAR[Whilst held], you gain ?MOVEMULT[+$nreg_movementIncrease Movement Multiplier] and take ?DMG[$nreg_damageReduction% less Damage].\n" + 
-        "At the end of your ?TURN[Turn], you have a ?CHANCE[30% Chance] of gaining a stack of ?DEEPRED[permanent] ?GRAY[Tonic Affliction], applying ?MOVE[-15% Turn Movement].",
-        quip: "?LUNAR[The Newt isn't a fan of its designs being] ?CORRUPT[tampered with]."},
-
-        // Shop Details:
-        cost: 33, weightModifier: 0.6,
-        unique: true, // OP to stack
-
-        // Behaviour:
-        startDurability: 1,
-        regs: {numRegs: {movementIncrease: 0.8, damageReduction: 0.25}},
-        numRegRngs: {
-            movementIncrease: {min: 0.01, max: 0.05, dec: 2},
-            damageReduction: {min: 0.01, max: 0.1, dec: 2},
-        },
-        useCondition: CANNOT_USE,
-        actionsOnUse: [],
-        // No actions - presence is used in a variety of places
-        passiveEffectRef: "i_spinel_tonic" // This only handles the end of turn affliction debuff
-    },
-
-    stone_flux: {
-        // Appearance:
-        ref: "stone_flux", rarity: "rare", info: {name: "?LUNAR[Stone Flux Pauldron]",
-        description: "?LUNAR[Whilst held], you have ?HEALTH[+15 Max Health], but also ?MOVE[-$nreg_movementDecrease% Turn Movement].",
+        "At the end of your ?TURN[Turn], you have a ?CHANCE[$nreg_chance% Chance] of gaining a stack of ?DEEPRED[permanent] ?GRAY[Tonic Affliction], applying ?MOVE[-15% Turn Movement].",
         quip: "?LUNAR[The Newt isn't a fan of its designs being] ?CORRUPT[tampered with]."},
 
         // Shop Details:
@@ -3920,14 +3970,52 @@ export const ALL_ITEMS = {
 
         // Behaviour:
         startDurability: 1,
-        regs: {numRegs: {movementDecrease: 0.5}},
+        regs: {numRegs: {movementIncrease: 0.8, damageReduction: 0.25, chance: 0.35}},
         numRegRngs: {
+            movementIncrease: {min: 0.01, max: 0.05, dec: 2},
+            damageReduction: {min: 0.01, max: 0.1, dec: 2},
+            chance: {min: 0.6, max: 0.9, dec: 2},
+        },
+        useCondition: CANNOT_USE,
+        actionsOnUse: [],
+        actionsOnTurnEnd: [
+            () => runAction_ifElse_chance(accessCurrentTurnChar(), accessItemNumVals().chance ?? 0.35, 3, 0),
+            // LOOP v
+                () => runAction_sound("plague", 0.3, 0.5),
+                () => runAction_effect(accessCurrentTurnChar(), "t_movement_reduction_modifier", {
+                    name: "?GRAY[Tonic Affliction]",
+                    quip: "?LUNAR[Although permanent, it can be cured.]",
+                    imgOverride: "tonic",
+                    colourOverride: "#2b347d",
+                    persistThroughDeath: true,
+                }, {
+                    numRegs: {percentDecrease: 0.15}
+                }, -1),
+                () => runAction_message("?LUNAR[The Tonic burns away at your insides...]", undefined, accessCurrentTurnChar().items.filter(i => i.type.ref === "spinel_tonic")[0]),
+        ]
+        // Presence used for stat gains
+    },
+
+    stone_flux: {
+        // Appearance:
+        ref: "stone_flux", rarity: "rare", info: {name: "?LUNAR[Stone Flux Pauldron]",
+        description: "?LUNAR[Whilst held], you have ?HEALTH[+$nreg_health Max Health], but also ?MOVE[-$nreg_movementDecrease% Turn Movement].",
+        quip: "?LUNAR[The Newt isn't a fan of its designs being] ?CORRUPT[tampered with]."},
+
+        // Shop Details:
+        cost: 33, weightModifier: 0.6,
+        unique: false,
+
+        // Behaviour:
+        startDurability: 1,
+        regs: {numRegs: {health: 15, movementDecrease: 0.5}},
+        numRegRngs: {
+            health: {min: 1, max: 4, luck: -1},
             movementDecrease: {min: 0.8, max: 0.99, dec: 2},
         },
         useCondition: CANNOT_USE,
         actionsOnUse: [],
         // No actions - presence is used in computeEffectiveValue_movement
-        passiveEffectRef: "i_stone_flux", // Handles the +15 Max Health. Can't change from corruption since it does not pass reg values
     },
 
     strength: {
@@ -3979,13 +4067,13 @@ export const ALL_ITEMS = {
 
         // Behaviour:
         startDurability: 1,
-        regs: {numRegs: {heal: 20, turns: 3, sicknessReduction: 0.9}},
+        regs: {numRegs: {heal: 20, turns: 2, sicknessReduction: 0.9}},
         numRegRngs: {
             heal: {min: 10, max: 30},
             turns: {min: 2, max: 5, luck: -1},
             sicknessReduction: {min: 0.7, max: 0.99, luck: -1, dec: 2},
         },
-        useCondition: () => preconditionEval(accessCurrentItemOwner().currentHealth < accessCurrentItemOwner().maxHealth),
+        useCondition: () => preconditionEval(accessCurrentItemOwner().currentHealth < charMaxHP(accessCurrentItemOwner())),
         actionsOnUse: [
             () => runAction_sound("drink", 0.8, randomNumberRange(1, 1.2)),
             () => runAction_sound("heal", 0.5, randomNumberRange(1, 1.2)),
@@ -4108,6 +4196,27 @@ export const ALL_ITEMS = {
 
     // EPIC
 
+    aegis: {
+        // Appearance:
+        ref: "aegis", rarity: "epic", info: {name: "?TRIACTIS[Aegis]",
+        description: "Your effective ?HEALTH[Max Health] is doubled until your next ?DEEPRED[death].",
+        quip: "The doubling is computed after all +/- effects, and updates with changes to your ?HEALTH[Max Health]."},
+
+        // Shop Details:
+        cost: 30, weightModifier: 0.9,
+        unique: false,
+
+        // Behaviour:
+        startDurability: 1,
+        regs: {},
+        numRegRngs: {},
+        useCondition: NO_COND,
+        actionsOnUse: [
+            () => runAction_sound("tungsten", 0.4, randomNumberRange(1.5, 1.7)),
+            () => runAction_effect(accessCurrentItemOwner(), "aegis", {}, {}, -1, false),
+        ],
+    },
+
     arc_star: {
         // Appearance:
         ref: "arc_star", rarity: "epic", info: {name: "?ICESTEEL[Arc Star].",
@@ -4186,6 +4295,30 @@ export const ALL_ITEMS = {
         ],
     },
 
+    banana_farm: {
+        // Appearance:
+        ref: "banana_farm", rarity: "epic", info: {name: "?YELLOW[Banana Farm]",
+        description: "Whilst held, gain ?MONEY[$$nreg_money] at the ?TURN[end of your Turn]. Payouts are affected by ?MONEY[Income bonuses]."},
+
+        // Shop Details:
+        cost: 70, weightModifier: 0.8,
+        unique: false,
+
+        // Behaviour:
+        startDurability: 1,
+        regs: {numRegs: {money: 5}},
+        numRegRngs: {
+            money: {min: 3, max: 8},
+        },
+        useCondition: CANNOT_USE,
+        actionsOnUse: [],
+        actionsOnTurnEnd: [
+            () => runAction_sound("money", 0.4, randomNumberRange(1.2, 1.4)),
+            () => runAction_money(accessCurrentTurnChar(), computeEffectiveValue_income(accessItemNumVals().money, accessCurrentTurnChar())),
+            () => runAction_alert("Bananas!", {cols: ['#ffd700', '#ffe75c', '#ffd700'], dir: 44}, true, accessItemReg()),
+        ]
+    },
+
     banana_peel: {
         // Appearance:
         ref: "banana_peel", rarity: "epic", info: {name: "?BLESS[Banana Peel]",
@@ -4213,7 +4346,7 @@ export const ALL_ITEMS = {
         // Appearance:
         ref: "band_fire", rarity: "epic", info: {name: "?FIRE[Kjaro's] Band",
         description: "Deal ?DMG[$nreg_damage Damage] to a character within ?DIST[$nreg_distance ETu]" + 
-        "\nIf they take at least ?DMG[$nreg_upperDamage Damage], ignite them with ?FIRE[Runic Flames] for ?TURN[$nreg_duration Turns] which deal ?DMG[$nreg_fireDamage Damage] at the ?TURN[end of their Turn]."},
+        "\nIf they receive at least ?DMG[$nreg_upperDamage Damage], ignite them with ?FIRE[Runic Flames] for ?TURN[$nreg_duration Turns] which deal ?DMG[$nreg_fireDamage Damage] at the ?TURN[end of their Turn]."},
         imgOverride: "kjaros_band",
 
         // Shop Details:
@@ -4259,7 +4392,7 @@ export const ALL_ITEMS = {
         // Appearance:
         ref: "band_ice", rarity: "epic", info: {name: "?ICE[Runald's] Band",
         description: "Deal ?DMG[$nreg_damage Damage] to a character within ?DIST[$nreg_distance ETu]" + 
-        "\nIf they take at least ?DMG[$nreg_upperDamage Damage], blast them with ?ICE[Runic Ice] for ?TURN[$nreg_duration Turns] which applies ?MOVE[-$nreg_movementDecrease% Turn Movement]."},
+        "\nIf they receive at least ?DMG[$nreg_upperDamage Damage], blast them with ?ICE[Runic Ice] for ?TURN[$nreg_duration Turns] which applies ?MOVE[-$nreg_movementDecrease% Turn Movement]."},
         imgOverride: "runalds_band",
 
         // Shop Details:
@@ -4744,12 +4877,12 @@ export const ALL_ITEMS = {
         numRegRngs: {},
         useCondition: NO_COND,
         actionsOnUse: [
-            // Actions depends on the presence of i_hallowed_shrine effect
-            () => runAction_ifElse_condition(accessCurrentItemOwner().statusEffects.filter(e => e.type.ref === "i_hallowed_shrine").length === 0, 6, 9),
+            // Actions depends on the presence of hallowed_shrine effect
+            () => runAction_ifElse_condition(accessCurrentItemOwner().statusEffects.filter(e => e.type.ref === "hallowed_shrine").length === 0, 6, 9),
             // TRUE v
                 // The item has NOT been used this turn. Pull a curse card, execute the upgrades, give the indicator effect.
                 () => runAction_sound("cshrine", 0.6, 0.6),
-                () => runAction_effect(accessCurrentItemOwner(), "i_hallowed_shrine", {}, {}, 1, false),
+                () => runAction_effect(accessCurrentItemOwner(), "hallowed_shrine", {}, {}, 1, false),
                 () => runAction_itemEditRegs(accessItemReg(), {
                     numRegs: {
                         // Items has a 30% chance to increase with no limit. Guaranteed to go from 0 to 1 on first use.
@@ -4773,7 +4906,7 @@ export const ALL_ITEMS = {
                 () => runAction_card("curse"),
             // FALSE v
                 () => runAction_sound("pack_open", 0.6, 0.6),
-                () => runAction_cleanseEffect(accessCurrentItemOwner(), "i_hallowed_shrine", false, true),
+                () => runAction_cleanseEffect(accessCurrentItemOwner(), "hallowed_shrine", false, true),
                 () => runAction_ifElse_condition(accessItemReg().durability !== 0, 1), // Only destroy item if not already destroyed
                 // TRUE v
                     () => runAction_editCharItems(accessCurrentItemOwner(), accessItemReg(), true, true),
@@ -5454,38 +5587,10 @@ export const ALL_ITEMS = {
         ],
     },
 
-    shrine_of_order: {
-        // Appearance:
-        ref: "shrine_of_order", rarity: "legendary", info: {name: "?END[Shrine of Order]",
-        description: "Select a non-?UNIQUE[Unique] ?RARE[Item] or Dice in your inventory. " + 
-        "Convert all other ?RARE[Items] and Dice into ?SPECTRAL[exact copies] of that choice. " + 
-        "A copy will ?DEEPRED[not be given] for the ?END[Shrine of Order].",
-        quip: "?BRIGHT[\"You have been... sequenced.\"]"},
-
-        // Shop Details:
-        cost: 222.22, weightModifier: 1,
-        unique: true, // Pretty obvious
-
-        // Behaviour:
-        startDurability: 1,
-        regs: {},
-        numRegRngs: {},
-        useCondition: () => preconditionEval(accessCurrentItemOwner().items.filter(i => !i.type.unique).length > 1),
-        actionsOnUse: [
-            () => runAction_sound("balatrohit", 1, 0.7),
-            () => runAction_choiceItem("Choose an Item to ?BRIGHT[sequence].", accessCurrentItemOwner().items.filter(i => !i.type.unique)),
-            () => runAction_loopGen_number(accessCurrentItemOwner().items.length, 2),
-            // LOOP v
-                () => runAction_editCharItems(accessCurrentItemOwner(), accessCurrentItemOwner().items[0], true), 
-                () => runAction_editCharItems(accessCurrentItemOwner(), cloneItem(accessItemChoiceRegisterItem()), false, true), 
-            () => runAction_sound("cshrine", 0.7, 0.7),
-        ],
-    },
-
     sigil: {
         // Appearance:
         ref: "sigil", rarity: "epic", info: {name: "Sigil",
-        description: "Destroy every custom dice that you currently have equipped. Receive a regular D$nreg_diceRange per dice destroyed that lasts ?TURN[$nreg_turns Turns].",
+        description: "Destroy every custom Dice that you currently have equipped. Receive a regular D$nreg_diceRange per Dice destroyed that lasts ?TURN[$nreg_turns Turns].",
         quip: "(Default D6 doesn't count)"},
 
         // Shop Details:
@@ -5680,7 +5785,7 @@ export const ALL_ITEMS = {
     staff_of_warlock: {
         // Appearance:
         ref: "staff_of_warlock", rarity: "epic", info: {name: "Staff of ?GOLDEN[Warlock]",
-        description: "Activate ?GOLDEN[Soulbond] for ?GTURN[$nreg_turns Global Turns]. Inflicted ?DMG[Damage] will be shared equally across all alive characters.\n\nThe divided value is rounded up, guaranteeing all characters take at least ?DMG[1 Damage].", 
+        description: "Activate ?GOLDEN[Soulbond] for ?GTURN[$nreg_turns Global Turns]. Inflicted ?DMG[Damage] will be shared equally across all alive characters.\nThe divided value is rounded up, guaranteeing all characters take at least ?DMG[1 Damage].", 
         quip: "?GOLDEN[\"Don't be rash.\"]"},
 
         // Shop Details:
@@ -5767,11 +5872,11 @@ export const ALL_ITEMS = {
             percentHeal: {min: 0.3, max: 0.8, dec: 2},
             startDurability: {min: 3, max: 9},
         },
-        useCondition: () => preconditionEval(accessCurrentItemOwner().currentHealth < accessCurrentItemOwner().maxHealth),
+        useCondition: () => preconditionEval(accessCurrentItemOwner().currentHealth < charMaxHP(accessCurrentItemOwner())),
         actionsOnUse: [
             () => runAction_sound("drink", 0.8, randomNumberRange(1, 1.2)),
             () => runAction_sound("heal", 0.5, randomNumberRange(1, 1.2)),
-            () => runAction_heal(accessCurrentItemOwner(), Math.ceil(accessCurrentItemOwner().maxHealth * (accessItemNumVals().percentHeal ?? 0.5))),
+            () => runAction_heal(accessCurrentItemOwner(), Math.ceil(charMaxHP(accessCurrentItemOwner()) * (accessItemNumVals().percentHeal ?? 0.5))),
         ],
     },
 
@@ -6078,12 +6183,12 @@ export const ALL_ITEMS = {
         quip: "Random bullshit go!"},
 
         // Shop Details:
-        cost: 63, weightModifier: 0.9,
-        unique: true,
+        cost: 145, weightModifier: 0.7,
+        unique: false,
 
         // Behaviour:
         startDurability: 3,
-        regs: {numRegs: {turns: 8}},
+        regs: {numRegs: {turns: 6}},
         numRegRngs: {
             turns: {min: 2, max: 12, luck: 2},
             startDurability: {min: 2, max: 8},
@@ -6850,11 +6955,11 @@ export const ALL_ITEMS = {
         numRegRngs: {
             percentHeal: {min: 0.1, max: 1.0, dec: 2},
         },
-        useCondition: () => preconditionEval(accessCurrentItemOwner().currentHealth < accessCurrentItemOwner().maxHealth),
+        useCondition: () => preconditionEval(accessCurrentItemOwner().currentHealth < charMaxHP(accessCurrentItemOwner())),
         actionsOnUse: [
             () => runAction_sound("drink", 0.8, randomNumberRange(1, 1.2)),
             () => runAction_sound("heal", 0.5, randomNumberRange(1, 1.2)),
-            () => runAction_heal(accessCurrentItemOwner(), Math.ceil(accessCurrentItemOwner().maxHealth * (accessItemNumVals().percentHeal ?? 0.5))),
+            () => runAction_heal(accessCurrentItemOwner(), Math.ceil(charMaxHP(accessCurrentItemOwner()) * (accessItemNumVals().percentHeal ?? 0.5))),
         ],
         // Auto-Trigger logic is handled within runAction_damage()
         // Note: Due to a bug, the actions of this item are duplicated in the runAction_damage() action and hence must be kept consistent if changed
@@ -7003,6 +7108,35 @@ export const ALL_ITEMS = {
                 () => runAction_editCharItems(accessCurrentItemOwner(), accessItemReg()),
         ],
     },
+
+    shrine_of_order: {
+        // Appearance:
+        ref: "shrine_of_order", rarity: "legendary", info: {name: "?END[Shrine of Order]",
+        description: "Select a non-?UNIQUE[Unique] ?RARE[Item] or Dice in your inventory. " + 
+        "Convert all other ?RARE[Items] and Dice into ?SPECTRAL[exact copies] of that choice. " + 
+        "A copy will ?DEEPRED[not be given] for the ?END[Shrine of Order].",
+        quip: "?BRIGHT[\"You have been... sequenced.\"]"},
+
+        // Shop Details:
+        cost: 222.22, weightModifier: 1,
+        unique: true, // Pretty obvious
+
+        // Behaviour:
+        startDurability: 1,
+        regs: {},
+        numRegRngs: {},
+        useCondition: () => preconditionEval(accessCurrentItemOwner().items.filter(i => !i.type.unique).length > 1),
+        actionsOnUse: [
+            () => runAction_sound("balatrohit", 1, 0.7),
+            () => runAction_choiceItem("Choose an Item to ?BRIGHT[sequence].", accessCurrentItemOwner().items.filter(i => !i.type.unique)),
+            () => runAction_loopGen_number(accessCurrentItemOwner().items.length, 2),
+            // LOOP v
+                () => runAction_editCharItems(accessCurrentItemOwner(), accessCurrentItemOwner().items[0], true), 
+                () => runAction_editCharItems(accessCurrentItemOwner(), cloneItem(accessItemChoiceRegisterItem()), false, true), 
+            () => runAction_sound("cshrine", 0.7, 0.7),
+        ],
+    },
+
 
     /*skeleton_knife: {
         // Appearance:

@@ -298,8 +298,9 @@ export type ItemType = {
     regs: RegisterValues
     numRegRngs: NumRegCorruptionRange
     useCondition: Precondition // Must be true to allow item to be used
-    actionsOnUse?: GameAction[]
-    passiveEffectRef?: StatusEffectRef // Special Effect thats added on Item gain for extra passive effects, then removed on Item loss
+    actionsOnUse: GameAction[]
+    actionsOnTurnStart?: GameAction[] // Runs if Item is in inventory on Turn start.
+    actionsOnTurnEnd?: GameAction[] // Runs if Item is in inventory on Turn end.
 }
 
 // Dice

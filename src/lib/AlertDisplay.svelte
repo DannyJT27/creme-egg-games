@@ -1,14 +1,14 @@
 <script lang="ts">
     import { gsap } from 'gsap'
     import { showingAlert, alertDisplayDetails, alertItemDisplay } from '../store/store'
-    import { formatMessage } from '../helpers/msg-html-formatter';
+    import { formatMessage, stripMessageColours } from '../helpers/msg-html-formatter';
     import ItemDisplay from './ItemDisplay.svelte';
 
     $: message = formatMessage($alertDisplayDetails.message ?? "!")
     $: gradient = $alertDisplayDetails.colour
         ? `linear-gradient(${$alertDisplayDetails.colour.dir}deg, ${$alertDisplayDetails.colour.cols.join(", ")})`
         : 'white'
-    $: fontSize = Math.max(2.5, 15 / (Math.sqrt(message.length) ?? 6))
+    $: fontSize = Math.max(2.5, 15 / (Math.sqrt(stripMessageColours($alertDisplayDetails.message).length) ?? 6))
 
     function animateIn(node: HTMLDivElement) {
         gsap.timeline()
@@ -18,7 +18,7 @@
         )
         .to(node, {
             opacity: 0,
-            duration: 0.25 + (0.02 * Math.min(message.length, 40)),
+            duration: 0.2 + (0.02 * Math.min(message.length, 40)),
             onComplete: () => showingAlert.set(false)
         })
     }

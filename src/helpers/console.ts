@@ -3,7 +3,7 @@
 import { get } from "svelte/store"
 import { actionQueue, awaitingDiceButton, characterInputOnTurn, characterList, choiceList, choicePrompt, currentlyExecutingActions, debugModeActionQueue, debugModeNextAction, globalStatusEffects, lastChoiceSelectionIndex, minigameTotalResults, musicVolumeModifier, runningMinigame, runTransitionOverlay, showingInventory, tileChoiceId, tileIdsToChoose } from "../store/store"
 import { runAction_card, runAction_choiceTile, runAction_damage, runAction_editCharItems, runAction_event, runAction_ifElse_condition, runAction_job, runAction_loadReg_newDice, runAction_loadReg_newItem, runAction_message, runAction_money, runAction_printToConsole, runAction_sound, runAction_teleport } from "./actions"
-import { getCharAllEffects, getCharFromId, getCharFromRef, getCurrentTurnCharObj, isUniqueItemPresent } from "./char-utils"
+import { charMaxHP, getCharAllEffects, getCharFromId, getCharFromRef, getCurrentTurnCharObj, isUniqueItemPresent } from "./char-utils"
 import { queue } from "./store-queue-utils"
 import { clearAllOverlays } from "./action-utils/action-utils"
 import { ALL_JOBS, type JobRef } from "../constants/jobs"
@@ -271,7 +271,8 @@ export function registerConsoleCommands() {
             "ID of overworld return Tile: " + (char.overworldReturnTile?.tileId ?? 0) + "\n" +
             "\n--- Health ---" + "\n" +
             "Current HP: " + char.currentHealth + "\n" +
-            "Max HP: " + char.maxHealth + "\n" +
+            "Base Max HP: " + char.maxHealth + "\n" +
+            "Effective Max HP: " + charMaxHP(char) + "\n" +
             "Last DMG source msg: \"" + char.deathMsg + "\"" + "\n" +
             "Total Status Effects: " + char.statusEffects.length + ", including " + char.statusEffects.filter(e => e.type.hidden).length + " Hidden effects" + "\n" +
             "\n--- Money ---" + "\n" +

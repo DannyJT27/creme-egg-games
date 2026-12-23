@@ -4,7 +4,7 @@ import { preconditionEval } from "../helpers/action-utils/action-utils"
 import { accessBotCharReg, accessCharListReg, accessCharReg, accessCurrentLoopChar, accessCurrentLoopTile, accessCurrentTurnChar, accessDiceReg, accessFullCharList, accessItemReg, accessNumValueReg, accessRngRangeRegisterVal } from "../helpers/action-utils/action-register-access"
 import { chList_alive, chList_inDimension, chList_notThisTurn, chList_onTile, chList_players, chListJoin_addChar, chListSort_furthest, chListSort_randomise, chListSort_reverseOrder, tlList_adjacent, tlList_inDimension, tlList_notTile, tlList_withinDist, tlList_xPosGreaterThan } from "../helpers/action-utils/list-filters"
 import { runAction_alert, runAction_card, runAction_overlay, runAction_damage, runAction_editCharDice, runAction_effect, runAction_healthSet, runAction_ifElse_condition, runAction_ifElse_currentTurnCharIs, runAction_loadReg_charList, runAction_loadReg_movementsRemainingUpdate, runAction_loadReg_newDice, runAction_loadReg_numValueReg, runAction_loadReg_randomChar, runAction_loadReg_rollRangeRng, runAction_loopGen_charList, runAction_loopGen_number, runAction_loopGen_tileList, runAction_message, runAction_money, runAction_move, runAction_shuffleCharacters, runAction_sound, runAction_transitionIn, runAction_transitionOut, runAction_trap, runAction_varianceFactor, runAction_waitSeconds, runAction_loadReg_newItem, runAction_loadReg_newItem_ACYCLIC, runAction_editCharItems, runAction_bot, runAction_heal, runAction_killPlayer, runAction_job, runAction_voiceRule, runAction_updateStoreValueNumeric, runAction_teleport, runAction_dimension, runAction_ifElse_chance } from "../helpers/actions"
-import { anyPlayersInEnd, botSpawnConditions, charCanEquipDice, charCanGetItems, charCanOpenTurnStore, charHasEffect, getDiceTypeStreamlinedWeightedList, getListOfDiceWithBlacklistedModifier, isCharInDimension, isCharInFirst, isCharsCurrentTurn } from "../helpers/char-utils"
+import { anyPlayersInEnd, botSpawnConditions, charCanEquipDice, charCanGetItems, charCanOpenTurnShop, charHasEffect, charMaxHP, getDiceTypeStreamlinedWeightedList, getListOfDiceWithBlacklistedModifier, isCharInDimension, isCharInFirst, isCharsCurrentTurn } from "../helpers/char-utils"
 import { getTileDimension } from "../helpers/map-utils"
 import { randomMultipleElementsFromBalancedList, randomNumberRange, randomSingleItemRefFromWeightedPool, randomSingleItemRefFromWeightedPool_ACYCLIC, randomSingleElementFromBalancedList, randomSingleElementFromWeightedList } from "../helpers/rng"
 import { MapDimension, type EventCard, type Precondition } from "../types/types"
@@ -458,7 +458,7 @@ export const ALL_CARDS = {
                 // TRUE v
                     () => runAction_killPlayer(accessCurrentTurnChar(), accessCurrentLoopChar(), "$name has their ?DEEPRED[health set to " + accessRngRangeRegisterVal() + "%]."),
                 // FALSE v
-                    () => runAction_healthSet(accessCurrentLoopChar(), Math.ceil(accessCurrentLoopChar().maxHealth * accessRngRangeRegisterVal() * 0.01), false, true),
+                    () => runAction_healthSet(accessCurrentLoopChar(), Math.ceil(charMaxHP(accessCurrentLoopChar()) * accessRngRangeRegisterVal() * 0.01), false, true),
             () => runAction_sound("damage_taken", 0.5, 0.8),
         ],
         weightModifier: 0.8
@@ -652,7 +652,7 @@ export const ALL_CARDS = {
     antiheal: {
         ref: "antiheal", category: "curse", info: {name: "Touch of ?OHEAL[Malachite]",
         description: "Disable all ?HEAL[Healing] for ?TURN[3 Turns]", quip: "*obnoxious train horn sound*"},
-        pullCondition: () => preconditionEval(accessCurrentTurnChar().currentHealth < accessCurrentTurnChar().maxHealth), // If they are at full health then healing dont matter
+        pullCondition: () => preconditionEval(accessCurrentTurnChar().currentHealth < charMaxHP()), // If they are at full health then healing dont matter
         preventDoubling: false, // Stacks effect
         actionsOnPull: [
             () => runAction_effect(accessCurrentTurnChar(), "antiheal", {}, {}, 3)
@@ -991,7 +991,7 @@ export const ALL_CARDS = {
     out_of_stock: {
         ref: "out_of_stock", category: "curse", info: {name: "Out of stock",
         description: "Your ?SHOP[Turn Shop] has 1 less ?RARE[Item] (min. 1) for ?TURN[3 Turns].",},
-        pullCondition: () => preconditionEval(charCanOpenTurnStore()),
+        pullCondition: () => preconditionEval(charCanOpenTurnShop()),
         preventDoubling: false,
         actionsOnPull: [
             () => runAction_effect(accessCurrentTurnChar(), "t_turn_shop_less_items", {}, {}, 3, true),

@@ -33,7 +33,7 @@ export const DECK_CARD_MINIMUM = 40 // Minimum number of cards needed to be pres
 export const DECK_RANK_TOTAL_MINIMUM = 60 // Minimum total rank of cards in the deck.
 
 // Game Ver
-export const GAME_VERSION = 'v1.1.3';
+export const GAME_VERSION = 'v1.1.4';
 
 // Debug Settings
 

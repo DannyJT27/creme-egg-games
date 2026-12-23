@@ -10,7 +10,7 @@ import { ALL_ITEMS, type ItemTypeRef } from "../constants/items";
 import { runDynamicAction_loadReg_itemInfoForPrecond, runDynamicAction_loadReg_itemUserInfo } from "./actions";
 import { getTileDimension, getTileGlobalXPos } from "./map-utils";
 import { chList_alive } from "./action-utils/list-filters";
-import { computeEffectiveValue_diceEquippedLimit, computeEffectiveValue_itemHeldLimit } from "./action-utils/action-value-effects";
+import { computeEffectiveValue_diceEquippedLimit, computeEffectiveValue_itemHeldLimit, computeEffectiveValue_maxHealth } from "./action-utils/action-value-effects";
 import { ALL_MINIGAMES, type MinigameRef } from "../constants/minigames";
 
 // Getters
@@ -73,6 +73,10 @@ export function isCharAlive(ch: GameCharacter = getCurrentTurnCharObj()) : boole
     return ch.currentHealth > 0
 }
 
+export function charMaxHP(ch: GameCharacter = getCurrentTurnCharObj()) : number {
+    return computeEffectiveValue_maxHealth(ch.maxHealth, ch)
+}
+
 // This only considers characters in the same dimension, returning true if no one in that dimension is ahead of him.
 export function isCharInFirst(ch: GameCharacter = getCurrentTurnCharObj()) : boolean {
     const furthestXpos = Math.max(...get(characterList)
@@ -105,7 +109,7 @@ export function charCanEquipDice(ch: GameCharacter = getCurrentTurnCharObj()) : 
     return ch.dice.length < computeEffectiveValue_diceEquippedLimit(MAX_DICE_EQUIPPED, ch)
 }
 
-export function charCanOpenTurnStore(ch: GameCharacter = getCurrentTurnCharObj()) : boolean {
+export function charCanOpenTurnShop(ch: GameCharacter = getCurrentTurnCharObj()) : boolean {
     return ch.player && !charHasEffect(ch, "blindness") && (totalTurnCycleMinigamesPlayed() > 0 || TURN_SHOPS_BEFORE_FIRST_MINIGAME)
 }
 

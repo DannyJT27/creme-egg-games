@@ -303,6 +303,39 @@ export function computeEffectiveValue_itemHeldLimit(init: number, ch: GameCharac
     return final
 }
 
+export function computeEffectiveValue_maxHealth(init: number, ch: GameCharacter) : number {
+    let final = init
+    
+    // Check effects - flat addition/subtraction
+    const effectList = getCharAllEffects(ch)
+    effectList.forEach(effect => {
+        if(effect.type.ref === "t_max_health_decrease") {
+            final -= effect.type.regs.numRegs?.decrease ?? 1
+        }
+
+        if(effect.type.ref === "t_max_health_increase") {
+            final += effect.type.regs.numRegs?.increase ?? 1
+        }
+    })
+
+    // Check items - flat addition/subtraction
+    const itemList = ch.items
+    itemList.forEach(item => {
+        if(item.type.ref === "stone_flux") {
+            final += item.type.regs.numRegs?.health ?? 0
+        }
+    })
+
+    // Check effects - multiplication
+    effectList.forEach(effect => {
+        if(effect.type.ref === "aegis") {
+            final *= 2
+        }
+    })
+
+    return Math.max(1, Math.round(final))
+}
+
 export function computeEffectiveValue_modifierOdds(init: number, ch: GameCharacter) : number {
     let final = init
     
@@ -697,6 +730,10 @@ export function computeEffectiveValue_shopTurnStartConfig(init: ShopConfig, ch: 
     // Check effects - setting adjustments
     const effectList = getCharAllEffects(ch)
     effectList.forEach(effect => {
+        if(effect.type.ref === "shop_d6_tag") {
+            final.diceFrequency = final.diceFrequency * 3
+        }
+
         if(effect.type.ref === "t_turn_shop_less_items") {
             final.totalItems -= effect.type.regs.numRegs?.decrease ?? 0
             if(final.totalItems < 1) final.totalItems = 1

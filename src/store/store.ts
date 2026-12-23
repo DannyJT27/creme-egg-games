@@ -58,6 +58,7 @@ export const botCloseInventoryRequest = writable<boolean>(false) // Only used to
 
 // Global Status Effects
 export const globalStatusEffects = writable<StatusEffect[]>([])
+export const fireEffectDurationUpdate = writable<boolean>(false) // Forces status effects to react to uniqueStacking duration updates
 
 // Other Global Stats to lower effect bloating
 export const voiceRuleExtraDuration = writable<number>(0)

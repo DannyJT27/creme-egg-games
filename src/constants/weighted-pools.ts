@@ -94,6 +94,7 @@ export const itemPool_ror2: WeightedItem<string>[] = [
     {item: "roll_of_pennies",       w: 45},
     {item: "tri_tip_dagger",        w: 45},
     {item: "queens_gland",          w: 45},
+    {item: "gnarled_woodsprite",    w: 30},
     {item: "lepton_daisy",          w: 30},
     {item: "needletick",            w: 30},
     {item: "prayer_beads",          w: 30},
@@ -115,13 +116,14 @@ export const itemPool_ror2: WeightedItem<string>[] = [
     {item: "stone_flux",            w: 9}, // ^^^
     {item: "spinel_tonic",          w: 9}, // ^^^
     {item: "tougher_times",         w: 18},
+    {item: "aegis",                 w: 10},
     {item: "band_fire",             w: 10},
     {item: "band_ice",              w: 10},
     {item: "blast_shower",          w: 10},
     {item: "chance_doll",           w: 10},
     {item: "growth_nectar",         w: 10},
     {item: "reju_rack",             w: 10},
-    {item: "benthic_bloom",         w: 2}, // This item is expensive for a reason
+    {item: "benthic_bloom",         w: 4},
     {item: "bottled_chaos",         w: 4},
     {item: "clover_57",             w: 4},
     {item: "duplicator",            w: 4},

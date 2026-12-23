@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { currentCharIsBlind, fullCharListByPlacement, getCurrentTurnCharObj, isCharAlive, isCharInDimension} from "../helpers/char-utils";
+    import { charMaxHP, currentCharIsBlind, fullCharListByPlacement, getCurrentTurnCharObj, isCharAlive, isCharInDimension} from "../helpers/char-utils";
     import { formatMessage } from "../helpers/msg-html-formatter";
     import { MAP_SECTIONS } from "../constants/map";
     import { getTileGlobalXPos, getWidthOfMapSection,} from "../helpers/map-utils";
@@ -265,7 +265,7 @@
                             <span class="stat-value">{@html 
                                 formatMessage(
                                     isCharAlive(selectedChar) 
-                                    ? "?HEALTH[❤︎ " + selectedChar.currentHealth + "/" + selectedChar.maxHealth + "]"
+                                    ? "?HEALTH[❤︎ " + selectedChar.currentHealth + "/" + charMaxHP(selectedChar) + "]"
                                     : "?LEGENDARY[Dead]"
                                 )}
                             </span>

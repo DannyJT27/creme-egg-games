@@ -22,9 +22,10 @@ const tagColours: Record<string, string | ColourGradient> = {
     SPAWN:      {cols: ['#0eca53', '#0cddc1'], dir: 90},
     TURN:       '#3d3a3a',
     GTURN:      {cols: ['#95bd39', '#669b85'], dir: 0},
+    CHANGE:     {cols: ['#d2f642', '#97d16d', '#34aa77', '#61acee'], dir: 45},
     RESULT:     '#0056f6',
-    HAVOC:       {cols: ['#6b1af7', '#b410e6', '#e610e2', '#dc1596', '#dc156b'], dir: -30},
-    VOICE:       {cols: ['#1af7f7', '#109fe6', '#105be6', '#152cdc', '#5e15dc'], dir: 30},
+    HAVOC:      {cols: ['#6b1af7', '#b410e6', '#e610e2', '#dc1596', '#dc156b'], dir: -30},
+    VOICE:      {cols: ['#1af7f7', '#109fe6', '#105be6', '#152cdc', '#5e15dc'], dir: 30},
 
     // Item Rarities
     COMMON:     '#888888',
@@ -56,7 +57,6 @@ const tagColours: Record<string, string | ColourGradient> = {
     BRIGHT:     {cols: ['#f3ba5d', '#f2cbef', '#f3ba5d'], dir: -10},
     BROWN:      {cols: ['#b67016', '#865719'], dir: 22},
     BSHRINE:    {cols: ['#874949', '#dd4846', '#4f2e2b', '#3b1717', '#4f302b', '#833123', '#4f3a2b', '#4d3333'], dir: -66},
-    CHANGE:     {cols: ['#d2f642', '#97d16d', '#34aa77', '#61acee'], dir: 45},
     CHAOS:      {cols: ['#4f0099', '#9d5dd8', '#4f0099', '#9d5dd8'], dir: 77},
     COLLAPSE:   {cols: ['#7700a6', '#7700a6', '#6c2550', '#bf3b67', '#ff0000', '#bf3b67', '#6c2550', '#7700a6', '#7700a6'], dir: 90},
     COSMIC:     {cols: ['#7840ab','#d09eff', '#7840ab', '#c65dd8', '#99007a', '#d85d74'], dir: 133},
