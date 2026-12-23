@@ -127,7 +127,11 @@
                     role="button"
                     tabindex="0"
                     style="pointer-events: auto;"
-                    on:mouseenter={() => showDescription(displayCharRef.job.info)}
+                    on:mouseenter={() => showDescription({
+                        ...displayCharRef.job.info, 
+                        // Slot jobNumReg into the designated position
+                        description: displayCharRef.job.info.description.replaceAll("$nreg_job", displayCharRef.jobNumReg + "")
+                    })}
                     on:mouseleave={() => hideDescription()}
                 >💼&nbsp;</span>
                 <span> {@html formatMessage(displayCharRef.job.info.name)}</span>

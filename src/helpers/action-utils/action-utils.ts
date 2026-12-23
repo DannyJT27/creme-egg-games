@@ -5,6 +5,7 @@ import type { Dice, GameCharacter, Item} from "../../types/types";
 import { dequeueMultiple, removeSegmentOfQueue } from "../store-queue-utils";
 import { ALL_ITEMS } from "../../constants/items";
 import { getFullDiceName } from "../char-utils";
+import { stripMessageColours } from "../msg-html-formatter";
 
 // Pauses action execution until a condition is met. USE WITH CARE SINCE IT CAN CAUSE SOFTLOCKS.
 // Use applyNot = true for when waiting for a store value to instead swap off a specific value
@@ -59,4 +60,8 @@ export function generateDiceItemFrame(dice: Dice) : Item {
     itemFrame.type.info = { ...dice.type.info }
     itemFrame.type.info.name = getFullDiceName(dice)
     return itemFrame
+}
+
+export function startsWithVowel(str: string) : boolean {
+    return ["a", "e", "i", "o", "u"].includes(stripMessageColours(str)[0].toLowerCase())
 }

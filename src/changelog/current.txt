@@ -1,3 +1,257 @@
+/// VERSION 1.1.3 --- 23/12/2026 --- Shop Overhaul Phase 2: Item Limit, Shop Effects, and improvements to Jobs ///
+
+    Item Limit:
+    - This aims to fix another significant issue discovered in the playtest: Downtime.
+        - In the late game, some players had dozens of Items at once and had to recall what everything does to decide what to do.
+        - So many options and so many Items to use had turns lasting ages, leaving lots of downtime for all other players.
+        - Due to the addition of small Shops every Turn, players now have a constant, (mostly) guaranteed inflow of Items.
+        - This means that it is okay to reduce the amount that can be held at once (if anything, a limit is needed).
+    - The base limit for held Items is now 8. Just like Dice, there will be means of increasing this limit.
+    - Many new use conditions were required to account for this change:
+        - Cards: 
+            -- 'Groceries', 'One-Up', 'Supreme Charm of Protection'.
+        - Events:
+            -- 'Amazon', 'Backrooms Items On Floor', 'Sand In Face'.
+        - Items:
+            -- 'Crow', 'Safe'.
+                -- For Items, this condition is hard to implement because it varies between regular and random item cast:
+                -- Regular: The Item is deleted upon use, freeing a slot for given Items, but not accounting for that slot before use.
+                -- Random: The Item has no original slot to free up and is cast even with a full inventory, potentially doing nothing.
+                -- Probably better to not put it and have random Items on full inventories just be the player's fault.
+                -- Only Items that do need it are Item generators with more than 1 durability
+        - Tiles: 
+            -- 'Backrooms Office Floor', 'Chance Shrine', 'Sandy Tile'
+    - Dropped Item Traps now have a special failsafe to prevent them from being erased by characters with full inventories.
+    - Some other tweaks and additions have been made for this new system, listed below.
+
+    Shop Effects:
+    - The Turn Shop is now run through a computeEffectiveValue function.
+    - This function makes modifications to the shop based on effects and other contexts, allowing for custom shops.
+        - This is ONLY applied to the Turn Shop. If other shops are accessed, they remain unchanged.
+    - The shop config now has a whitelistItems list which allows manual limits to the Item pool.
+        - When set to [], it is not applied.
+    - New Items, Cards, and Events have been added to make use of this system, all mentioned in Other New Content.
+    - To help with having the shop items be more accessible, more means of escaping debt have also been added.
+
+    Jobs:
+    - Jobs is a currently very balanced system that only lacks variety.
+    - The pool was very small, so this update adds a lot more to have more uniqueness.
+    - New additions to add flexibility are the Job Effect system (existed already but unused) and the Job NumReg.
+    - New Jobs (10):
+        - 'Charity Runner', 'Discord Mod', 'Dropshipper', 'Hitman', 'Item Tester', 
+        - 'Office Worker', 'Pickpocket', 'Red Bull Stuntman', 'Roulette Player', 'Startup Founder', 
+    - Alongside this, new functionalities were added to the Job system, affecting all previously existing Jobs:
+        - Jobs are now unique, adding more variety to the ones that appear. 
+            -- When rolling a random Job, it will not pick one that someone already has.
+            -- This builds over the previous system of only considering the Job that the target has to ensure they roll a new one.
+        - Job Income alerts are now a single wrapper action 'runAction_moneyIncome'
+        - Income Multiplier: earned income now has a computeEffectiveValue to scale earned money specific to Jobs.
+            -- This gives them the chance to be more important for certain players.
+    - Changes to existing Jobs:
+        - 'Art Commissioner': lowered income
+            -- Reduced chance for payout (25% -> 20%)
+            -- Reduced %-chance Income ($40 -> $30)
+                -- Greatly brings down expected value per Turn ($10 -> $6)
+
+        - 'Cave Diver': safer to make more common with more Jobs
+            -- Increased Income ($8 -> $15)
+            -- Increased Weight (0.1 -> 0.3)
+            -- Increased Damage Chance (0.15 -> 0.25)
+            -- Decreased Damage (8 -> 7)
+            -- Added more silly cave names
+
+        - 'Software Engineer': increased income
+            -- Increased Income ($12 -> $16)
+
+        - 'Unemployed': gray
+            -- Changed name colour to gray.
+
+        - 'Volunteer Worker': technically could earn money now
+            -- Not a confirmed effect yet, but if a future update adds +/- money to income, then it will do something.
+            -- Just something to think about...
+
+    Guaranteed Havocs:
+    - There are now so many Havoc Cards that having a decent chance to not proc them is too impactful.
+    - Some Havocs are less gamechanging, so it can be disappointing to get them after a few turns of nothing.
+        - These less-impactful events can be seen as an equivalent to getting no Havoc.
+    - The chance for Havocs not being applied has been removed, guaranteeing a new modifier after every Turn Cycle Minigame.
+    - The following cards have been removed due to this change:
+        - 'No Havoc' (havoc), 'Turbocharger' (cataclysm).
+
+    Item Balancing (non-corrupted values unless specified otherwise):
+    - Common:
+        - 'Job Application': slightly more important with Job additions
+            -- Increased Cost ($5 -> $10)
+            -- Increased Weight (0.6 -> 0.9)
+
+        - 'Starter Bag': now corruptable
+            -- Added items reg value.
+            -- Fixed accidental copy-pasted code that gave it a varying chance of having corrupted Items.
+
+    - Uncommon:
+        - 'Crow': fixed crow-breaking bug
+            -- Fixed lack of condition in runAction_trap for tracking dropped Items.
+                -- It was instead putting all traps, meaning the Crow was picking up undefined items from landmines.
+                -- The Item's logic was fine and is hence unchanged.
+
+        - 'The Duet': informative update
+            -- Added a message display for the output for cases where the Item is random-cast.
+            -- Can no longer be used by Bots since they can't get Voice Rules anyway.
+
+    - Rare:
+        - 'Dark Alchemy': now available as a random item because that's funny.
+            -- Reduced Cost ($34 -> $27)
+            -- No longer flagged as Unique.
+
+        - 'Eulogy Zero': realised that effect isn't that bad to stack
+            -- No longer flagged as Unique.
+                -- Needed some non-unique Lunars for the Newt Shop Event.
+            -- Changed base chance reg RNG (0.1-0.25, 0L -> 0.01-0.05, 0L)
+                -- More consistent with other Lunars.
+
+        - 'Mercurial Rachis': harsher to hold on to
+            -- Increased base bonus damage for holder (10% -> 30%)
+
+        - 'Spinel Tonic': some slight buffs with more common affliction
+            -- Increased base movement multiplier (0.75 -> 0.8)
+            -- Increased base damage reduction (20% -> 25%)
+            -- Increased chance of affliction (25% -> 30%)
+
+    - Epic:
+        - 'Cryptid': remade cloning system
+            -- Fixed bugged use condition.
+            -- Increased Cost ($45 -> $90)
+            -- Can now copy Dice.
+                -- Previous system turned out to have a bug with referencing so I remade it.
+                -- New system now allows Dice to be copied too.
+
+        - 'ebay': further lowering of accessibility
+            -- Now flagged as Unique.
+
+        - 'Pogo Stick': reduced use count
+            -- Reduced base Durability (5 -> 3)
+                -- Pretty much all cases involved using it all up at once, so having more uses should be locked behind corruption.
+
+        - 'Osmium Pebble': parriable knockback
+            -- Now parries more accurately, moving the damage receiver rather than the target.
+            -- Changed movement animation (walk -> jump)
+                -- Both of these changes seem to be fixing design oversights??
+
+    - Legendary:
+        - 'Benthic Bloom': further buffs due to limited potential
+            -- Increased Weighting (0.7 -> 0.9)
+                -- Already lowered cost last patch to prepare for Item limit.
+
+        - 'Irradiant Pearl': slight nerf in accordance with movement changes
+            -- Reduced Weighting (0.6 -> 0.5)
+            -- Changed +% Turn Movement  to + Movement Multiplier
+                -- Didn't want to change this before but considering this Item isn't unique there's too much risk in stacking it.
+            -- Updated description to match changes and word effects better.
+            -- Added quip.
+
+        - 'Money Tree': buffed to standard of other vouchers
+            -- Increased base income bonus modifier (25% -> 50%)
+            -- Reduced Weight (0.8 -> 0.7)
+
+        - 'Scavenger Bag': reworked for Item limit
+            -- Reduced Cost ($49 -> $30)
+            -- Now gives exactly enough Items to fill the character's inventory.
+                -- Previously gave 10, so this is a nerf in almost all cases.
+            -- Changed corrupt chance reg RNG (0.25-0.85, 1L -> 1-1, 0L)
+                -- This is a new unique effect that makes corrupted Scav Bags guarantee corrupt Items (if they can be corrupted).
+                -- Gives more flair to the corrupted version since the Item count is no longer affected.
+
+    Other new content:
+    - Cards (6):
+        - Blessing: 'Chaos the Clown', 'Pirate Token',
+        - Curse: 'London', 'Out of stock',
+        - Havoc: 'Deck of Equilibrium',
+        - Voice: 'Opera',
+    - Events (8):
+        - Global: 'Bank Loan', 'Bonus Income', 'Card Cataclysm', 'Newt Shop', 'Startup Purchase', '$100 Bill', '$100 Bill (Debt Helper)', 
+        - Backrooms: 'Corrupt Shop', 
+    - Items (13):
+        - Common: 'The Solo', 'Tri-Tip Dagger', 
+        - Uncommon: 'Digital Footprint', 'Needletick', 'Under Dog',
+        - Rare: 'Flipped Brainstorm', 'Neutronium Weight',
+        - Epic: 'Cloverwing', 'Voucher Tag', 
+        - Legendary: 'Golden Cloverwing', 'Money Tree', 'Observatory', 'Palette', 'Shrine Of Order'
+
+    QoL:
+    - Playing Card names now use Colour Tags to highlight the suits when capable.
+    - Discord Prompts now inform the user of a response being accepted.
+    - Item and Dice gain messages now use 'an' where appropriate.
+    - Added a unique ?SHOP[] Colour Tag. Existing Shop-related mentions have been updated.
+    - Removed some unnecessary delays in dice rolling animation.
+    - 'Rolled Value' in Dice and Dice Modifiers descriptions are now highlighted for better understanding.
+        - Some other descriptions were also reworded to fit this better.
+    - 'Terraria Chest' Item now has 'slightly different outcome' highlighted with ?DMG[] to indicate the outcome better.
+    - Lowered weightings of Lunar Items in the ROR2 Item Pool since there are so many now.
+    - Shop now displays $0 rerolls as 'Free' instead of '$0'.
+    - Commented out 'Balancing' part of the initial disclaimer.
+        - Considering how much of these patch notes are now about balancing it seems nonsensical to keep it there.
+    - Lowered weight of 'v_vowels' (0.7 -> 0.5)
+        - This is because Nic somehow got it twice.
+
+    Backend:
+    - Renamed 'editCharacterDiceList' and 'editCharacterItemList' to shorter counterparts with identical meaning.
+    - 'runAction_editCharItems' now handles messages for Item receiving, just like the dice change last patch.
+        - Most Items changed by this had other changes too so I won't be listing them out.
+    - 'runAction_job' now has notification support for Job changes outside of a characters turn.
+    - 'runAction_diagnosis' now prio-queues the relevant actions to ensure it runs before the Turn Shop when given by an event.
+    - Replaced 'structuredClone' with 'cloneDice()' helper function inside 'Ankh' Item actions.
+    - Changed 'cardBlessing' and 'cardCurse' event refs to be consistent with naming conventions.
+    - 'Possession' Curse Card was spelled wrong ("Possesion").
+    - 'Negative 10 Dollar Bill' is now repeatable with a much lower pull chance (roughly 1/10th of regular '10 Dollar Bill' event)
+    - 'giveAllItems()' console command didn't actually include Lunar Items when the flag was true. Now fixed.
+    - 'sound' console command no longer uses actions and hence doesn't need to be run during phase 2.
+    - 'Egocentrism' and 'Shaped Glass' Lunar Items are no longer missing from the ROR2 Item pool.
+    - Re-ordered some Rare Items that weren't alphabetically ordered.
+    - Added 'FORCE_EVENT_EVERY_TURN' config flag.
+    - Added 'TURN_SHOPS_BEFORE_FIRST_MINIGAME' config flag.
+    - Added default value 'getCurrentTurnCharObj()' to many char utils.
+    - Fixed 'Spinel Tonic' Item still giving % Turn Movement despite description being updated to + Movement Multiplier.
+    - Item generation now allows 'startDurability' to be changed through numReg overrides.
+
+    Review of Changes:
+    - In v1.0.0, I listed 6 main issues discovered in the playtest.
+    - This is a brief review on how they've been tackled to measure the progress towards the next version release.
+        - 'Problem: Long sessions, stretching to nearly 6 hours.'
+        - 'Fix: Smaller map, shorten some minigames.'
+        - OUTSTANDING
+            -- Some minigames have been tweaked where needed, but the smaller map is still planned for a future update.
+
+        - 'Problem: Some players got stuck with many turns of nothing happening. Others zoomed ahead after buying everything in a shop.'
+        - 'Fix: Change shop to be smaller and given every turn.'
+        - RESOLVED
+            -- Shops have been reworked to be small and guaranteed every turn.
+
+        - 'Problem: Movement is incredibly overtuned, with the clear meta being dice spam (for the case of the large map)'
+        - 'Fix: Reduce movement across the board, make dice rarer and limit equipped dice.'
+        - RESOLVED
+            -- v1.1.2 introduced the Dice Limit and Movement Multiplier
+            -- These two measures have greatly reduced the potential for single turn movement.
+            -- Dice have also been made rarer and slightly more expensive to be more consistent with the Item economy.
+
+        - 'Problem: Very little fighting occured due to players being too spread out.'
+        - 'Fix: Like before, reduce movement a lot, then increase spawn point frequency to incentivise it more.'
+        - OUTSTANDING
+            -- This is an issue that will be fixed with the smaller map.
+            -- Movement nerfs also contribute to this, keeping players closer together.
+
+        - 'Problem: Debt is inescapable.'
+        - 'Fix: Events to help with it, such as bank loans. Also remove %-based -money and make job switching easier?'
+        - RESOLVED
+            -- Events and Jobs tweaked and added to help escape debt
+
+        - 'Problem: Turns take too long with lots of items to use.'
+        - 'Fix: Inventory size limit.'
+        - RESOLVED
+            -- Inventory size limit applied as of this patch.
+            -- Greatly lowers the amount that a player can do in one turn.
+            -- There will be exceptions with some rarer Items such as Scav Bag or Puzzle Box, but they are rare after all.
+
+
 /// VERSION 1.1.2 --- 19/12/2026 --- Movement Reduction Phase 2: Movement Multiplier, Dice Limit, and more Modifiers ///
 
     Dice Limit:
@@ -175,7 +429,6 @@
     - Reduced weight of 'Malevolent Shrine' Cataclysm Card (0.6 -> 0.2)
     - 'Scavenger' Curse Card can no longer be doubled to prevent bots from being spammed.
     - 'London' Curse Card was WIP last patch with some code being accidentally pushed early. Commented out for now.
-    - Updated Shop Item Purchase sound.
     - 'ira ferox' Tile was actually giving money instead of taking it, which is now fixed.
     - 'anima venans' Tile now only gives the Bot summoned 1 dice instead of 2 to account for movement rework.
     - Fixed the dimension 'overworldReturnTile' not being saved, turns out it was previously setting the tile AFTER tp'ing.

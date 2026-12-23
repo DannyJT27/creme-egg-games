@@ -1,8 +1,8 @@
 import { accessBotCharReg, accessChoiceRegisterIndex, accessCurrentLoopPlayingCard, accessCurrentTurnChar, accessDiceReg, accessItemChoiceRegisterItem, accessItemReg, accessMinigameResults, accessNumValueReg, accessPlayingCardListReg } from "../helpers/action-utils/action-register-access"
 import { preconditionEval } from "../helpers/action-utils/action-utils"
 import { tlList_notTile, tlList_withinDist } from "../helpers/action-utils/list-filters"
-import { runAction_bot, runAction_card, runAction_choice, runAction_choiceItem, runAction_choicePlayingCard, runAction_damage, runAction_diagnosis, runAction_dialogueClose, runAction_dialogueLine, runAction_dialogueMultipleLines, runAction_editCharacterDiceList, runAction_editCharacterItemList, runAction_effect, runAction_effectFromWeightedPoolItem_ACYCLIC, runAction_ifElse_chance, runAction_ifElse_condition, runAction_itemCorrupt, runAction_loadReg_movementsRemainingUpdate, runAction_loadReg_newDice, runAction_loadReg_newItem_ACYCLIC, runAction_loadReg_numValueReg, runAction_loadReg_playingCardList, runAction_loadReg_rollRangeRng, runAction_loopGen_number, runAction_loopGen_playingCardList, runAction_message, runAction_minigame, runAction_money, runAction_move, runAction_music, runAction_overlay, runAction_playingCardAdd, runAction_shop, runAction_sound, runAction_teleport, runAction_waitSeconds } from "../helpers/actions"
-import { botSpawnConditions, charCorruptableItems, charHasEffect, getDiceTypeStreamlinedWeightedList, isItemCorruptable } from "../helpers/char-utils"
+import { runAction_bot, runAction_card, runAction_choice, runAction_choiceItem, runAction_choicePlayingCard, runAction_damage, runAction_diagnosis, runAction_dialogueClose, runAction_dialogueLine, runAction_dialogueMultipleLines, runAction_editCharDice, runAction_editCharItems, runAction_effect, runAction_effectFromWeightedPoolItem_ACYCLIC, runAction_ifElse_chance, runAction_ifElse_condition, runAction_itemCorrupt, runAction_job, runAction_loadReg_movementsRemainingUpdate, runAction_loadReg_newDice, runAction_loadReg_newItem_ACYCLIC, runAction_loadReg_numValueReg, runAction_loadReg_playingCardList, runAction_loadReg_rollRangeRng, runAction_loopGen_number, runAction_loopGen_playingCardList, runAction_message, runAction_minigame, runAction_money, runAction_move, runAction_music, runAction_overlay, runAction_playingCardAdd, runAction_shop, runAction_sound, runAction_teleport, runAction_waitSeconds } from "../helpers/actions"
+import { botSpawnConditions, charCanGetItems, charCanOpenTurnStore, charCorruptableItems, charHasEffect, charRemainingItemSlots, getDiceTypeStreamlinedWeightedList, isItemCorruptable, totalTurnCycleMinigamesPlayed } from "../helpers/char-utils"
 import { minigamePoolGenFromHistory } from "../helpers/minigame-utils"
 import { generateNewPlayingCard, getDeckSize } from "../helpers/play-card-utils"
 import { randomItemSelectionFromWeightedPool, randomNumberRange, randomWholeNumberRange, randomSingleElementFromBalancedList, randomSingleElementFromWeightedList } from "../helpers/rng"
@@ -22,7 +22,7 @@ export const ALL_EVENTS = { // butter fingers drops an item in front of you
         repeatable: true,
         
         weightModifier: 0.2, 
-        pullCondition: NO_COND,
+        pullCondition: () => preconditionEval(charCanGetItems(accessCurrentTurnChar())),
         allowBots: true,
 
         actionsOnPull: [
@@ -34,12 +34,65 @@ export const ALL_EVENTS = { // butter fingers drops an item in front of you
             // TRUE v
                 () => runAction_loadReg_newDice(randomSingleElementFromWeightedList(getDiceTypeStreamlinedWeightedList()), "random"),
                 () => runAction_loadReg_newItem_ACYCLIC("dice_random", {}, false, accessDiceReg()),
-                () => runAction_editCharacterItemList(accessCurrentTurnChar(), accessItemReg()),
+                () => runAction_editCharItems(accessCurrentTurnChar(), accessItemReg()),
             // FALSE v
                 () => runAction_loadReg_newItem_ACYCLIC(randomSingleElementFromWeightedList(getStreamlinedFullItemPoolWithRarityWeightings())),
-                () => runAction_editCharacterItemList(accessCurrentTurnChar(), accessItemReg()),
-            () => runAction_message("You got a " + accessItemReg().type.info.name + "!", undefined, accessItemReg()),
-            
+                () => runAction_editCharItems(accessCurrentTurnChar(), accessItemReg()),
+        ]
+    },
+
+    bank_loan: {
+        ref: "bank_loan", mapSection: "global",
+        repeatable: false,
+        
+        weightModifier: 1.5, 
+        pullCondition: () => preconditionEval(accessCurrentTurnChar().money < -200), // Aims to help a player in debt
+        allowBots: false,
+
+        actionsOnPull: [
+            () => runAction_sound("phone_ring", 0.4, 0.9),
+            () => runAction_dialogueLine("As you're walking, you receive a call from the Bank.", "narration"),
+            () => runAction_dialogueMultipleLines([
+                "yo wsg.",
+                "ngl u broke ash.",
+                "dw tho I gotchu.",
+                "$" + (Math.ceil(accessCurrentTurnChar().money / -250) * 250) + ", 10% interest. I'll take it back in 10 turns.",
+                "thoughts? I'm not goin lower."
+            ], ALL_DIALOGUE_CHARS["bank"]),
+            () => runAction_dialogueClose(),
+            () => runAction_choice("Take the Bank's offer?", [
+                // YES
+                "Yes.\n" + 
+        
+                "\n<i>?RESULT[- Results: -]</i>\n" + 
+                "+?MONEY[$" + (Math.ceil(accessCurrentTurnChar().money / -250) * 250) + "].\n" +
+                "?TURN[(In 10 Turns)] -?MONEY[$" + (Math.ceil(accessCurrentTurnChar().money / -250) * 275) + "].",
+                
+                // NO
+                "No."
+            ]),
+            () => runAction_ifElse_condition(accessChoiceRegisterIndex() === 0, 4, 1), // Check if character said yes.
+            // TRUE v
+                () => runAction_sound("money", 1, 0.9),
+                () => runAction_effect(
+                    accessCurrentTurnChar(), 
+                    "t_money_loss_on_effect_end", 
+                    {name: "?DMG[Bank Loan Repayment]"}, 
+                    {numRegs: {money: (Math.ceil(accessCurrentTurnChar().money / -250) * 250)}}, 
+                    10),
+                () => runAction_money(accessCurrentTurnChar(), (Math.ceil(accessCurrentTurnChar().money / -250) * 275)),
+                () => runAction_dialogueMultipleLines([
+                    "coolio.",
+                    "btw don't try to like kill yourself or smthn to escape it.",
+                    "I will find you.",
+                ], ALL_DIALOGUE_CHARS["bank"]),
+            // FALSE v
+                () => runAction_dialogueMultipleLines([
+                    "whatever. stay broke.",
+                    "don't expect me to come back with another offer.",
+                ], ALL_DIALOGUE_CHARS["bank"]),
+            () => runAction_sound("ding", 0.4, 2.5),
+            () => runAction_dialogueClose(),
         ]
     },
 
@@ -82,8 +135,27 @@ export const ALL_EVENTS = { // butter fingers drops an item in front of you
         ]
     },
 
-    cardBlessing: {
-        ref: "cardBlessing", mapSection: "global",
+    bonus_income: {
+        ref: "bonus_income", mapSection: "global",
+        repeatable: true,
+        
+        weightModifier: 0.1, 
+        pullCondition: () => preconditionEval(accessCurrentTurnChar().job.ref !== "unemployed"),
+        allowBots: false, // bots don't have jobs
+
+        actionsOnPull: [
+            () => runAction_sound("phone_ring", 0.4, 0.9),
+            () => runAction_dialogueLine("As you're walking, you receive a call from your work.", "narration"),
+            () => runAction_dialogueLine("They mention an expected bonus in your upcoming paycheck!", "narration"),
+            () => runAction_dialogueClose(),
+            () => runAction_sound("ding", 0.7, 1.2),
+            () => runAction_effect(accessCurrentTurnChar(), "t_income_increase_modifier", {}, {numRegs: {percentIncrease: 2}}, 1),
+            () => runAction_message("?MONEY[Income] received during ?TURN[this Turn] will be ?CHAOS[tripled]."),
+        ]
+    },
+
+    card_blessing: {
+        ref: "card_blessing", mapSection: "global",
         repeatable: true,
         
         weightModifier: 0.03, 
@@ -97,8 +169,23 @@ export const ALL_EVENTS = { // butter fingers drops an item in front of you
         ]
     },
 
-    cardCurse: {
-        ref: "cardCurse", mapSection: "global",
+    card_cataclysm: {
+        ref: "card_cataclysm", mapSection: "global",
+        repeatable: true,
+        
+        weightModifier: 0.05, 
+        pullCondition: NO_COND,
+        allowBots: true,
+
+        actionsOnPull: [
+            () => runAction_dialogueLine("As you're walking, you have a feeling something absolutely terrible is going to happen...", "narration"),
+            () => runAction_dialogueClose(),
+            () => runAction_card("cataclysm"),
+        ]
+    },
+
+    card_curse: {
+        ref: "card_curse", mapSection: "global",
         repeatable: true,
         
         weightModifier: 0.3, 
@@ -192,6 +279,59 @@ export const ALL_EVENTS = { // butter fingers drops an item in front of you
         ]
     },
 
+    hundred_dollar_bill: {
+        ref: "hundred_dollar_bill", mapSection: "global",
+        repeatable: true,
+        
+        weightModifier: 0.02, 
+        pullCondition: NO_COND, // Aims to help players in debt
+        allowBots: true,
+
+        actionsOnPull: [
+            () => runAction_dialogueLine("As you're walking, you come across a $100 bill on the floor!", "narration"),
+            () => runAction_dialogueClose(),
+            () => runAction_money(accessCurrentTurnChar(), 100),
+            () => runAction_sound("money", 1, 1.3),
+        ]
+    },
+
+    hundred_dollar_bill_debt_helper: {
+        ref: "hundred_dollar_bill_debt_helper", mapSection: "global",
+        repeatable: true,
+        
+        weightModifier: 0.2, 
+        pullCondition: () => preconditionEval(accessCurrentTurnChar().money < -50), // Aims to help players in debt
+        allowBots: false,
+
+        actionsOnPull: [
+            () => runAction_dialogueLine("As you're walking, you come across a $100 bill on the floor!", "narration"),
+            () => runAction_dialogueClose(),
+            () => runAction_money(accessCurrentTurnChar(), 100),
+            () => runAction_sound("money", 1, 1.3),
+        ]
+    },
+
+    newt_shop: {
+        ref: "newt_shop", mapSection: "global",
+        repeatable: false,
+        
+        weightModifier: 0.1, 
+        pullCondition: () => preconditionEval(charCanOpenTurnStore(accessCurrentTurnChar())),
+        allowBots: false, // no shops
+
+        actionsOnPull: [
+            () => runAction_dialogueLine("As you're walking, you bump into someone...", "narration"),
+            () => runAction_dialogueMultipleLines([
+                "grrwahll?",
+                "rgghwll...",
+                "rhghh!",
+            ], ALL_DIALOGUE_CHARS["newt"]),
+            () => runAction_dialogueLine("You've been offered some Items.", "narration"),
+            () => runAction_dialogueClose(),
+            () => runAction_effect(accessCurrentTurnChar(), "shop_override_newt", {}, {}, 1)
+        ]
+    },
+
     nightcrawler: {
         ref: "nightcrawler", mapSection: "global",
         repeatable: true,
@@ -236,7 +376,7 @@ export const ALL_EVENTS = { // butter fingers drops an item in front of you
             // Spawn and set up bot
             () => runAction_bot("pigeon", accessCurrentTurnChar().onTile),
             () => runAction_loadReg_newDice("coin", "random", 5),
-            () => runAction_editCharacterDiceList(accessBotCharReg(), accessDiceReg(), false, false, true),
+            () => runAction_editCharDice(accessBotCharReg(), accessDiceReg(), false, false, true),
             () => runAction_effect(accessBotCharReg(), "bot_perishable", {}, {strRegs: {damageMessage: "$name flew away."}}, 2, false, true),
 
             // Dialogue
@@ -247,8 +387,8 @@ export const ALL_EVENTS = { // butter fingers drops an item in front of you
 
             // Item transfer
             () => runAction_choiceItem("Which ?RARE[Item] will you give to the Pigeon?", accessCurrentTurnChar().items),
-            () => runAction_editCharacterItemList(accessCurrentTurnChar(), accessItemChoiceRegisterItem(), true, true),
-            () => runAction_editCharacterItemList(accessBotCharReg(), accessItemChoiceRegisterItem()), // Not silent to remind the player of what was lost
+            () => runAction_editCharItems(accessCurrentTurnChar(), accessItemChoiceRegisterItem(), true, true),
+            () => runAction_editCharItems(accessBotCharReg(), accessItemChoiceRegisterItem()), // Not silent to remind the player of what was lost
 
             // More dialogue
             () => runAction_dialogueLine("Peck.", ALL_BOT_CHARS["pigeon"].display),
@@ -318,6 +458,46 @@ export const ALL_EVENTS = { // butter fingers drops an item in front of you
         ]
     },
 
+    startup_purchase: {
+        ref: "startup_purchase", mapSection: "global",
+        repeatable: true,
+        
+        weightModifier: 3, // Common because the pullCondition is insanely specific
+        pullCondition: () => preconditionEval(
+            accessCurrentTurnChar().job.ref === "startup" &&
+            accessCurrentTurnChar().jobNumReg > 3
+        ),
+        allowBots: false, // doesnt matter since bots cant get jobs anyway
+
+        actionsOnPull: [
+            () => runAction_loadReg_numValueReg(accessCurrentTurnChar().jobNumReg * randomWholeNumberRange(10, 30)), // Choose random value based on current startup income
+            () => runAction_sound("phone_ring", 0.4, 0.9),
+            () => runAction_dialogueLine("As you're walking, you receive a call from someone.", "narration"),
+            () => runAction_dialogueLine("They are offering to purchase your Startup for $" + accessNumValueReg() + ".", "narration"),
+            () => runAction_dialogueClose(),
+            () => runAction_sound("ding", 0.7, 1.2),
+            () => runAction_choice("Sell your ?CHANGE[Startup] for ?MONEY[$" + accessNumValueReg() + "]?", [
+                // YES
+                "Yes.\n" + 
+        
+                "\n<i>?RESULT[- Results: -]</i>\n" + 
+                "+?MONEY[$" + accessNumValueReg() + "].\n" +
+                "Become ?GRAY[Unemployed].",
+                
+                // NO
+                "No."
+            ]),
+            () => runAction_ifElse_condition(accessChoiceRegisterIndex() === 0, 3, 2), // Check if character said yes.
+            // TRUE v
+                () => runAction_sound("money", 1, 1.3),
+                () => runAction_money(accessCurrentTurnChar(), accessNumValueReg()),
+                () => runAction_job(accessCurrentTurnChar(), "unemployed"),
+            // FALSE v
+                () => runAction_dialogueLine("You turned down the offer with respect.", "narration"),
+                () => runAction_dialogueClose(),
+        ]
+    },
+
     sukuna: {
         ref: "sukuna", mapSection: "global",
         repeatable: false,
@@ -372,9 +552,9 @@ export const ALL_EVENTS = { // butter fingers drops an item in front of you
 
     ten_dollar_bill_negative: {
         ref: "ten_dollar_bill_negative", mapSection: "global",
-        repeatable: false,
+        repeatable: true,
         
-        weightModifier: 0.3, 
+        weightModifier: 0.06, 
         pullCondition: NO_COND,
         allowBots: true,
 
@@ -549,12 +729,27 @@ export const ALL_EVENTS = { // butter fingers drops an item in front of you
 
     // ---- BACKROOMS -----------------------------------------------------------------------
 
+    corrupt_shop: {
+        ref: "corrupt_shop", mapSection: "backrooms",
+        repeatable: true,
+        
+        weightModifier: 0.15, 
+        pullCondition: () => preconditionEval(charCanOpenTurnStore(accessCurrentTurnChar())),
+        allowBots: false, // no shops
+
+        actionsOnPull: [
+            () => runAction_dialogueLine("As you're walking, you feel something unusual happening to your shop...", "narration"),
+            () => runAction_dialogueClose(),
+            () => runAction_effect(accessCurrentTurnChar(), "shop_override_corrupt", {}, {}, 1)
+        ]
+    },
+
     items_on_floor: {
         ref: "items_on_floor", mapSection: "backrooms",
         repeatable: true,
         
         weightModifier: 0.1,
-        pullCondition: NO_COND,
+        pullCondition: () => preconditionEval(charCanGetItems(accessCurrentTurnChar())),
         allowBots: true,
 
         actionsOnPull: [
@@ -565,7 +760,7 @@ export const ALL_EVENTS = { // butter fingers drops an item in front of you
                 randomItemSelectionFromWeightedPool(getStreamlinedFullItemPoolWithRarityWeightings().filter(i => isItemCorruptable(i.item)), randomNumberRange(2, 5), 1),
             ),
             () => runAction_sound("pack_open", 0.3, randomNumberRange(1.2, 1.5)),
-            () => runAction_editCharacterItemList(accessCurrentTurnChar(), accessItemChoiceRegisterItem()),
+            () => runAction_editCharItems(accessCurrentTurnChar(), accessItemChoiceRegisterItem(), false, true),
         ]
     },
 
@@ -825,16 +1020,16 @@ export const ALL_EVENTS = { // butter fingers drops an item in front of you
         repeatable: true,
         
         weightModifier: 0.1, 
-        pullCondition: () => preconditionEval(!charHasEffect(accessCurrentTurnChar(), "stupidity")),
+        pullCondition: () => preconditionEval(charCanGetItems(accessCurrentTurnChar())),
         allowBots: false, // no change
 
         actionsOnPull: [
             () => runAction_dialogueLine("As you're walking, some sand blows into your face.", "narration"),
             () => runAction_dialogueClose(),
-            () => runAction_loopGen_number(randomWholeNumberRange(2, 5), 2),
+            () => runAction_loopGen_number(charRemainingItemSlots(accessCurrentTurnChar()), 2),
             // LOOP v
                 () => runAction_loadReg_newItem_ACYCLIC("sand"),
-                () => runAction_editCharacterItemList(accessCurrentTurnChar(), accessItemReg(), false, true),
+                () => runAction_editCharItems(accessCurrentTurnChar(), accessItemReg(), false, true),
         ]
     },
 
@@ -857,9 +1052,9 @@ export const ALL_EVENTS = { // butter fingers drops an item in front of you
             // Spawn and set up bot
             () => runAction_bot("gihun", accessCurrentTurnChar().onTile),
             () => runAction_loadReg_newDice("d6", ["eternal"]),
-            () => runAction_editCharacterDiceList(accessBotCharReg(), accessDiceReg(), false, false, true),
+            () => runAction_editCharDice(accessBotCharReg(), accessDiceReg(), false, false, true),
             () => runAction_loadReg_newDice("d6", ["eternal"]),
-            () => runAction_editCharacterDiceList(accessBotCharReg(), accessDiceReg(), false, false, true),
+            () => runAction_editCharDice(accessBotCharReg(), accessDiceReg(), false, false, true),
             () => runAction_effect(accessBotCharReg(), "bot_perishable", {}, {strRegs: {damageMessage: "$name was ?DEEPRED[finally eliminated]."}}, 10, false, true),
             // ^ gives them 10 turns but realistically they'll die on turn 1.
 

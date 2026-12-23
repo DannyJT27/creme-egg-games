@@ -5,7 +5,7 @@ import { characterList, currentShopConfig } from "../store/store";
 import { computeEffectiveValue_diceLuck, computeEffectiveValue_diceValueModifier, computeEffectiveValue_modifierOdds, computeEffectiveValue_numRangeOutput, computeEffectiveValue_shopBonusItems } from "./action-utils/action-value-effects";
 import { DICE_MODIFIERS, type DiceModifierRef } from "../constants/dice";
 import { ALL_ITEMS, type ItemTypeRef } from "../constants/items";
-import { generateNewItem, getCurrentTurnCharObj, isItemCorruptable, isUniqueItemPresent } from "./char-utils";
+import { charHasEffect, generateNewItem, getCurrentTurnCharObj, isItemCorruptable, isUniqueItemPresent } from "./char-utils";
 import { getFullItemPoolWithRarityWeightings } from "../constants/weighted-pools";
 import { accessCurrentTurnChar } from "./action-utils/action-register-access";
 
@@ -195,9 +195,15 @@ export function generateShopSelection() : Item[] {
 
     // Items
     const itemPool = getFullItemPoolWithRarityWeightings()
+        .filter(wi => cfg.whitelistItems.length === 0 || cfg.whitelistItems.includes(wi.item)) // Item Whitelist
         .filter(wi => cfg.whitelistRarities.includes(ALL_ITEMS[wi.item as ItemTypeRef].rarity)) // Rarity Whitelist
         .filter(wi => cfg.corruptFrequency < 1 || isItemCorruptable(wi.item as ItemTypeRef)) // Blacklist non-corrupt items if corruptFrequency == 1
-        .map(wi => ({item: wi.item, w: Math.pow(wi.w, (1 / cfg.streamlineFactor))})) // Streamlining
+        .map(wi => ({
+            item: wi.item, 
+            w: charHasEffect("global", "havoc_equilibrium") 
+                ? 1 // Equlibrium true random
+                : Math.pow(wi.w, (1 / cfg.streamlineFactor)) // Regular Streamlining
+        }))
     const itemList = randomItemSelectionFromWeightedPool(itemPool, totalShopItems - totalDice, cfg.corruptFrequency)
 
     return randomShuffleList([...diceList, ...itemList])

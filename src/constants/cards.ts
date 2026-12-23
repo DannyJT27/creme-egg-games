@@ -1,16 +1,16 @@
 // BLESSINGS, CURSES, AND CATACLYSMS
 
-import { generateDiceItemFrame, preconditionEval } from "../helpers/action-utils/action-utils"
+import { preconditionEval } from "../helpers/action-utils/action-utils"
 import { accessBotCharReg, accessCharListReg, accessCharReg, accessCurrentLoopChar, accessCurrentLoopTile, accessCurrentTurnChar, accessDiceReg, accessFullCharList, accessItemReg, accessNumValueReg, accessRngRangeRegisterVal } from "../helpers/action-utils/action-register-access"
-import { chList_alive, chList_inDimension, chList_notThisTurn, chList_onTile, chList_players, chListJoin_addChar, chListSort_furthest, chListSort_randomise, chListSort_reverseOrder, tlList_adjacent, tlList_inDimension, tlList_withinDist, tlList_xPosGreaterThan } from "../helpers/action-utils/list-filters"
-import { runAction_alert, runAction_card, runAction_overlay, runAction_damage, runAction_editCharacterDiceList, runAction_effect, runAction_healthSet, runAction_ifElse_condition, runAction_ifElse_currentTurnCharIs, runAction_loadReg_charList, runAction_loadReg_movementsRemainingUpdate, runAction_loadReg_newDice, runAction_loadReg_numValueReg, runAction_loadReg_randomChar, runAction_loadReg_rollRangeRng, runAction_loopGen_charList, runAction_loopGen_number, runAction_loopGen_tileList, runAction_message, runAction_money, runAction_move, runAction_shuffleCharacters, runAction_sound, runAction_transitionIn, runAction_transitionOut, runAction_trap, runAction_varianceFactor, runAction_waitSeconds, runAction_loadReg_newItem, runAction_loadReg_newItem_ACYCLIC, runAction_editCharacterItemList, runAction_bot, runAction_heal, runAction_killPlayer, runAction_job, runAction_voiceRule, runAction_updateStoreValueNumeric, runAction_teleport, runAction_dimension, runAction_ifElse_chance } from "../helpers/actions"
-import { anyPlayersInEnd, botSpawnConditions, charCanEquipDice, charHasEffect, getDiceTypeStreamlinedWeightedList, getFullDiceName, getListOfDiceWithBlacklistedModifier, isCharInDimension, isCharInFirst, isCharsCurrentTurn } from "../helpers/char-utils"
+import { chList_alive, chList_inDimension, chList_notThisTurn, chList_onTile, chList_players, chListJoin_addChar, chListSort_furthest, chListSort_randomise, chListSort_reverseOrder, tlList_adjacent, tlList_inDimension, tlList_notTile, tlList_withinDist, tlList_xPosGreaterThan } from "../helpers/action-utils/list-filters"
+import { runAction_alert, runAction_card, runAction_overlay, runAction_damage, runAction_editCharDice, runAction_effect, runAction_healthSet, runAction_ifElse_condition, runAction_ifElse_currentTurnCharIs, runAction_loadReg_charList, runAction_loadReg_movementsRemainingUpdate, runAction_loadReg_newDice, runAction_loadReg_numValueReg, runAction_loadReg_randomChar, runAction_loadReg_rollRangeRng, runAction_loopGen_charList, runAction_loopGen_number, runAction_loopGen_tileList, runAction_message, runAction_money, runAction_move, runAction_shuffleCharacters, runAction_sound, runAction_transitionIn, runAction_transitionOut, runAction_trap, runAction_varianceFactor, runAction_waitSeconds, runAction_loadReg_newItem, runAction_loadReg_newItem_ACYCLIC, runAction_editCharItems, runAction_bot, runAction_heal, runAction_killPlayer, runAction_job, runAction_voiceRule, runAction_updateStoreValueNumeric, runAction_teleport, runAction_dimension, runAction_ifElse_chance } from "../helpers/actions"
+import { anyPlayersInEnd, botSpawnConditions, charCanEquipDice, charCanGetItems, charCanOpenTurnStore, charHasEffect, getDiceTypeStreamlinedWeightedList, getListOfDiceWithBlacklistedModifier, isCharInDimension, isCharInFirst, isCharsCurrentTurn } from "../helpers/char-utils"
 import { getTileDimension } from "../helpers/map-utils"
 import { randomMultipleElementsFromBalancedList, randomNumberRange, randomSingleItemRefFromWeightedPool, randomSingleItemRefFromWeightedPool_ACYCLIC, randomSingleElementFromBalancedList, randomSingleElementFromWeightedList } from "../helpers/rng"
 import { MapDimension, type EventCard, type Precondition } from "../types/types"
 import { tileUnitsToDist } from "./map-tile-layouts"
 import { getStreamlinedFullItemPoolWithRarityWeightings, itemPool_healing, itemPool_pebbles } from "./weighted-pools"
-import { chanceForNoHavoc, itemPriceInflationMult, voiceRuleExtraDuration } from "../store/store"
+import { itemPriceInflationMult, voiceRuleExtraDuration } from "../store/store"
 
 // Guaranteed true precondition
 const NO_COND : Precondition = () => preconditionEval(true)
@@ -73,6 +73,18 @@ export const ALL_CARDS = {
         weightModifier: 0.08
     },
 
+    chaos_the_clown: {
+        // Appearance:
+        ref: "chaos_the_clown", category: "blessing", info: {name: "One Thousand Perishable Chaos the Clowns",
+        description: "Rerolls in ?SHOP[Turn Shops] are ?MONEY[free] for ?TURN[5 Turns]."},
+        pullCondition: NO_COND,
+        preventDoubling: false,
+        actionsOnPull: [
+            () => runAction_effect(accessCurrentTurnChar(), "chaos_the_clown", {}, {}, 5, true),
+        ],
+        weightModifier: 0.3
+    },
+
     christmas: {
         ref: "christmas", category: "blessing", info: {name: "?SUPERHELL[Merry Christmas]",
         description: "Take ?DMG[1000 Non-Lethal Damage]. Send every other alive character in the ?OHEAL[Overworld] to ?HELL[Hell].",
@@ -131,13 +143,13 @@ export const ALL_CARDS = {
     groceries: {
         ref: "groceries", category: "blessing", info: {name: "Groceries",
         description: "Gain 3 random ?HEAL[Healing Items]."},
-        pullCondition: NO_COND,
+        pullCondition: () => preconditionEval(charCanGetItems(accessCurrentTurnChar())),
         preventDoubling: false,
         actionsOnPull: [
             () => runAction_loopGen_number(3, 2),
             // LOOP v
                 () => runAction_loadReg_newItem_ACYCLIC(randomSingleItemRefFromWeightedPool_ACYCLIC(itemPool_healing)), 
-                () => runAction_editCharacterItemList(accessCurrentTurnChar(), accessItemReg()),
+                () => runAction_editCharItems(accessCurrentTurnChar(), accessItemReg(), false, true),
         ],
         weightModifier: 0.9
     },
@@ -180,11 +192,11 @@ export const ALL_CARDS = {
     one_up: {
         ref: "one_up", category: "blessing", info: {name: "1UP",
         description: "Gain a ?LEGENDARY[Power Elixir] which grants an extra life."},
-        pullCondition: NO_COND,
+        pullCondition: () => preconditionEval(charCanGetItems(accessCurrentTurnChar())),
         preventDoubling: false,
         actionsOnPull: [
             () => runAction_loadReg_newItem("power_elixir"),
-            () => runAction_editCharacterItemList(accessCurrentTurnChar(), accessItemReg(), false, true),
+            () => runAction_editCharItems(accessCurrentTurnChar(), accessItemReg(), false, true),
         ],
         weightModifier: 0.8
     },
@@ -212,6 +224,20 @@ export const ALL_CARDS = {
         weightModifier: 0.2
     },
 
+    pirate_token: {
+        // Appearance:
+        ref: "pirate_token", category: "blessing", info: {name: "?GOLDEN[Pirate Token]",
+        description: "Everything in your ?SHOP[Turn Shops] is ?MONEY[free] for ?TURN[3 Turns].",
+        quip: "It's real."},
+        pullCondition: NO_COND,
+        preventDoubling: false,
+        actionsOnPull: [
+            () => runAction_sound("spark", 0.6, 1.1),
+            () => runAction_effect(accessCurrentTurnChar(), "pirate_token", {}, {}, 3, true),
+        ],
+        weightModifier: 0.01 // Insanely rare
+    },
+
     prot_charm: {
         ref: "prot_charm", category: "blessing", info: {name: "Charm of Protection",
         description: "Reduce incoming ?DMG[Damage] by 70% for ?TURN[2 Turns]. You will still take a minimum of ?DMG[1 Damage])."},
@@ -232,11 +258,11 @@ export const ALL_CARDS = {
         ref: "prot_charm_supreme", category: "blessing", info: {name: "?BRIGHT[Supreme Charm of Protection]",
         description: "Obtain the ?LEGENDARY[Fist of] ?LIME[Iron].",
         quip: "?LIME[\"My power is a gift from Shou-Lao the Undying.\"]"},
-        pullCondition: NO_COND,
+        pullCondition: () => preconditionEval(charCanGetItems(accessCurrentTurnChar())),
         preventDoubling: false,
         actionsOnPull: [
             () => runAction_loadReg_newItem("iron_fist"),
-            () => runAction_editCharacterItemList(accessCurrentTurnChar(), accessItemReg(), false, true)
+            () => runAction_editCharItems(accessCurrentTurnChar(), accessItemReg(), false, true)
         ],
         weightModifier: 0.04
     },
@@ -452,7 +478,7 @@ export const ALL_CARDS = {
 
     inflation: {
         ref: "inflation", category: "cataclysm", info: {name: "Economic Inflation",
-        description: "Permanently increase all ?RARE[Shop] ?MONEY[Prices] by 15%."},
+        description: "Permanently increase all ?SHOP[Shop] ?MONEY[Prices] by 15%."},
         pullCondition: NO_COND,
         preventDoubling: false,
         actionsOnPull: [
@@ -493,7 +519,7 @@ export const ALL_CARDS = {
             () => runAction_loopGen_charList(chList_players(), 2),
             // LOOP v
                 () => runAction_loadReg_newDice("d20", ["evil", "negative"], 2),
-                () => runAction_editCharacterDiceList(accessCurrentLoopChar(), accessDiceReg()),
+                () => runAction_editCharDice(accessCurrentLoopChar(), accessDiceReg()),
         ],
         weightModifier: 0.4
     },
@@ -593,7 +619,7 @@ export const ALL_CARDS = {
         weightModifier: 0.8
     },
 
-    turbocharger: {
+    /*turbocharger: { Commented out because this system has been removed
         ref: "turbocharger", category: "cataclysm", info: {name: "?CHANGE[Turbocharger]",
         description: "Permanently half the odds of ?DEEPRED[NOT] rolling a ?HAVOC[Havoc Modifier] after each ?ALLP[Turn Cycle Minigame]."},
         pullCondition: NO_COND,
@@ -603,7 +629,7 @@ export const ALL_CARDS = {
             () => runAction_sound("havoc", 0.4, 1.5),
         ],
         weightModifier: 0.3 // After a few pulls becomes useless, so not point being common
-    },
+    },*/
 
     twosday: {
         ref: "twosday", category: "cataclysm", info: {name: "Twosday",
@@ -718,6 +744,18 @@ export const ALL_CARDS = {
         preventDoubling: true, // Would do nothing
         actionsOnPull: [
             () => runAction_effect(accessCurrentTurnChar(), "t_death_mark", {}, {}, 5)
+        ],
+        weightModifier: 1
+    },
+
+    discord_mod: {
+        ref: "discord_mod", category: "curse", info: {name: "A fate worse than ?DEEPRED[death].",
+        description: "Become a ?BLUE[Discord Mod].",},
+        pullCondition: () => preconditionEval(accessCurrentTurnChar().player),
+        preventDoubling: true,
+        actionsOnPull: [
+            () => runAction_sound("lobotomy", 0.1, 1.8),
+            () => runAction_job(accessCurrentTurnChar(), "discord_mod"),
         ],
         weightModifier: 1
     },
@@ -902,25 +940,30 @@ export const ALL_CARDS = {
         weightModifier: 0.3
     },
 
-    /*london: {
-        ref: "london", category: "curse", info: {name: "London",
+    london: {
+        ref: "london", category: "curse", info: {name: "?HELL[London]",
         description: "?METAL[Summon] 4 Pigeons with ?CSGO[Knifes] that will likely start violently swinging them."},
-        pullCondition: () => preconditionEval(botSpawnConditions(accessCurrentTurnChar())),
+        pullCondition: () => preconditionEval(botSpawnConditions(accessCurrentTurnChar()) && tlList_withinDist(accessCurrentTurnChar().onTile, 500).length > 4), // Not >= because it includes turnchar tile
         preventDoubling: true,
         actionsOnPull: [
-            () => runAction_sound("beetle", 0.5, 2),
-            () => runAction_bot("scavenger", randomSingleElementFromBalancedList(tlList_adjacent(accessCurrentTurnChar().onTile))),
-            () => runAction_loopGen_number(2, 2), // Some extra items to start with
+            () => runAction_loopGen_tileList(
+                // Choose up to four nearby tiles to spawn the pigeons
+                randomMultipleElementsFromBalancedList(tlList_notTile(accessCurrentTurnChar().onTile, true, tlList_withinDist(accessCurrentTurnChar().onTile, 500)), 4), 8
+            ),
             // LOOP v
-                () => runAction_loadReg_newItem(randomSingleItemRefFromWeightedPool(getStreamlinedFullItemPoolWithRarityWeightings())),
-                () => runAction_editCharacterItemList(accessBotCharReg(), accessItemReg(), false, true),
-            () => runAction_loadReg_newDice("d10_roam", ["eternal"], 1),
-            () => runAction_editCharacterDiceList(accessBotCharReg(), accessDiceReg(), false, false, true),
-            () => runAction_effect(accessBotCharReg(), "t_item_streamlinedrandom_on_turn_start", {name: "Scav's Bag", colourOverride: "#8e8649"}, {numRegs: {items: 3}}, -1, true, true),
-            () => runAction_effect(accessBotCharReg(), "bot_perishable", {}, {}, 10, false, true),
+                () => runAction_sound("flap", 1, randomNumberRange(0.9, 1.1)),
+                () => runAction_bot("pigeon", accessCurrentLoopTile()),
+                () => runAction_loadReg_newItem("karambit", {
+                    numRegs: {startDurability: 1, damage: 6, distance: 5} // Some altercations to make the knifing faster
+                }),
+                () => runAction_editCharItems(accessBotCharReg(), accessItemReg(), false, true),
+                () => runAction_loadReg_newDice("coin", "random", 5),
+                () => runAction_editCharDice(accessBotCharReg(), accessDiceReg(), false, false, true),
+                () => runAction_effect(accessBotCharReg(), "bot_perishable", {}, {strRegs: {damageMessage: "$name flew away."}}, 2, false, true),
+                () => runAction_waitSeconds(0.2),
         ],
         weightModifier: 0.4
-    },*/
+    },
 
     nether_portal: {
         ref: "nether_portal", category: "curse", info: {name: "?VIOLET[Nether Portal]",
@@ -940,9 +983,20 @@ export const ALL_CARDS = {
         preventDoubling: false,
         actionsOnPull: [
             () => runAction_loadReg_newDice(randomSingleElementFromWeightedList(getDiceTypeStreamlinedWeightedList(getListOfDiceWithBlacklistedModifier("contract"))), ["contract"], 3),
-            () => runAction_editCharacterDiceList(accessCurrentTurnChar(), accessDiceReg()),
+            () => runAction_editCharDice(accessCurrentTurnChar(), accessDiceReg()),
         ],
         weightModifier: 0.7
+    },
+
+    out_of_stock: {
+        ref: "out_of_stock", category: "curse", info: {name: "Out of stock",
+        description: "Your ?SHOP[Turn Shop] has 1 less ?RARE[Item] (min. 1) for ?TURN[3 Turns].",},
+        pullCondition: () => preconditionEval(charCanOpenTurnStore()),
+        preventDoubling: false,
+        actionsOnPull: [
+            () => runAction_effect(accessCurrentTurnChar(), "t_turn_shop_less_items", {}, {}, 3, true),
+        ],
+        weightModifier: 1
     },
 
     prepare_for_trouble: {
@@ -975,8 +1029,8 @@ export const ALL_CARDS = {
         weightModifier: 1
     },
 
-    possesion: {
-        ref: "possesion", category: "curse", info: {name: "Possesion",
+    possession: {
+        ref: "possession", category: "curse", info: {name: "Possession",
         description: "Pull a random ?VOICE[Voice Rule].",},
         pullCondition: () => preconditionEval(accessCurrentTurnChar().player), // Bots can't have voice rules
         preventDoubling: true, // First one would be overriden
@@ -1035,9 +1089,9 @@ export const ALL_CARDS = {
             () => runAction_loopGen_number(2, 2), // Some extra items to start with
             // LOOP v
                 () => runAction_loadReg_newItem(randomSingleItemRefFromWeightedPool(getStreamlinedFullItemPoolWithRarityWeightings())),
-                () => runAction_editCharacterItemList(accessBotCharReg(), accessItemReg(), false, true),
+                () => runAction_editCharItems(accessBotCharReg(), accessItemReg(), false, true),
             () => runAction_loadReg_newDice("d10_roam", ["eternal"], 1),
-            () => runAction_editCharacterDiceList(accessBotCharReg(), accessDiceReg(), false, false, true),
+            () => runAction_editCharDice(accessBotCharReg(), accessDiceReg(), false, false, true),
             () => runAction_effect(accessBotCharReg(), "t_item_streamlinedrandom_on_turn_start", {name: "Scav's Bag", colourOverride: "#8e8649"}, {numRegs: {items: 3}}, -1, true, true),
             () => runAction_effect(accessBotCharReg(), "bot_perishable", {}, {}, 10, false, true),
         ],
@@ -1051,7 +1105,7 @@ export const ALL_CARDS = {
         preventDoubling: false,
         actionsOnPull: [
             () => runAction_loadReg_newDice(randomSingleElementFromWeightedList(getDiceTypeStreamlinedWeightedList(getListOfDiceWithBlacklistedModifier("evil"))), ["evil"], 3),
-            () => runAction_editCharacterDiceList(accessCurrentTurnChar(), accessDiceReg()),
+            () => runAction_editCharDice(accessCurrentTurnChar(), accessDiceReg()),
         ],
         weightModifier: 0.8
     },
@@ -1139,7 +1193,7 @@ export const ALL_CARDS = {
                 () => runAction_loopGen_number(3, 2),
                 // LOOP v
                     () => runAction_loadReg_newItem(randomSingleItemRefFromWeightedPool(itemPool_pebbles)),
-                    () => runAction_editCharacterItemList(accessCurrentLoopChar(), accessItemReg()),
+                    () => runAction_editCharItems(accessCurrentLoopChar(), accessItemReg()),
         ],
         weightModifier: 1
     },
@@ -1178,9 +1232,9 @@ export const ALL_CARDS = {
             () => runAction_loopGen_charList(accessFullCharList(), 4),
             // LOOP v
                 () => runAction_loadReg_newItem("judgement"),
-                () => runAction_editCharacterItemList(accessCurrentLoopChar(), accessItemReg(), false, true),
+                () => runAction_editCharItems(accessCurrentLoopChar(), accessItemReg(), false, true),
                 () => runAction_loadReg_newItem("hanged_man"),
-                () => runAction_editCharacterItemList(accessCurrentLoopChar(), accessItemReg(), false, true),
+                () => runAction_editCharItems(accessCurrentLoopChar(), accessItemReg(), false, true),
         ],
         weightModifier: 1
     },
@@ -1207,6 +1261,17 @@ export const ALL_CARDS = {
         weightModifier: 1
     },
 
+    equilibrium: {
+        ref: "equilibrium", category: "havoc", info: {name: "?YOGG[Deck of Equilibrium]",
+        description: "?SHOP[Shops] contain ?YOGG[TRUE random] Item selections, ignoring all Rarity weightings.\n\nLasts until the ?HAVOC[Havoc Modifier] is rerolled."},
+        pullCondition: NO_COND,
+        preventDoubling: true,
+        actionsOnPull: [
+            () => runAction_effect("global", "havoc_equilibrium", {}, {}, -1)
+        ],
+        weightModifier: 0.7
+    },
+
     halcyon_shrine: {
         ref: "halcyon_shrine", category: "havoc", info: {name: "?GOLDEN[Halcyon Shrine]",
         description: "All characters lose ?MONEY[$100] and gain an ?GOLDEN[Aurelionite Fragment]."},
@@ -1218,7 +1283,7 @@ export const ALL_CARDS = {
             // LOOP v
                 () => runAction_money(accessCurrentLoopChar(), -100),
                 () => runAction_loadReg_newItem("aurelionite"),
-                () => runAction_editCharacterItemList(accessCurrentLoopChar(), accessItemReg()),
+                () => runAction_editCharItems(accessCurrentLoopChar(), accessItemReg()),
         ],
         weightModifier: 1
     },
@@ -1254,7 +1319,7 @@ export const ALL_CARDS = {
             () => runAction_loopGen_charList(accessFullCharList(), 2),
             // LOOP v
                 () => runAction_loadReg_newItem("havoc_void_potential"),
-                () => runAction_editCharacterItemList(accessCurrentLoopChar(), accessItemReg()),
+                () => runAction_editCharItems(accessCurrentLoopChar(), accessItemReg()),
         ],
         weightModifier: 1
     },
@@ -1337,15 +1402,6 @@ export const ALL_CARDS = {
         weightModifier: 1
     },
 
-    no_havoc: {
-        ref: "no_havoc", category: "havoc", info: {name: "Normal Gameplay",
-        description: "No ?HAVOC[Havoc Modifier] this time.\nCleanses any active ?HAVOC[Havoc Modifier]."},
-        pullCondition: NO_COND,
-        preventDoubling: true,
-        actionsOnPull: [], // Doesn't need to cleanse the effects as this is handled elsewhere
-        weightModifier: 0 // This card can't be rolled through RNG, rather having a seperate controllable pull chance through ref-overrite in the card action
-    },
-
     obesity: {
         ref: "obesity", category: "havoc", info: {name: "?DEW[Obesity Endemic]",
         description: "All characters are too wide to be overtaken. Movement onto an already occupied Tile is blocked.\n\nLasts until the ?HAVOC[Havoc Modifier] is rerolled."},
@@ -1379,7 +1435,7 @@ export const ALL_CARDS = {
             // LOOP v
                 () => runAction_money(accessCurrentLoopChar(), 80),
                 () => runAction_loadReg_newItem("usps"),
-                () => runAction_editCharacterItemList(accessCurrentLoopChar(), accessItemReg()),
+                () => runAction_editCharItems(accessCurrentLoopChar(), accessItemReg(), false, true),
         ],
         weightModifier: 1
     },
@@ -1555,6 +1611,18 @@ export const ALL_CARDS = {
         weightModifier: 1
     },
 
+    v_opera: {
+        ref: "v_opera", category: "voice", info: {name: "Opera",
+        description: "You must speak with as high of a pitch as you can maintain." + 
+        VOICE_RULE_EXPLANATION},
+        pullCondition: NO_COND,
+        preventDoubling: true,
+        actionsOnPull: [
+            () => runAction_voiceRule(accessCurrentTurnChar(), "v_opera"),
+        ],
+        weightModifier: 1
+    },
+
     v_over: {
         ref: "v_over", category: "voice", info: {name: "Walkie Talkie",
         description: "You must say \"Over\" after every statement." + 
@@ -1614,7 +1682,7 @@ export const ALL_CARDS = {
         actionsOnPull: [
             () => runAction_voiceRule(accessCurrentTurnChar(), "v_vowels"),
         ],
-        weightModifier: 0.7
+        weightModifier: 0.5
     },
 
     v_whisper: {

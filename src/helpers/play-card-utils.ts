@@ -44,8 +44,15 @@ export function generateNewPlayingCard(chanceForWeird: number, chanceForOddSuit:
     return weird ? {suit, ...randomSingleElementFromWeightedList(playingCardPool_weird)} : {suit, ...randomSingleElementFromWeightedList(playingCardPool_regular)}
 }
 
-export function getPlayingCardName(c: PlayingCard) : string {
-    return (c.name ?? (c.charOverride === '' ? String(Math.max(...c.values)) : c.charOverride)) + " of " + c.suit.charAt(0).toUpperCase() + c.suit.slice(1)
+export function getPlayingCardName(c: PlayingCard, htmlColourTag: boolean = false) : string {
+    const suit = c.suit.charAt(0).toUpperCase() + c.suit.slice(1)
+    const str =
+        (c.name ?? (c.charOverride === '' ? String(Math.max(...c.values)) : c.charOverride)) + " of " + // Char/Rank
+        (htmlColourTag 
+            ? "?" + suit.toUpperCase() + "[" + suit + "]" 
+            : suit
+        )
+    return str
 }
 
 // Returns the worst case total ranks of the playing card deck. If this is too low, destroying cards will not be allowed

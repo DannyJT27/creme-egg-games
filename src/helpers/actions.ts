@@ -2,13 +2,13 @@
 import { get, type Readable, type Writable } from "svelte/store";
 import { actionQueue, alertDisplayDetails, alertItemDisplay, awaitingChoice, botCharReg, cardDisplayReference, characterInItemPhase, characterList, characterMoveAnimation, charListLoopReg, charListReg, charReg, choiceIgnoreStupidity, choiceList, choicePrompt, currentShopConfig, damageDealtReg, destroyedTileIds, dialogueCharacterToDisplay, dialogueInstantClose, dialogueText, diceReg, diceRolledNumberOverride, diceRollValueReg, dimensionalMapSectionList, droppedItemTraps, effectOwnerReg, effectReg, endTurnEarly, feedMessages, fireTileUpdate, globalStatusEffects, itemChoice, itemListReg, itemPrecondCheckReg, itemReg, itemsToChoose, itemUserReg, lastCardPulledReg, lastChoiceSelectionIndex, mapScrollPosition, messageCharacterToDisplay, messageItemToDisplay, messageToDisplay, minigameChoices, minigameCurrentTurnChar, minigameGameChooser, minigamePlayers, minigameRoundCountOverride, minigameTotalResults, movementMultiplier, movementsRemaining, numValueReg, playerTurnQueueCycleTemplate, playingCardChoice, playingCardDeck, playingCardListLoopReg, playingCardListReg, playingCardsToChoose, proceedFromDialogue, rngRangeValueReg1, rngRangeValueReg2, runningMinigame, runTransitionOverlay, screenOverlays, shopRerolls, showCardDisplay, showingAlert, showingDialogue, showingMessage, showingShop, tileChoiceId, tileIdsToChoose, tileListLoopReg, tileListReg, tileReg, transitionOverlayDuration, trapReg, turnNum, turnQueue, turnStartEventHistory, voiceRuleExtraDuration } from "../store/store";
 import { MapDimension, type ColourGradient, type Dice, type GameAction, type GameCharacter, type GameCharDisplay, type Item, type Job, type MinigameTypes, type PlayingCard, type RegisterValues, type ShopConfig, type StatusEffect, type StatusEffectTypeOverrides, type Tile, type Trap, type WeightedItem } from "../types/types";
-import { generateDiceItemFrame, getFormattedDeathMessage, ifElseActionBlockRemoval, waitForStoreValue, waitSeconds } from "./action-utils/action-utils";
+import { generateDiceItemFrame, getFormattedDeathMessage, ifElseActionBlockRemoval, startsWithVowel, waitForStoreValue, waitSeconds } from "./action-utils/action-utils";
 import { playSoundEffect, playSoundEffectAndWait, transitionGlobalVolume } from "./sfx-audio";
 import { charHasEffect, cleanseAllLocalEffectsOnRespawn, findEffectByRef, generateNewDice, generateNewItem, getCharAllEffects, getCharFromId, getCurrentTurnCharObj, getFullDiceName, getPersonalWeightedListOfCards, isCharAlive, isCharInDimension, isCharsCurrentTurn, isItemCorruptable, queueCharNotifications } from "./char-utils";
 import { getAllTilesInDimension, getCharsOnTile, getTileDimension, getTileGlobalXPos, getTileLandActions, getTilePassingActions, hideDescription, markTileAsModified } from "./map-utils";
 import { generateCorruptedNumReg, hitChance, randomMultipleElementsFromBalancedList, nrangeRngValue, randomDerangementShuffleList, randomNumberRange, randomShuffleList, randomWholeNumberRange, randomSingleElementFromBalancedList, randomSingleElementFromWeightedList } from "./rng";
 import { dequeueMultiple, emptyQueue, putListAtFrontOfQueue, queue } from "./store-queue-utils";
-import { computeEffectiveBoolean_damageBlock, computeEffectiveValue_card, computeEffectiveValue_chance, computeEffectiveValue_damage, computeEffectiveValue_diceEquippedLimit, computeEffectiveValue_heal, computeEffectiveValue_money, computeEffectiveValue_movementIndividual, computeEffectiveValue_respawnHealth, computeEffectiveValue_shopRerolls } from "./action-utils/action-value-effects";
+import { computeEffectiveBoolean_damageBlock, computeEffectiveValue_card, computeEffectiveValue_chance, computeEffectiveValue_damage, computeEffectiveValue_diceEquippedLimit, computeEffectiveValue_heal, computeEffectiveValue_income, computeEffectiveValue_itemHeldLimit, computeEffectiveValue_money, computeEffectiveValue_movementIndividual, computeEffectiveValue_respawnHealth, computeEffectiveValue_shopRerolls } from "./action-utils/action-value-effects";
 import { STATUS_EFFECT_TYPES, type StatusEffectRef } from "../constants/status-effects";
 import { ALL_CARDS, type EventCardRef } from "../constants/cards";
 import { accessCurrentLoopChar, accessCurrentTurnChar, accessFullCharList, accessFullDimensionalMapList, accessItemReg, accessTileChoiceRegisterTile } from "./action-utils/action-register-access";
@@ -23,7 +23,7 @@ import { getStreamlinedFullItemPoolWithRarityWeightings } from "../constants/wei
 import { ALL_JOBS, type JobRef } from "../constants/jobs";
 import { createBot, type BotCharsRef } from "../constants/characters";
 import { TILE_TYPES, type TileTypeRef } from "../constants/tiles";
-import { CARD_HISTORY_LIMIT, MAX_DICE_EQUIPPED, NON_GLOBAL_EVENT_WEIGHT_MODIFIER, VOICE_RULE_DEFAULT_DURATION } from "../constants/game-config";
+import { CARD_HISTORY_LIMIT, MAX_DICE_EQUIPPED, MAX_ITEMS_HELD, NON_GLOBAL_EVENT_WEIGHT_MODIFIER, VOICE_RULE_DEFAULT_DURATION } from "../constants/game-config";
 import { ALL_EVENTS, type EventRef } from "../constants/events";
 import { addMusic, removeMusic } from "./music";
 import { getPlayingCardName, playingCardsEqual } from "./play-card-utils";
@@ -219,11 +219,11 @@ export async function runAction_choicePlayingCard(
     } else if(charHasEffect(accessCurrentTurnChar(), "blindness") || charHasEffect(accessCurrentTurnChar(), "stupidity")) {
         const chosenCard = randomSingleElementFromBalancedList(cardList)
         await runAction_message("You are " + (charHasEffect(accessCurrentTurnChar(), "stupidity") ? "?LUCK[Stupid]" : "?WHITE[Blind]") + ". A playing card has been chosen at random:" + 
-        "\n\nYou chose the " + getPlayingCardName(chosenCard) + ".")
+        "\n\nYou chose the " + getPlayingCardName(chosenCard, true) + ".")
         playingCardChoice.set(chosenCard)
     } else if(!accessCurrentTurnChar().player) {
         const chosenCard = randomSingleElementFromBalancedList(cardList)
-        await runAction_message(accessCurrentTurnChar().display.displayName + " has chosen the " + getPlayingCardName(chosenCard) + ".")
+        await runAction_message(accessCurrentTurnChar().display.displayName + " has chosen the " + getPlayingCardName(chosenCard, true) + ".")
         playingCardChoice.set(chosenCard)
     } else {
         // Put contents in store, rest is handled by ItemChoice.svelte
@@ -423,7 +423,7 @@ export async function runAction_damage(
                             () => runAction_sound("drink", 0.8, randomNumberRange(1, 1.2)),
                             () => runAction_sound("heal", 0.5, randomNumberRange(1, 1.2)),
                             () => runAction_heal(char, Math.ceil(char.maxHealth * (char.items.find(i => i.type.ref === "power_elixir")?.type.regs.numRegs?.percentHeal ?? 0.5))),
-                            () => runAction_editCharacterItemList(char, char.items.find(i => i.type.ref === "power_elixir"), true),
+                            () => runAction_editCharItems(char, char.items.find(i => i.type.ref === "power_elixir"), true),
                             () => runAction_feed(char.display.displayName + " ?HEAL[was saved from death by their] ?HEALTH[Power Elixir]."),
                             () => runAction_healthSet(char, Math.max(char.currentHealth - 1, 1), true), // Silently remove the 1HP from above
                         ])
@@ -552,7 +552,7 @@ export async function runAction_diagnosis(
         chosenCategory == "extreme" ? "?DEVIL[EXTREME CONDITION DIAGNOSIS:]\n" :
         (chosenCategory == "bad" ? "?HEALTH[Negative Condition Diagnosis:]\n" : "?HEAL[Positive Condition Diagnosis:]\n")
 
-    queue(actionQueue, [...[
+    putListAtFrontOfQueue(actionQueue, [...[
         () => runAction_sound("diagnosis", 0.7, randomNumberRange(0.9, 1.1)),
         () => runAction_alert("! + !", {cols: ['#e63434', '#a01e1e',], dir: 77}, true),
         () => runAction_message(messageTitle + chosenDiagnosis.msgText)
@@ -644,7 +644,7 @@ export async function runAction_discordMessagePlayer(
     wait: boolean = false,
     fileUrl?: string,
 ) {
-    if(!target.playerDiscordUID) return // Won't happen, just to stop complaining
+    if(!target.playerDiscordUID) return // In case this action is called on a Bot
     if(wait) await sendUserMessage(target.playerDiscordUID, content, fileUrl ? [{name: "image.png", filePath: fileUrl}] : undefined)
     else sendUserMessage(target.playerDiscordUID, content, fileUrl ? [{name: "image.png", filePath: fileUrl}] : undefined)
 }
@@ -660,7 +660,7 @@ export async function runAction_discordMessageServer(
 }
 
 // Give a dice to a character or take it from them. Takes a completed dice as input
-export async function runAction_editCharacterDiceList(
+export async function runAction_editCharDice(
     target: GameCharacter,
     diceObj: Dice,
     remove: boolean = false, // adds it by default
@@ -692,11 +692,11 @@ export async function runAction_editCharacterDiceList(
                 if(!silent) {
                     if(isCharsCurrentTurn(char)) {
                         putListAtFrontOfQueue(actionQueue, [
-                            () => runAction_message("You've equipped a " + getFullDiceName(diceObj), undefined, generateDiceItemFrame(diceObj))
+                            () => runAction_message("You've equipped " + (startsWithVowel(getFullDiceName(diceObj)) ? "an " : "a ") + getFullDiceName(diceObj) + ".", undefined, generateDiceItemFrame(diceObj))
                         ])
                     } else {
                         queueCharNotifications(char, [{
-                            text: "You have gained a " + getFullDiceName(diceObj) + ".", 
+                            text: "You have gained " + (startsWithVowel(getFullDiceName(diceObj)) ? "an " : "a ") + getFullDiceName(diceObj) + ".", 
                             persistThroughDeath: true,
                             itemDisplay: generateDiceItemFrame(diceObj)
                         }])
@@ -720,8 +720,6 @@ export async function runAction_editCharacterDiceList(
                     })
                 }
 
-                
-
                 // Stats
                 char.stats.diceUsed += 1
             }
@@ -731,13 +729,14 @@ export async function runAction_editCharacterDiceList(
 }
 
 // Give an item to a character or take it from them. Takes a completed item as input.
-export async function runAction_editCharacterItemList(
+export async function runAction_editCharItems(
     target: GameCharacter,
     itemObj: Item | undefined,
     remove: boolean = false, // adds it by default
     silent: boolean = false, // no message if true
+    ignoreLimit: boolean = false, // use with caution
 ) {
-    if(!itemObj) {console.error("runAction_editCharacterItemList was fed an undefined item. Returning early."); return}
+    if(!itemObj) {console.error("runAction_editCharItems was fed an undefined item. Returning early."); return}
 
     characterList.update(chars => {
         const char = chars.find(c => c.charId === target.charId)
@@ -748,13 +747,33 @@ export async function runAction_editCharacterItemList(
                 // Clear Passive Effect if required
                 if(itemObj.type.passiveEffectRef) runAction_cleanseEffect(target, itemObj.type.passiveEffectRef, true)
             } else {
+                if(char.items.length >= computeEffectiveValue_itemHeldLimit(MAX_ITEMS_HELD, char) && !ignoreLimit) {
+                    if(isCharsCurrentTurn(char)) putListAtFrontOfQueue(actionQueue, [
+                        () => runAction_message("You were ?ORANGE[unable to pickup this Item] due to your Inventory being full.", undefined, itemObj)
+                    ])
+                    return [...chars] // Early return to not gain the item
+                }
+
                 char.items.push(itemObj)
                 itemObj.owner = char
-                if(!isCharsCurrentTurn(char) && !silent) queueCharNotifications(char, [{
-                    text: "You have gained a " + itemObj.type.info.name + ".", 
-                    persistThroughDeath: true, 
-                    itemDisplay: itemObj
-                }])
+                if(!silent) {
+                    if(isCharsCurrentTurn(char)) {
+                        putListAtFrontOfQueue(actionQueue, [
+                            () => runAction_message(
+                                "You've obtained " + (startsWithVowel(itemObj.type.info.name) ? "an " : "a ") + itemObj.type.info.name + ".", 
+                                undefined, 
+                                itemObj
+                            ),
+                        ])
+                    } else {
+                        queueCharNotifications(char, [{
+                            text: "You have gained " + (startsWithVowel(itemObj.type.info.name) ? "an " : "a ") + itemObj.type.info.name + ".", 
+                            persistThroughDeath: true, 
+                            itemDisplay: itemObj
+                        }])
+                    }
+                }
+
                 // Add Passive Effect if required
                 if(itemObj.type.passiveEffectRef) runAction_effect(target, itemObj.type.passiveEffectRef, {}, {}, -1)
             }
@@ -1121,12 +1140,12 @@ export async function runAction_itemDrop(
     if(item.type.regs.boolRegs?.cannotDrop) return
     const burnItem = item.owner && [MapDimension.super_hell, MapDimension.hell].includes(getTileDimension(item.owner.onTile))
     putListAtFrontOfQueue(actionQueue, [
-        ...(item.owner && placeTrap && !burnItem ? [() => runAction_trap("h_dropped_item", (item.owner ?? getCharFromId(1)).onTile, item.owner, {}, 1, item)] : []),
+        ...(item.owner && placeTrap && !burnItem ? [() => runAction_trap("h_dropped_item", (item.owner ?? accessCurrentTurnChar()).onTile, item.owner, {}, 1, item)] : []),
         ...(burnItem ? [
             () => runAction_sound("plague", 0.2, 0.6),
             () => runAction_message("The Item disintegrated to ash the moment it hit the floor."),
         ] : []),
-        ...(item.owner ? [() => runAction_editCharacterItemList(item.owner ?? getCharFromId(1), item, true)] : []),
+        ...(item.owner ? [() => runAction_editCharItems(item.owner ?? getCharFromId(1), item, true)] : []),
         //getCharFromId(1) is there solely to prevent TS from complaining. It is not detecting the item.owner check on the left.
     ])
 
@@ -1191,7 +1210,7 @@ export async function runAction_itemUse(
     putListAtFrontOfQueue(actionQueue, [
         () => runDynamicAction_loadReg_itemInfo(item),
         () => runDynamicAction_loadReg_itemUserInfo(itemOwner),
-        ...(item.durability <= 0 && item.owner ? [() => runAction_editCharacterItemList(itemOwner, item, true)] : []) ,
+        ...(item.durability <= 0 && item.owner ? [() => runAction_editCharItems(itemOwner, item, true)] : []) ,
         ...(item.type.actionsOnUse ?? []),
         () => runAction_waitSeconds(0.15), //Universal delay between item use
     ])
@@ -1213,9 +1232,10 @@ export async function runAction_job(
             if(char.job.linkedEffect) runAction_cleanseEffect(char, char.job.linkedEffect)
             
             // Roll a new job
+            const allPresentJobs = accessFullCharList().map(c => c.job)
             const newJob = overrideRandomJob ?? randomSingleElementFromWeightedList((Object.entries(ALL_JOBS) as [JobRef, Job][])
                 .filter(([, job]) => job.canRoll)
-                .filter(([, job]) => job.ref !== char.job.ref) // Ensures a new job is rolled
+                .filter(([, job]) => !allPresentJobs.includes(job)) // Prevents a currently present job from rolling
                 .map(([ref, job]) => ({
                     item: ref,
                     w: 10 * job.weightModifier
@@ -1224,9 +1244,20 @@ export async function runAction_job(
             // Apply new job and potentially new effect
             char.job = ALL_JOBS[newJob]
             char.jobNumReg = ALL_JOBS[newJob].startJobNumReg
+            const descWithReg = char.job.info.description.replaceAll("$nreg_job", char.jobNumReg + "")
+            if(isCharsCurrentTurn(char)) {
+                putListAtFrontOfQueue(actionQueue, [
+                    () => runAction_message("Your ?JOB[Job] has been updated to \"" + char.job.info.name + "\":\n\n" + descWithReg)
+                ])
+            } else {
+                queueCharNotifications(char, [
+                    {text: "Your ?JOB[Job] has been updated to \"" + char.job.info.name + "\":\n\n" + descWithReg, persistThroughDeath: true}
+                ])
+            }
+
+            // Happens instantly either way
             putListAtFrontOfQueue(actionQueue, [
                 ...(char.job.linkedEffect ? [() => runAction_effect(char, char.job.linkedEffect ?? "no_effect", {}, {}, -1, false)] : []),
-                () => runAction_message("Your ?JOB[Job] has been updated to \"" + char.job.info.name + "\":\n\n" + char.job.info.description),
             ])
         }
         return [...chars]
@@ -1343,6 +1374,15 @@ export async function runAction_loadReg_itemList(
     itemListReg.set(items)
 }
 
+// Number register specific to player's current job
+export async function runAction_loadReg_jobNumReg(
+    value: number = 0,
+    increment: boolean = true, // if false, override
+    overrideTarget: GameCharacter = accessCurrentTurnChar(), // almost all cases would be on turn char but just incase
+) {
+    overrideTarget.jobNumReg = increment ? overrideTarget.jobNumReg + value : value
+}
+
 // Updates the movements remaining store value and instantly queues a movement for the current turn character
 export async function runAction_loadReg_movementMultiplierUpdate(
     addValue: number = 1,
@@ -1398,7 +1438,7 @@ export async function runAction_loadReg_newItem_ACYCLIC(
     itemReg.set(generateNewItem(ref as ItemTypeRef, regOverrides, corrupt, diceOverride))
 }
 
-// Updates the movements remaining store value and instantly queues a movement for the current turn character
+// Simple number register
 export async function runAction_loadReg_numValueReg(
     value: number = 0,
 ) {
@@ -1617,6 +1657,22 @@ export async function runAction_money(
     })
 }
 
+// Wrapper action for income from jobs
+export async function runAction_moneyIncome(
+    // No target as it will always be currentTurnChar
+    val: number,
+) {
+    const income = computeEffectiveValue_income(val, accessCurrentTurnChar())
+    putListAtFrontOfQueue(actionQueue, [
+        () => runAction_money(accessCurrentTurnChar(), income),
+        () => runAction_sound("ding", 0.8, income > 0 ? 1 : 0.6),
+        () => runAction_alert("💼 $" + income, income > 0 
+            ? {cols: ['#C6920A', '#FFF0A0', '#D4A017'], dir: 10}  // Positive income
+            : {cols: ['#886407', '#c4b97b', '#9e7716'], dir: 10}, // Negative income
+        false),
+    ])
+}
+
 // Player movement in steps of 1. Can only be used on the currentTurnChar. For other char movements, use 'teleport'
 export async function runAction_move(
     dist: number = get(movementsRemaining) < 0 ? -1 : 1,
@@ -1792,11 +1848,9 @@ export async function runAction_playingCardReplace(
         }
 
         const updated = [...deck]
-        //console.log("Deleting the " + getPlayingCardName(card))
         if (newCard === "delete") updated.splice(index, 1) // Removed, nothing added in its place
         else {
             updated[index] = newCard // Replaced in the same position
-            //console.log("Adding the " + getPlayingCardName(newCard))
         }
         return updated
     })
@@ -1892,7 +1946,7 @@ export async function runAction_respawn(
                     // Decrement turnsLeft and destroy dice if it hits 0
                     d.turnsLeft -= 1
                     if(d.turnsLeft == 0) queue(actionQueue, [
-                        () => runAction_editCharacterDiceList(char, d, true),
+                        () => runAction_editCharDice(char, d, true),
                         () => runAction_message("Your " + getFullDiceName(d) + " was lost...", undefined, generateDiceItemFrame(d)),
                     ])
                 }
@@ -1915,8 +1969,8 @@ export async function runAction_removeBot(
     bot.currentHealth = 0 // Should always be the case anyway
 
     // GameCharacter arrays cleaning
-    bot.items.forEach(i => runAction_editCharacterItemList(bot, i, true, true)) // Deletes all items in their inventory, incase they have any Uniques or Lunars
-    bot.dice.forEach(d => runAction_editCharacterDiceList(bot, d, true)) // Deletes all dice
+    bot.items.forEach(i => runAction_editCharItems(bot, i, true, true)) // Deletes all items in their inventory, incase they have any Uniques or Lunars
+    bot.dice.forEach(d => runAction_editCharDice(bot, d, true)) // Deletes all dice
     bot.statusEffects.forEach(e => {runAction_cleanseEffect(bot, e.type.ref, true, true)}) // Cleanse effects
     bot.cardHistory = [] // Really don't think this does anything but just in case
     bot.notificationsForNextTurn = [] // Won't run either way
@@ -2187,7 +2241,7 @@ export async function runAction_trap(
     markTileAsModified(tile)
 
     // If the Trap created is a dropped Item, note it down in the respective store list
-    droppedItemTraps.update(l => [...l, newTrap])
+    if(trapType === "h_dropped_item") droppedItemTraps.update(l => [...l, newTrap])
 
     // Trigger tile reactivity
     putListAtFrontOfQueue(actionQueue, [() => runAction_tileReactivityUpdate(),])
@@ -2201,6 +2255,7 @@ export async function runAction_trap(
     ])}
 }
 
+// Remove 1 durability from a trap upon being hit
 export async function runAction_trapDurabilityDecrement(
     trap: Trap,
     deleteTrap: boolean = false, // Set to true to safely erase trap no matter what
@@ -2215,6 +2270,13 @@ export async function runAction_trapDurabilityDecrement(
         // In the case it is a dropped Item, remove it from that list too
         if (trap.type.ref == "h_dropped_item") droppedItemTraps.update(l => l.filter(t => t !== trap))
     }
+}
+
+// For cases where a Trap's durability shouldn't be decremented after triggering
+export async function runAction_trapDurabilityRefund(
+    trap: Trap,
+) {
+    trap.durability += 1
 }
 
 // Queue up punishment actions for a voice rule strike
@@ -2236,7 +2298,7 @@ export async function runAction_turnCycleMinigameResultHandling(
                 putListAtFrontOfQueue(actionQueue, [
                     () => runAction_money(p, 40),
                     () => runAction_loadReg_newItem("havoc_void_potential"),
-                    () => runAction_editCharacterItemList(p, accessItemReg()),
+                    () => runAction_editCharItems(p, accessItemReg(), false, false, true), // Ignores limit
                     () => runAction_effect(p, "t_movement_increase_modifier", {
                         name: "?GOLDEN[Minigame Boost - 1st]",
                         colourOverride: "#bea648",

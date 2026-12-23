@@ -124,7 +124,7 @@ export const DICE = {
 
     d20_rental: {
         ref: "d20_rental", info: {name: "?MONEY[Rental] D20",
-        description: "1 to 20. Lose ?MONEY[Money] equal to the absolute value of the number rolled."},
+        description: "1 to 20. Lose ?MONEY[Money] equal to the ?ORANGE[absolute] ?YELLOW[rolled value]."},
         imgUrl: "rentald20",
         values: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20],
         luck: 0,
@@ -191,7 +191,7 @@ export const DICE = {
 
     d4_charged: {
         ref: "d4_charged", info: {name: "?MOVEMULT[Charged] D4",
-        description: "0.1 to 0.4 (increments of 0.1). Adds rolled value to ?MOVEMULT[Movement Multiplier]."},
+        description: "0.1 to 0.4 (increments of 0.1). Adds ?YELLOW[rolled value] to ?MOVEMULT[Movement Multiplier]."},
         imgUrl: "d4fire",
         values: [0.1, 0.2, 0.3, 0.4],
         luck: 0,
@@ -269,7 +269,7 @@ export const DICE = {
 
     d6_green: {
         ref: "d6_green", info: {name: "Green D6",
-        description: "1 to 6. ?HEAL[Heal] the rolled value (if positive)."},
+        description: "1 to 6. ?HEAL[Heal] the ?YELLOW[rolled value] (if positive)."},
         imgUrl: "greend6",
         values: [1, 2, 3, 4, 5, 6],
         luck: 0,
@@ -374,7 +374,7 @@ export const DICE = {
 
     d8_charged: {
         ref: "d8_charged", info: {name: "?MOVEMULT[Charged] D8",
-        description: "0.1 to 0.8 (increments of 0.1). Adds rolled value to ?MOVEMULT[Movement Multiplier]."},
+        description: "0.1 to 0.8 (increments of 0.1). Adds ?YELLOW[rolled value] to ?MOVEMULT[Movement Multiplier]."},
         imgUrl: "d8fire",
         values: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8],
         luck: 0,
@@ -428,7 +428,7 @@ export const DICE = {
 
     exponent: {
         ref: "exponent", info: {name: "?METAL[D{e}]",
-        description: "Starts as 1 to 5. Increase the maximum of the value range by the rolled value each roll."},
+        description: "Starts as 1 to 5. Increase the maximum of the value range by the ?YELLOW[rolled value] each roll."},
         imgUrl: "exponent",
         values: [1, 2, 3, 4, 5],
         luck: 0,
@@ -448,7 +448,7 @@ export const DICE = {
 
     jackpot: {
         ref: "jackpot", info: {name: "?LUCK[The Jackpot].",
-        description: "Fifty -1s, 33. ?LUCK[+1 Luck]. Gain ?MONEY[$150] if the rolled value is above 0."},
+        description: "Fifty -1s, 33. ?LUCK[+1 Luck]. Gain ?MONEY[$150] if the ?YELLOW[rolled value] is above 0."},
         imgUrl: "jackpot",
         values: [...Array(50).fill(-1), 33],
         luck: 1,
@@ -554,7 +554,7 @@ export const DICE = {
 
     sugar_cube: {
         ref: "sugar_cube", info: {name: "Sugar Cube",
-        description: "0.1. Adds rolled value to ?MOVEMULT[Movement Multiplier]."},
+        description: "0.1. Adds ?YELLOW[rolled value] to ?MOVEMULT[Movement Multiplier]."},
         imgUrl: "sugar_cube",
         values: [0.1],
         luck: 0,
@@ -654,7 +654,8 @@ export const DICE_MODIFIERS = {
 
     contract: {
         ref: "contract", info: {name: "?DEVIL[Contract]",
-        description: "?DEVIL[*3 Roll Value]. Take ?DMG[Non-Lethal Damage] equal to half of the absolute rolled value (rounded down). If you end up on ?HEALTH[1 Health], this dice will be ?DEEPRED[destroyed] and you will be ?DEVIL[marked for death]."},
+        description: "?DEVIL[*3 Roll Value]. Take ?DMG[Non-Lethal Damage] equal to half of the ?ORANGE[absolute] ?YELLOW[rolled value] (rounded down). " + 
+        "If you end up on ?HEALTH[1 Health], this dice will be ?DEEPRED[destroyed] and you will be ?DEVIL[marked for death]."},
         material: false,
         costModifier: 0,
         valueModifier: 3,
@@ -687,7 +688,7 @@ export const DICE_MODIFIERS = {
 
     evil: {
         ref: "evil", info: {name: "?EVIL[Evil]",
-        description: "?EVIL[*-1 Roll Value]. ?TURN[+1 Durability]."},
+        description: "?EVIL[*-1 Roll Values]. ?TURN[+1 Durability]."},
         material: false,
         costModifier: 0.8,
         valueModifier: -1,
@@ -718,7 +719,7 @@ export const DICE_MODIFIERS = {
 
     gilded: {
         ref: "gilded", info: {name: "?GOLDEN[Gilded]",
-        description: "Obtain ?MONEY[Money] equal to twice the rolled value."},
+        description: "Obtain ?MONEY[Money] equal to twice the ?YELLOW[rolled value]."},
         material: false,
         costModifier: 1.5,
         valueModifier: 1,
@@ -803,7 +804,7 @@ export const DICE_MODIFIERS = {
 
     polychrome: {
         ref: "polychrome", info: {name: "?RAINBOW[Polychrome]",
-        description: "?RAINBOW[*1.5 Roll Value]."},
+        description: "?RAINBOW[*1.5 Roll Values]."},
         material: false,
         costModifier: 2,
         valueModifier: 1.5,
@@ -831,7 +832,7 @@ export const DICE_MODIFIERS = {
 
     sacred: {
         ref: "sacred", info: {name: "?BLESS[Sacred]",
-        description: "?TURN[+1 Durability]. ?LUCK[+1 Luck]. When this Dice is equipped, pull a ?BLESS[Blessing Card]."},
+        description: "?TURN[+1 Durability]. ?LUCK[+1 Luck]. When you equip this Dice, pull a ?BLESS[Blessing Card]."},
         material: false,
         costModifier: 3.5,
         valueModifier: 1,
@@ -874,7 +875,7 @@ export const DICE_MODIFIERS = {
 
     unstable: {
         ref: "unstable", info: {name: "?CHAOS[Unstable]",
-        description: "Increase ?NRANGE[Variance Factor] by half of the absolute rolled value (rounded down)."},
+        description: "Increase ?NRANGE[Variance Factor] by half of the ?ORANGE[absolute] ?YELLOW[rolled value] (rounded down)."},
         material: false,
         costModifier: 0.75,
         valueModifier: 1,
@@ -892,7 +893,7 @@ export const DICE_MODIFIERS = {
 
     cosmic: {
         ref: "cosmic", info: {name: "?COSMIC[COSMIC]",
-        description: "Adds 1/4 of the rolled value to the ?MOVEMULT[Movement Multiplier].",
+        description: "Adds 1/4 of the ?YELLOW[rolled value] to the ?MOVEMULT[Movement Multiplier].",
         quip: "Doesn't look safe to touch..."},
         material: true,
         costModifier: 10,
@@ -909,7 +910,7 @@ export const DICE_MODIFIERS = {
 
     fragmented: {
         ref: "fragmented", info: {name: "?LIME[Fragmented]",
-        description: "Removes roughly 40% of the possible values.",
+        description: "Removes roughly 40% of the possible values once equipped.",
         quip: "Well at least its not made of glass..."},
         material: true,
         costModifier: 0.75,
@@ -923,7 +924,7 @@ export const DICE_MODIFIERS = {
 
     glass: {
         ref: "glass", info: {name: "?GLASS[Glass]",
-        description: "?GLASS[*2 Roll Value]. ?CHANCE[50% Chance] to ?GLASS[shatter] on each roll, losing the value rolled and ?DEEPRED[destroying] the Dice.",
+        description: "?GLASS[*2 Roll Value]. ?CHANCE[50% Chance] to ?GLASS[shatter] on each roll, losing the gained ?MOVE[Movement] and ?DEEPRED[destroying] the Dice.",
         quip: "Whose idea was this?"},
         material: true,
         costModifier: 0.6,
@@ -948,7 +949,7 @@ export const DICE_MODIFIERS = {
 
     limitless: {
         ref: "limitless", info: {name: "?BRIGHT[L] ?DANCE[I] ?BRIGHT[M] ?DANCE[I] ?BRIGHT[T] ?DANCE[L] ?BRIGHT[E] ?DANCE[S] ?BRIGHT[S]",
-        description: "Sets ?LUCK[Luck] to 0. If the rolled value is greater than the average of the Dice's values, ?DANCE[roll the Dice again]. Adds up rolls without any extra ?TURN[Durability] usage.",
+        description: "Sets ?LUCK[Luck] to 0. If the ?YELLOW[rolled value] is greater than the average of the Dice's values, ?DANCE[roll the Dice again]. Adds up all rolls without any extra ?TURN[Durability] usage.",
         quip: "Spinning... spinning..."},
         material: true,
         costModifier: 5,

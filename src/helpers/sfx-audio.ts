@@ -57,6 +57,7 @@ const sounds: Record<string, Howl> = {
     bomb_beep:      new Howl({ src: [DIR_ITEMS + 'bomb_beep.ogg'] }),
     crow:           new Howl({ src: [DIR_ITEMS + 'crow.mp3'] }), // IS AN MP3
     deagle:         new Howl({ src: [DIR_ITEMS + 'deagle.ogg'] }),
+    dog:            new Howl({ src: [DIR_ITEMS + 'dog.ogg'] }),
     drink:          new Howl({ src: [DIR_ITEMS + 'drink.ogg'] }),
     ear_ringing:    new Howl({ src: [DIR_ITEMS + 'ear_ringing.ogg'] }),
     eat:            new Howl({ src: [DIR_ITEMS + 'eat.ogg'] }),

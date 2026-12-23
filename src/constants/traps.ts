@@ -1,6 +1,7 @@
 import { accessCharListReg, accessCurrentLoopChar, accessCurrentTurnChar, accessFullCharList, accessMovementsRemainingReg, accessRngRangeRegisterVal, accessTrapNumVals, accessTrapReg } from "../helpers/action-utils/action-register-access"
 import { chList_alive, chList_notThisTurn, chList_onTile } from "../helpers/action-utils/list-filters"
-import { runAction_alert, runAction_overlay, runAction_damage, runAction_editCharacterItemList, runAction_effect, runAction_endTurn, runAction_heal, runAction_ifElse_condition, runAction_ifElse_currentTurnCharIs, runAction_ifElse_hasMoved, runAction_loadReg_charList, runAction_loadReg_movementsRemainingUpdate, runAction_loadReg_rollRangeRng, runAction_loopGen_charList, runAction_message, runAction_money, runAction_sound, runAction_teleport, runAction_dimension } from "../helpers/actions"
+import { runAction_alert, runAction_overlay, runAction_damage, runAction_editCharItems, runAction_effect, runAction_endTurn, runAction_heal, runAction_ifElse_condition, runAction_ifElse_currentTurnCharIs, runAction_ifElse_hasMoved, runAction_loadReg_charList, runAction_loadReg_movementsRemainingUpdate, runAction_loadReg_rollRangeRng, runAction_loopGen_charList, runAction_message, runAction_money, runAction_sound, runAction_teleport, runAction_dimension, runAction_trapDurabilityDecrement, runAction_trapDurabilityRefund, runAction_itemDrop } from "../helpers/actions"
+import { charCanGetItems } from "../helpers/char-utils"
 import { randomNumberRange, randomWholeNumberRange, randomSingleElementFromBalancedList } from "../helpers/rng"
 import { MapDimension, type TrapType } from "../types/types"
 
@@ -66,7 +67,15 @@ export const TRAP_TYPES = {
         regs: {},
         actionsOnPassing: [
             () => runAction_message("There is a " + (accessTrapReg().itemRef?.type.info.name ?? "mystery item") + " on the floor. It looks like someone dropped it.\n\nYou pick it up and put it in your inventory.", undefined, accessTrapReg().itemRef),
-            () => runAction_editCharacterItemList(accessCurrentTurnChar(), accessTrapReg().itemRef),
+            () => runAction_ifElse_condition(charCanGetItems(accessCurrentTurnChar()), 1, 3,),
+            // TRUE v
+                () => runAction_editCharItems(accessCurrentTurnChar(), accessTrapReg().itemRef, false, true),
+            // FALSE v
+                // This is a little silly because itemDrop doesn't work without an Item Owner
+                // So what it does it is picks up the Item with ignoreLimit=true just to instantly drop it again
+                () => runAction_editCharItems(accessCurrentTurnChar(), accessTrapReg().itemRef, false, true, true),
+                () => runAction_itemDrop(accessCurrentTurnChar().items[accessCurrentTurnChar().items.length - 1], true),
+                () => runAction_message("However... upon trying to pick it up, you realised that you're ?ORANGE[already carrying too many things].\n\nYou dropped this Item.")
         ],
     },
 
@@ -76,7 +85,7 @@ export const TRAP_TYPES = {
         startingDurability: 1,
         regs: {},
         actionsOnLand: [
-            () => runAction_message("There's a three block wide hole here... I wonder where it goes..."),
+            () => runAction_message("There's a three block wide hole here..."),
             () => runAction_dimension(accessCurrentTurnChar(), MapDimension.hell),
         ],
     },

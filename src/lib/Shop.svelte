@@ -1,12 +1,12 @@
 <script lang="ts">
     import { tick } from 'svelte'
     import { gsap } from 'gsap'
-    import { getCharFromId } from '../helpers/char-utils'
+    import { charCanGetItems, getCharFromId } from '../helpers/char-utils'
     import { characterList, currentCharIdTurn, showingShop, shopRerolls, currentShopConfig, itemPriceInflationMult } from '../store/store'
     import ItemDisplay from './ItemDisplay.svelte'
     import type { Item } from '../types/types';
     import { generateShopSelection, randomNumberRange } from '../helpers/rng'
-    import { runAction_editCharacterItemList, runAction_money, runAction_sound } from '../helpers/actions';
+    import { runAction_editCharItems, runAction_money, runAction_sound } from '../helpers/actions';
     import { playSoundEffect } from '../helpers/sfx-audio';
     import { computeEffectiveValue_shopPrices } from '../helpers/action-utils/action-value-effects';
 
@@ -39,8 +39,8 @@
 
         // Actions
         runAction_money(char, 0 - effectiveCost(item.type.cost))
-        runAction_editCharacterItemList(char, item)
-        runAction_sound("bell", 0.6, randomNumberRange(1.2, 1.6))
+        runAction_editCharItems(char, item, false, true)
+        runAction_sound("money", 0.6, randomNumberRange(1.1, 1.4))
 
         // Stats
         char.stats.moneySpent += effectiveCost(item.type.cost)
@@ -49,7 +49,7 @@
     function sellItem(item: Item) {
         // Actions
         runAction_money(char, effectiveSellValue(item.sellValue))
-        runAction_editCharacterItemList(char, item, true)
+        runAction_editCharItems(char, item, true)
         runAction_sound("money", 0.6, randomNumberRange(1.1, 1.4))
     }
 
@@ -102,7 +102,7 @@
                             <button
                                 class="buy-btn"
                                 on:click={() => buyItem(item, i)}
-                                disabled={!canAfford(item)}
+                                disabled={!canAfford(item) || !charCanGetItems(char)}
                             >
                                 Buy
                             </button>
@@ -131,7 +131,7 @@
                 on:click={rerollShop}
                 disabled={$shopRerolls === 0}
             >
-                Reroll (${$currentShopConfig.rerollCost}) — {$shopRerolls} left
+                Reroll ({$currentShopConfig.rerollCost === 0 ? 'Free' : ('$' + $currentShopConfig.rerollCost)}) — {$shopRerolls} left
             </button>
             <button class="toggle-btn" on:click={toggleSellMode}>
                 {isSellMode ? 'Buy Items' : 'Sell Items'}

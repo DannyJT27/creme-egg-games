@@ -80,6 +80,7 @@
         const trimmed = msg.content.trim()
         if (regex.test(trimmed)) {
             markReady(char.charId, trimmed)
+            sendUserMessage(msg.userId, "Response accepted :thumbsup:")
         } else {
             try {
                 await sendUserMessage(msg.userId, config.expectedMessageDesc)

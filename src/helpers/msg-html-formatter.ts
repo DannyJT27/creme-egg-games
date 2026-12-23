@@ -15,6 +15,7 @@ const tagColours: Record<string, string | ColourGradient> = {
     OHEAL:      {cols: ['#23c323', '#c0ffc0', '#44ff44', '#c0ffc0', '#26b026'], dir: 55},
     HEALTH:     '#e63434',
     MONEY:      {cols: ['#ffd700', '#ffe75c', '#ffd700'], dir: 44},
+    SHOP:       {cols: ['#3e94d5', '#c0935c', '#c0b15c', '#a57530', '#c0935c', '#3e7fd5'], dir: 60},
     JOB:        {cols: ['#94f454', '#96872e', '#bad544', '#94f454'], dir: 30},
     MOVE:       {cols: ['#a8c8e8', '#488fd6'], dir: 55},
     MOVEMULT:   {cols: ['#ff8b26', '#ffd026', '#beff4d', '#44d55a', '#54f48c'], dir: 30},
@@ -43,6 +44,7 @@ const tagColours: Record<string, string | ColourGradient> = {
     DIAMONDS:   '#f88800',
     CLUBS:      '#515a98',
     SPADES:     '#282f2d',
+    PENCILS:    '#786966',
     CHIPS:      '#4091f7', // For balatro
     MULT:       '#eb5a4a', // For balatro
 
@@ -102,6 +104,7 @@ const tagColours: Record<string, string | ColourGradient> = {
     UNIQUE:     {cols: ['#fff542', '#98f6ee', '#ee71c8'], dir: -80},
     VIOLET:     {cols: ['#631292', '#ff10b7'], dir: 10},
     WHITE:      '#ffffff',
+    YELLOW:     '#f6e93a',
     YOGG:       {cols: ['#871292', '#ff10b7', '#eca6d7', '#d14bd4', '#983a4a', '#fed87d', '#ed633c', '#ea3cb6', '#d14bd4'], dir: 44},
 }
 

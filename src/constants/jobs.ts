@@ -1,10 +1,12 @@
 // BLESSINGS, CURSES, AND CATACLYSMS
 
-import { accessCharListReg, accessCurrentLoopChar, accessCurrentTurnChar, accessRngRangeRegisterVal } from "../helpers/action-utils/action-register-access"
+import { accessCharListReg, accessChoiceRegisterIndex, accessCurrentLoopChar, accessCurrentTurnChar, accessItemReg, accessNumValueReg, accessRngRangeRegisterVal } from "../helpers/action-utils/action-register-access"
+import { computeEffectiveValue_income } from "../helpers/action-utils/action-value-effects"
 import { chList_alive, chList_notThisTurn } from "../helpers/action-utils/list-filters"
-import { runAction_alert, runAction_damage, runAction_ifElse_chance, runAction_ifElse_condition, runAction_job_ACYCLIC, runAction_loadReg_charList, runAction_loadReg_rollRangeRng, runAction_loopGen_charList, runAction_money, runAction_sound } from "../helpers/actions"
-import { randomSingleElementFromBalancedList } from "../helpers/rng"
+import { runAction_alert, runAction_choice, runAction_damage, runAction_editCharItems, runAction_ifElse_chance, runAction_ifElse_condition, runAction_job_ACYCLIC, runAction_loadReg_charList, runAction_loadReg_jobNumReg, runAction_loadReg_newItem, runAction_loadReg_newItem_ACYCLIC, runAction_loadReg_numValueReg, runAction_loadReg_rollRangeRng, runAction_loopGen_charList, runAction_loopGen_number, runAction_money, runAction_moneyIncome, runAction_overlay, runAction_sound, runAction_waitSeconds } from "../helpers/actions"
+import { randomSingleElementFromBalancedList, randomSingleItemRefFromWeightedPool, randomSingleItemRefFromWeightedPool_ACYCLIC } from "../helpers/rng"
 import type { Job } from "../types/types"
+import { getFullItemPoolWithRarityWeightings } from "./weighted-pools"
 
 // Note that bots cannot get jobs
 export const ALL_JOBS = {
@@ -19,7 +21,7 @@ export const ALL_JOBS = {
     },
 
     unemployed: {
-        ref: "unemployed", info: {name: "Unemployed",
+        ref: "unemployed", info: {name: "?GRAY[Unemployed]",
         description: "You do not have a Job."},
         weightModifier: 0,
         startJobNumReg: 0,
@@ -31,39 +33,37 @@ export const ALL_JOBS = {
 
     art_commissioner: {
         ref: "art_commissioner", info: {name: "?JOB[Art Commissioner]",
-        description: "?CHANCE[25% Chance] for ?MONEY[$40] at the ?TURN[end of your Turn].", quip: "Think about the money."},
+        description: "?CHANCE[20% Chance] for ?MONEY[$30] at the ?TURN[end of your Turn].", quip: "Think about the money."},
         weightModifier: 1,
         canRoll: true,
         actionsOnTurnEnd: [
-            () => runAction_ifElse_chance(accessCurrentTurnChar(), 0.25, 3),
+            () => runAction_ifElse_chance(accessCurrentTurnChar(), 0.2, 1),
             // TRUE v
-                () => runAction_money(accessCurrentTurnChar(), 40),
-                () => runAction_sound("ding", 0.8, 1),
-                () => runAction_alert("💼 $40", {cols: ['#C6920A', '#FFF0A0', '#D4A017'], dir: 10}, false),
+                () => runAction_moneyIncome(30),
         ],
         startJobNumReg: 0,
     },
 
     cave_diver: {
         ref: "cave_diver", info: {name: "?HELL[Cave Diver]",
-        description: "?MONEY[$8] at the ?TURN[end of your Turn], as well as a ?CHANCE[15% Chance] to take ?DMG[8 Damage].",
+        description: "?MONEY[$15] at the ?TURN[end of your Turn], as well as a ?CHANCE[25% Chance] to take ?DMG[7 Damage].",
         quip: "COMPLETELY optional btw."},
-        weightModifier: 0.1,
+        weightModifier: 0.3,
         canRoll: true,
         actionsOnTurnEnd: [
-            () => runAction_money(accessCurrentTurnChar(), 8),
-            () => runAction_sound("ding", 0.8, 1),
-            () => runAction_alert("💼 $8", {cols: ['#C6920A', '#FFF0A0', '#D4A017'], dir: 10}, false),
-            () => runAction_ifElse_chance(accessCurrentTurnChar(), 0.15, 1),
+            () => runAction_moneyIncome(15),
+            () => runAction_ifElse_chance(accessCurrentTurnChar(), 0.25, 1),
             // TRUE
-                () => runAction_damage(accessCurrentTurnChar(), accessCurrentTurnChar(), 8, 
+                () => runAction_damage(accessCurrentTurnChar(), accessCurrentTurnChar(), 7, 
                 "$name abandoned their loving family to dive into ?DEEPRED[\"" +
                     randomSingleElementFromBalancedList([
-                        "Hole of Instant Death",
-                        "One Millimetre Crevice",
+                        "Hole of Instant Demise",
+                        "One Nanometre Crevice",
                         accessCurrentTurnChar().display.displayName + "-killing Hole",
                         "Anti-" + accessCurrentTurnChar().display.displayName + " Cave",
                         "Evil Ass Cave",
+                        "Tunnel of Doom and Despair",
+                        "The " + accessCurrentTurnChar().display.displayName + " Annihilator"
                     ])
                 + "\"]"
             )
@@ -77,11 +77,19 @@ export const ALL_JOBS = {
         weightModifier: 0.2,
         canRoll: true,
         actionsOnTurnEnd: [
-            () => runAction_money(accessCurrentTurnChar(), 20),
-            () => runAction_sound("ding", 0.8, 1),
-            () => runAction_alert("💼 $20", {cols: ['#C6920A', '#FFF0A0', '#D4A017'], dir: 10}, false),
+            () => runAction_moneyIncome(20),
         ],
         startJobNumReg: 0,
+    },
+
+    charity_runner: {
+        ref: "charity_runner", info: {name: "?MOVE[Charity Runner]",
+        description: "?MONEY[$0.20] on every ?MOVE[Movement]."},
+        weightModifier: 1,
+        canRoll: true,
+        actionsOnTurnEnd: [],
+        startJobNumReg: 0,
+        linkedEffect: "j_charity_runner"
     },
 
     day_trader: {
@@ -91,10 +99,32 @@ export const ALL_JOBS = {
         canRoll: true,
         actionsOnTurnEnd: [
             () => runAction_loadReg_rollRangeRng(accessCurrentTurnChar(), -4, 8),
-            () => runAction_money(accessCurrentTurnChar(), accessRngRangeRegisterVal()),
-            () => runAction_sound("ding", 0.8, 1),
-            () => runAction_alert("💼 $" + accessRngRangeRegisterVal(), {cols: ['#C6920A', '#FFF0A0', '#D4A017'], dir: 10}, false),
+            () => runAction_moneyIncome(accessRngRangeRegisterVal()),
         ],
+        startJobNumReg: 0,
+    },
+
+    discord_mod: {
+        ref: "discord_mod", info: {name: "?BLUE[Discord Mod]",
+        description: "?MOVE[-10% Turn Movement].\n?CHANCE[20% Chance] for ?MONEY[$-5] on a ?BLUE[Discord Nitro] gift at the ?TURN[end of your Turn].",
+        quip: "Your kittens need you."},
+        weightModifier: 0.2,
+        canRoll: true,
+        actionsOnTurnEnd: [
+            () => runAction_ifElse_chance(accessCurrentTurnChar(), 0.2, 1),
+            // TRUE v
+                () => runAction_moneyIncome(-5),
+        ],
+        startJobNumReg: 0,
+    },
+
+    dropshipper: {
+        ref: "saver", info: {name: "?RARE[Dropshipper]",
+        description: "Your ?SHOP[Turn Shops] offer ?MONEY[+120% Item sell value].", 
+        quip: "Base ?MONEY[sell values] are 50% of the ?MONEY[Cost], so this brings it up to 110% of the ?MONEY[Cost]."},
+        weightModifier: 0.7,
+        canRoll: true,
+        actionsOnTurnEnd: [], // No turn income
         startJobNumReg: 0,
     },
 
@@ -105,9 +135,7 @@ export const ALL_JOBS = {
         weightModifier: 0.6,
         canRoll: true,
         actionsOnTurnEnd: [
-            () => runAction_money(accessCurrentTurnChar(), -2),
-            () => runAction_sound("ding", 0.8, 0.6),
-            () => runAction_alert("💼 $-2", {cols: ['#886407', '#c4b97b', '#9e7716'], dir: 10}, false),
+            () => runAction_moneyIncome(-2),
             () => runAction_ifElse_chance(accessCurrentTurnChar(), 0.1, 1),
             // TRUE v
                 () => runAction_job_ACYCLIC(accessCurrentTurnChar()),
@@ -121,9 +149,7 @@ export const ALL_JOBS = {
         weightModifier: 0.9,
         canRoll: true,
         actionsOnTurnEnd: [
-            () => runAction_money(accessCurrentTurnChar(), 1.8),
-            () => runAction_sound("ding", 0.8, 1),
-            () => runAction_alert("💼 $1.80", {cols: ['#C6920A', '#FFF0A0', '#D4A017'], dir: 10}, false),
+            () => runAction_moneyIncome(1.8),
         ],
         startJobNumReg: 0,
     },
@@ -134,9 +160,7 @@ export const ALL_JOBS = {
         weightModifier: 0.8,
         canRoll: true,
         actionsOnTurnEnd: [
-            () => runAction_money(accessCurrentTurnChar(), 0.5),
-            () => runAction_sound("ding", 0.8, 1),
-            () => runAction_alert("💼 $0.50", {cols: ['#C6920A', '#FFF0A0', '#D4A017'], dir: 10}, false),
+            () => runAction_moneyIncome(0.5),
             () => runAction_ifElse_chance(accessCurrentTurnChar(), 0.04, 1),
             // TRUE v
                 () => runAction_job_ACYCLIC(accessCurrentTurnChar(), "game_dev_viral"),
@@ -151,9 +175,7 @@ export const ALL_JOBS = {
         weightModifier: 0,
         canRoll: false,
         actionsOnTurnEnd: [
-            () => runAction_money(accessCurrentTurnChar(), 2.5),
-            () => runAction_sound("ding", 0.8, 1),
-            () => runAction_alert("💼 $2.50", {cols: ['#C6920A', '#FFF0A0', '#D4A017'], dir: 10}, false),
+            () => runAction_moneyIncome(2.5),
         ],
         startJobNumReg: 0,
     },
@@ -164,9 +186,7 @@ export const ALL_JOBS = {
         weightModifier: 0,
         canRoll: false,
         actionsOnTurnEnd: [
-            () => runAction_money(accessCurrentTurnChar(), 18),
-            () => runAction_sound("ding", 0.8, 1),
-            () => runAction_alert("💼 $18", {cols: ['#C6920A', '#FFF0A0', '#D4A017'], dir: 10}, false),
+            () => runAction_moneyIncome(18),
             () => runAction_ifElse_chance(accessCurrentTurnChar(), 0.08, 1),
             // TRUE v
                 () => runAction_job_ACYCLIC(accessCurrentTurnChar(), "game_dev_dead"),
@@ -183,41 +203,160 @@ export const ALL_JOBS = {
         startJobNumReg: 0,
     },*/
 
+    hitman: {
+        ref: "hitman", info: {name: "?DMG[Renowned Hitman]",
+        description: "?MONEY[$3] at the ?TURN[end of your Turn] for every ?DEVIL[Player Kill] that you have."},
+        weightModifier: 0.3,
+        canRoll: true,
+        actionsOnTurnEnd: [
+            () => runAction_moneyIncome(3 * accessCurrentTurnChar().stats.directPlayerKills),
+        ],
+        startJobNumReg: 0,
+    },
+
+    item_tester: {
+        ref: "item_tester", info: {name: "?RARE[Item Tester]",
+        description: "?MONEY[$7.50] whenever you use an ?RARE[Item]."}, // Value is based roughly on average cost per common item durability
+        weightModifier: 1,
+        canRoll: true,
+        actionsOnTurnEnd: [],
+        startJobNumReg: 0,
+        linkedEffect: "j_item_tester"
+    },
+
+    office_worker: {
+        ref: "office_worker", info: {name: "?WHITE[Office Worker]",
+        description: "?MONEY[$4.50] at the ?TURN[end of your Turn]."},
+        weightModifier: 0.9,
+        canRoll: true,
+        actionsOnTurnEnd: [
+            () => runAction_moneyIncome(4.5),
+        ],
+        startJobNumReg: 0,
+    },
+
+    pickpocket: {
+        ref: "pickpocket", info: {name: "?BROWN[Pickpocket]",
+        description: "At the ?TURN[end of your Turn]:\n" + 
+        "?CHANCE[50% Chance] for ?MONEY[+$1].\n" +
+        "?CHANCE[25% Chance] for ?MONEY[+$10].\n" +
+        "?CHANCE[15% Chance] to gain a random ?RARE[Item].",
+        quip: "All three chances run individually and can stack."},
+        weightModifier: 0.4,
+        canRoll: true,
+        actionsOnTurnEnd: [
+            () => runAction_loadReg_numValueReg(0), // To prevent 2 income alerts, numValueReg counts how much to give
+            () => runAction_ifElse_chance(accessCurrentTurnChar(), 0.5, 1),
+            // TRUE v
+                () => runAction_loadReg_numValueReg(accessNumValueReg() + 1),
+            () => runAction_ifElse_chance(accessCurrentTurnChar(), 0.25, 1),
+            // TRUE v
+                () => runAction_loadReg_numValueReg(accessNumValueReg() + 10),
+            () => runAction_ifElse_condition(accessNumValueReg() > 0, 1),
+            // TRUE v
+                () => runAction_moneyIncome(accessNumValueReg()),
+            () => runAction_ifElse_chance(accessCurrentTurnChar(), 0.15, 2),
+            // TRUE v
+                () => runAction_loadReg_newItem_ACYCLIC(randomSingleItemRefFromWeightedPool_ACYCLIC(getFullItemPoolWithRarityWeightings())),
+                () => runAction_editCharItems(accessCurrentTurnChar(), accessItemReg()),
+                // Doesn't check Item limit so that the notification can remind the user if their inventory is full.
+        ],
+        startJobNumReg: 0,
+    },
+
+    red_bull: {
+        ref: "red_bull", info: {name: "?REDBLUE[Red Bull Stuntman]",
+        description: "At the ?TURN[end of your Turn], make a choice to gain ?MONEY[$]?NRANGE[(25 -> 45)] and take ?NRANGE[(5 -> 15)] ?DMG[Damage].\n" + 
+        "Denying has a ?CHANCE[30% Chance] for you to get ?DEEPRED[fired]."},
+        weightModifier: 0.3,
+        canRoll: true,
+        actionsOnTurnEnd: [
+            () => runAction_choice("Run a ?REDBLUE[Red Bull] stunt?", [
+                // YES
+                "Yes.\n" + 
+            
+                "\n<i>?RESULT[- Results: -]</i>\n" + 
+                "?MONEY[+$]?NRANGE[(25 -> 45)]\n" + 
+                "Take ?NRANGE[(5 -> 15)] ?DMG[Damage].",
+                
+                // NO
+                "No.\n" + 
+
+                "\n<i>?RESULT[- Results: -]</i>\n" + 
+                "?CHANCE[20% Chance] to become ?GRAY[Unemployed].",
+            ]),
+            () => runAction_ifElse_condition(accessChoiceRegisterIndex() === 0, 4, 2), // Check if character said yes.
+            // TRUE v
+                () => runAction_loadReg_rollRangeRng(accessCurrentTurnChar(), 25, 45, 1),
+                () => runAction_moneyIncome(accessRngRangeRegisterVal()),
+                () => runAction_loadReg_rollRangeRng(accessCurrentTurnChar(), 5, 15, 1),
+                () => runAction_damage(accessCurrentTurnChar(), accessCurrentTurnChar(), accessRngRangeRegisterVal(), "$name was ?DEEPRED[given wings]."),
+            // FALSE v
+                () => runAction_ifElse_chance(accessCurrentTurnChar(), 0.3, 2),
+                // TRUE v
+                    () => runAction_job_ACYCLIC(accessCurrentTurnChar(), "unemployed"),
+        ],
+        startJobNumReg: 0,
+    },
+
+    roulette: {
+        ref: "roulette", info: {name: "?SUPERHELL[Roulette Player]",
+        description: "?MONEY[$-2.50] at the ?TURN[end of your Turn], but with a ?CHANCE[2.7% Chance] for ?MONEY[+$90] instead.", quip: "?UNCOMMON[Green 0 every time.]"},
+        weightModifier: 0.7,
+        canRoll: true,
+        actionsOnTurnEnd: [
+            () => runAction_ifElse_chance(accessCurrentTurnChar(), 0.027, 2, 1),
+            // TRUE v
+                () => runAction_sound("money", 0.6, 1.5),
+                () => runAction_moneyIncome(87.5),
+            // FALSE v
+                () => runAction_moneyIncome(-2.5),
+        ],
+        startJobNumReg: 0,
+    },
+
     saver: {
         ref: "saver", info: {name: "?GOLDEN[Savings Investor]",
-        description: "+8% of your total ?MONEY[Money] at the ?TURN[end of your Turn]. Single-?TURN[Turn] earnings are capped at ?MONEY[$25]. Does nothing when in debt."},
+        description: "+8% of your total ?MONEY[Money] at the ?TURN[end of your Turn]. Single-?TURN[Turn] earnings are capped at ?MONEY[$25]. ?DEEPRED[Does nothing when in debt]."},
         weightModifier: 0.8,
         canRoll: true,
         actionsOnTurnEnd: [
             () => runAction_ifElse_condition(accessCurrentTurnChar().money > 0, 7, 0), // Check if player isn't in debt
             // TRUE v
-                () => runAction_ifElse_condition(accessCurrentTurnChar().money >= 312.5, 3, 3), // Check if 8% is greater than $25
+                () => runAction_ifElse_condition(accessCurrentTurnChar().money >= 312.5, 1, 1), // Check if 8% is greater than $25
                 // TRUE v
-                    () => runAction_money(accessCurrentTurnChar(), 25),
-                    () => runAction_sound("ding", 0.8, 1),
-                    () => runAction_alert("💼 $25", {cols: ['#C6920A', '#FFF0A0', '#D4A017'], dir: 10}, false),
+                    () => runAction_moneyIncome(25),
                 // FALSE v
-                    () => runAction_money(accessCurrentTurnChar(), 1.08, true),
-                    () => runAction_sound("ding", 0.8, 1),
-                    () => runAction_alert("💼 $" + (Math.round(accessCurrentTurnChar().money * 8) / 100), {cols: ['#C6920A', '#FFF0A0', '#D4A017'], dir: 10}, false),
+                    () => runAction_moneyIncome(Math.round(accessCurrentTurnChar().money * 8) / 100),
         ],
         startJobNumReg: 0,
     },
 
     software_eng: {
         ref: "software_eng", info: {name: "?JOB[Software Engineer]",
-        description: "?MONEY[$12] at the ?TURN[end of your Turn], as well as a ?CHANCE[30% Chance] to become ?COMMON[Unemployed] afterwards."},
+        description: "?MONEY[$16] at the ?TURN[end of your Turn], as well as a ?CHANCE[30% Chance] to become ?COMMON[Unemployed] afterwards."},
         weightModifier: 1,
         canRoll: true,
         actionsOnTurnEnd: [
-            () => runAction_money(accessCurrentTurnChar(), 12),
-            () => runAction_sound("ding", 0.8, 1),
-            () => runAction_alert("💼 $12", {cols: ['#C6920A', '#FFF0A0', '#D4A017'], dir: 10}, false),
+            () => runAction_moneyIncome(16),
             () => runAction_ifElse_chance(accessCurrentTurnChar(), 0.3, 1),
             // TRUE v
                 () => runAction_job_ACYCLIC(accessCurrentTurnChar(), "unemployed"),
         ],
         startJobNumReg: 0,
+    },
+
+    startup: {
+        ref: "startup", info: {name: "?CHANGE[Startup Founder]",
+        description: "?MONEY[$]?CHANGE[{$nreg_job}] at the ?TURN[end of your Turn].\n?MONEY[Income] earned ?CHANGE[increases by {2}] at the ?TURN[end of your Turn].",
+        quip: "You may also receive some ?MONEY[deals] later on..."},
+        weightModifier: 0.8,
+        canRoll: true,
+        actionsOnTurnEnd: [
+            () => runAction_moneyIncome(accessCurrentTurnChar().jobNumReg),
+            () => runAction_loadReg_jobNumReg(2), 
+        ],
+        startJobNumReg: -5, // -x start means x turns to break even before making large profit
     },
 
     tax_collector: {
@@ -228,12 +367,10 @@ export const ALL_JOBS = {
         canRoll: true,
         actionsOnTurnEnd: [
             () => runAction_loadReg_charList(chList_notThisTurn(true, chList_alive())),
-            () => runAction_loopGen_charList(accessCharListReg(), 2),
+            () => runAction_loopGen_charList(accessCharListReg(), 1),
             // LOOP v
-                () => runAction_money(accessCurrentTurnChar(), 1.5),
                 () => runAction_money(accessCurrentLoopChar(), -1.5),
-            () => runAction_sound("ding", 0.8, 0.7),
-            () => runAction_alert("💼 $" + (1.5 * accessCharListReg().length), {cols: ['#C6920A', '#FFF0A0', '#D4A017'], dir: 10}, false),
+            () => runAction_moneyIncome(1.5 * accessCharListReg().length),
         ],
         startJobNumReg: 0,
     },
@@ -244,8 +381,7 @@ export const ALL_JOBS = {
         weightModifier: 0.6,
         canRoll: true,
         actionsOnTurnEnd: [
-            () => runAction_sound("ding", 0.8, 1),
-            () => runAction_alert("💼 $0", {cols: ['#C6920A', '#FFF0A0', '#D4A017'], dir: 10}, false),
+            () => runAction_moneyIncome(0), // Shows animation either way
         ],
         startJobNumReg: 0,
     },

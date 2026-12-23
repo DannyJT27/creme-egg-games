@@ -5,12 +5,12 @@ import { ALL_CARDS, type EventCardRef } from "../constants/cards";
 import { type StatusEffectRef } from "../constants/status-effects";
 import { DICE, DICE_MODIFIERS, type DiceModifierRef, type DiceTypeRef } from "../constants/dice";
 import { generateCorruptedNumReg, randomNumberRange, rollRandomDiceModifiers, randomSingleElementFromWeightedList } from "./rng";
-import { CARD_HISTORY_LIMIT, DICE_DEFAULT_DURABILITY, MAX_CHARACTERS, MAX_DICE_EQUIPPED } from "../constants/game-config";
+import { CARD_HISTORY_LIMIT, DICE_DEFAULT_DURABILITY, MAX_CHARACTERS, MAX_DICE_EQUIPPED, MAX_ITEMS_HELD, TURN_SHOPS_BEFORE_FIRST_MINIGAME } from "../constants/game-config";
 import { ALL_ITEMS, type ItemTypeRef } from "../constants/items";
 import { runDynamicAction_loadReg_itemInfoForPrecond, runDynamicAction_loadReg_itemUserInfo } from "./actions";
 import { getTileDimension, getTileGlobalXPos } from "./map-utils";
 import { chList_alive } from "./action-utils/list-filters";
-import { computeEffectiveValue_diceEquippedLimit } from "./action-utils/action-value-effects";
+import { computeEffectiveValue_diceEquippedLimit, computeEffectiveValue_itemHeldLimit } from "./action-utils/action-value-effects";
 import { ALL_MINIGAMES, type MinigameRef } from "../constants/minigames";
 
 // Getters
@@ -69,12 +69,12 @@ export function fullCharListByPlacement() : GameCharacter[] {
     return [...endPlacements, ...remainingPlacements]
 }
 
-export function isCharAlive(ch: GameCharacter) : boolean {
+export function isCharAlive(ch: GameCharacter = getCurrentTurnCharObj()) : boolean {
     return ch.currentHealth > 0
 }
 
 // This only considers characters in the same dimension, returning true if no one in that dimension is ahead of him.
-export function isCharInFirst(ch: GameCharacter) : boolean {
+export function isCharInFirst(ch: GameCharacter = getCurrentTurnCharObj()) : boolean {
     const furthestXpos = Math.max(...get(characterList)
         .filter(c => getTileDimension(c.onTile) === getTileDimension(ch.onTile))
         .map(c => getTileGlobalXPos(c.onTile)))
@@ -82,19 +82,31 @@ export function isCharInFirst(ch: GameCharacter) : boolean {
 }
 
 // This only considers characters in the same dimension, returning true if no one in that dimension is behind him.
-export function isCharInLast(ch: GameCharacter) : boolean {
+export function isCharInLast(ch: GameCharacter = getCurrentTurnCharObj()) : boolean {
     const lastXpos = Math.min(...get(characterList)
         .filter(c => getTileDimension(c.onTile) === getTileDimension(ch.onTile))
         .map(c => getTileGlobalXPos(c.onTile)))
     return getTileGlobalXPos(ch.onTile) == lastXpos
 }
 
-export function charCorruptableItems(ch: GameCharacter) : number {
+export function charCorruptableItems(ch: GameCharacter = getCurrentTurnCharObj()) : number {
     return ch.items.filter(i => isItemCorruptable(i.type.ref, true)).length
 }
 
-export function charCanEquipDice(ch: GameCharacter) : boolean {
+export function charCanGetItems(ch: GameCharacter = getCurrentTurnCharObj()) : boolean {
+    return ch.items.length < computeEffectiveValue_itemHeldLimit(MAX_ITEMS_HELD, ch)
+}
+
+export function charRemainingItemSlots(ch: GameCharacter = getCurrentTurnCharObj()) : number {
+    return computeEffectiveValue_itemHeldLimit(MAX_ITEMS_HELD, ch) - ch.items.length
+}
+
+export function charCanEquipDice(ch: GameCharacter = getCurrentTurnCharObj()) : boolean {
     return ch.dice.length < computeEffectiveValue_diceEquippedLimit(MAX_DICE_EQUIPPED, ch)
+}
+
+export function charCanOpenTurnStore(ch: GameCharacter = getCurrentTurnCharObj()) : boolean {
+    return ch.player && !charHasEffect(ch, "blindness") && (totalTurnCycleMinigamesPlayed() > 0 || TURN_SHOPS_BEFORE_FIRST_MINIGAME)
 }
 
 // Turn check
@@ -141,7 +153,7 @@ export function generateNewItem(ref: ItemTypeRef, regOverrides: RegisterValues =
                 strRegs: { ...baseRegs?.strRegs, ...regOverrides.strRegs },
             }
         },
-        durability: ALL_ITEMS[ref].startDurability > 0 ? ALL_ITEMS[ref].startDurability : 1,
+        durability: regOverrides.numRegs?.startDurability ?? (ALL_ITEMS[ref].startDurability > 0 ? ALL_ITEMS[ref].startDurability : 1),
         sellValue: ALL_ITEMS[ref].cost * 0.5,
     }
 
@@ -217,6 +229,25 @@ export async function filterUsableItems(items: Item[]): Promise<Item[]> {
 export async function charHasUsableItem(char: GameCharacter): Promise<boolean> {
     // Returns true if the char has at least one Item that they can use
     return (await filterUsableItems(char.items)).length > 0
+}
+
+// Generate an exact copy of an Item for cases like Cryptid
+export function cloneItem(item: Item) : Item {
+    const t = item.type
+    return {
+        ...item,
+        type: {
+            ...t,
+            info: {...t.info},
+            regs: {
+                numRegs: {...t.regs.numRegs},
+                strRegs: {...t.regs.strRegs},
+                boolRegs: {...t.regs.boolRegs}
+            },
+        },
+        // Also clones the Dice
+        diceRef: item.diceRef ? cloneDice(item.diceRef) : undefined
+    }
 }
 
 // Dice
@@ -329,6 +360,16 @@ export function getDiceCostModifier(dice: Dice) : number {
     return dice.modifiers.reduce((prod, m) => prod * DICE_MODIFIERS[m].costModifier, 1)
 }
 
+// Generate an exact copy of a Dice for cases like Ankh
+export function cloneDice(dice: Dice) : Dice {
+    return {
+        ...dice,
+        type: {...dice.type},
+        values: [...dice.values],
+        modifiers: [...dice.modifiers],
+    }
+}
+
 // Effects
 
 // Local and Global Effect list
@@ -353,8 +394,7 @@ export function decrementTurnsOnAllEffects(effectList: StatusEffect[]): StatusEf
 
 export function cleanseAllLocalEffectsOnRespawn(effectList: StatusEffect[]): StatusEffect[] {
     // Avoids persistent ones
-    return effectList
-        .filter(e => e.type.persistThroughDeath)
+    return effectList.filter(e => e.type.persistThroughDeath)
 }
 
 export function findEffectByRef(target: GameCharacter | "global", search: string, searchByName: boolean = false) : StatusEffect | undefined {
@@ -379,10 +419,9 @@ export function getPersonalWeightedListOfCards(category: string, target: GameCha
         return [{item: "empty", w: 1}]
     }
 
-    const DEFAULT_WEIGHT = 250 // Doesn't really matter, but nicer to have reduced weights as a whole number
     return cardList.map(ref => ({
         item: ref,
-        w: DEFAULT_WEIGHT * ALL_CARDS[ref].weightModifier * cardWeightModifierFromRecency(ref, target.cardHistory)
+        w: 100 * ALL_CARDS[ref].weightModifier * cardWeightModifierFromRecency(ref, target.cardHistory)
     }))
 }
 
@@ -395,7 +434,7 @@ function cardWeightModifierFromRecency(ref: string, history: EventCard[]) : numb
 // Minigame Utils
 
 export function getSoloMinigamePlayer() : GameCharacter {
-    if(get(minigamePlayers).length > 1) console.log("getSoloMinigamePlayer was called in a minigame with more than 1 player. Returning first element as failsafe.")
+    if(get(minigamePlayers).length > 1) console.error("getSoloMinigamePlayer was called in a minigame with more than 1 player. Returning first element as failsafe.")
     return get(minigamePlayers)[0]
 }
 

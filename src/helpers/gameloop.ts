@@ -1,10 +1,10 @@
 // Primary handler of the main game queues
 
-import { PLAYER_LIST, PLAYER_TURN_CYCLES_PER_MINIGAME, TURNS_BETWEEN_SAVES } from "../constants/game-config";
-import { actionQueue, currentlyExecutingActions, characterInputOnTurn, currentCharIdTurn, rollingDiceDisplay, turnNum, turnQueue, playerTurnQueueCycleTemplate, awaitingDiceButton, globalStatusEffects, endTurnEarly, characterInItemPhase, characterList, movementsRemaining, botHasItemsToUse, showingInventory, botCloseInventoryRequest, debugModeActionQueue, debugModeNextAction, playerTurnsUntilNextMinigame, turnCycleMinigamePlayerRankings, autosavingIcon, chanceForNoHavoc } from "../store/store";
+import { FORCE_EVENT_EVERY_VALID_TURN, PLAYER_LIST, PLAYER_TURN_CYCLES_PER_MINIGAME, TURNS_BETWEEN_SAVES } from "../constants/game-config";
+import { actionQueue, currentlyExecutingActions, characterInputOnTurn, currentCharIdTurn, rollingDiceDisplay, turnNum, turnQueue, playerTurnQueueCycleTemplate, awaitingDiceButton, globalStatusEffects, endTurnEarly, characterInItemPhase, characterList, movementsRemaining, botHasItemsToUse, showingInventory, botCloseInventoryRequest, debugModeActionQueue, debugModeNextAction, playerTurnsUntilNextMinigame, turnCycleMinigamePlayerRankings, autosavingIcon } from "../store/store";
 import { MapDimension, type GameAction, type GameCharacter } from "../types/types";
 import { clearAllOverlays, waitForStoreValue, waitSeconds } from "./action-utils/action-utils";
-import { charHasEffect, charHasUsableItem, decrementTurnsOnAllEffects, filterUsableItems, fullCharListByPlacement, getCharAllEffects, getCharFromId, getCurrentTurnCharObj, isCharAlive, isCharInDimension, totalTurnCycleMinigamesPlayed } from "./char-utils";
+import { charCanOpenTurnStore, charHasEffect, charHasUsableItem, decrementTurnsOnAllEffects, filterUsableItems, fullCharListByPlacement, getCharAllEffects, getCharFromId, getCurrentTurnCharObj, isCharAlive, isCharInDimension, totalTurnCycleMinigamesPlayed } from "./char-utils";
 import { dequeue, putListAtFrontOfQueue, queue } from "./store-queue-utils";
 import { get } from "svelte/store";
 import { runAction_alert, runAction_card, runAction_choice, runAction_cleanseHavocEffects, runAction_deleteCharacterDiceOnZero, runAction_event, runAction_ifElse_condition, runAction_itemUse, runAction_killPlayer, runAction_loopGen_charList, runAction_message, runAction_messageNotificationSpecialActions, runAction_minigame, runAction_move, runAction_overlay, runAction_respawn, runAction_scrollToCharacter, runAction_shop, runAction_sound, runAction_transitionIn, runAction_transitionOut, runAction_turnCycleMinigameResultHandling, runAction_updateStoreValue, runAction_voiceRule, runAction_voiceRuleStrike, runAction_waitSeconds, runDynamicAction_loadReg_effectInfo, runDynamicAction_loadReg_itemInfoForPrecond, runDynamicAction_loadReg_itemUserInfo } from "./actions";
@@ -13,6 +13,7 @@ import { addMusic, removeMusic } from "./music";
 import { accessChoiceRegisterIndex, accessMinigamePlayerRankings } from "./action-utils/action-register-access";
 import { charRankingsFromMinigameResults, minigamePoolGenFromHistory } from "./minigame-utils";
 import { saveGame } from "./autosave";
+import { computeEffectiveValue_shopTurnStartConfig } from "./action-utils/action-value-effects";
 
 export async function runQueuedActions() {
     if(get(actionQueue).length == 0) return
@@ -136,7 +137,7 @@ export async function runGameLoop(runFromLoadingSave: boolean) {
             ) {
                 queue(actionQueue, [
                     () => runAction_cleanseHavocEffects(),
-                    () => runAction_card("havoc", true, true, [], hitChance(get(chanceForNoHavoc)) ? "no_havoc" : undefined /* <- random havoc*/),
+                    () => runAction_card("havoc"),
                 ])
             }
 
@@ -149,7 +150,7 @@ export async function runGameLoop(runFromLoadingSave: boolean) {
             // Chance for event happening goes up as game goes on, capping at 30%
             // This is checked by seeing if the char is on their spawn tile, which isn't perfect but it works 99% of the time.
             if(
-                (hitChance(Math.min(0.05 + (get(turnNum) / 200), 0.30)) || charHasEffect("global", "havoc_whole_house_mad")) && 
+                (hitChance(Math.min(0.05 + (get(turnNum) / 200), 0.30)) || charHasEffect("global", "havoc_whole_house_mad") || FORCE_EVENT_EVERY_VALID_TURN) && 
                 currentChar.onTile !== currentChar.spawnTile && 
                 isCharAlive(currentChar) && 
                 isCharInDimension(currentChar, MapDimension.overworld)) 
@@ -158,11 +159,13 @@ export async function runGameLoop(runFromLoadingSave: boolean) {
             }
 
             // If past the first Turn Cycle Minigame, open the player's shop
-            if(currentChar.player && totalTurnCycleMinigamesPlayed() > 0)
+            // Due to events having some shop-altering outcomes, this needs to happen after effects and events
+            if(charCanOpenTurnStore(currentChar))
                 queue(actionQueue, [
-                    () => runAction_sound("bell", 0.7, randomNumberRange(1, 1.1)),
-                    () => runAction_shop({
+                    () => runAction_sound("bell", 0.3, randomNumberRange(0.9, 1.2)),
+                    () => runAction_shop(computeEffectiveValue_shopTurnStartConfig({
                         whitelistRarities: ["common", "uncommon", "rare", "epic", "legendary"],
+                        whitelistItems: [],
                         diceFrequency: 0.2,
                         corruptFrequency: 0.02, 
                         priceMult: 1,
@@ -170,7 +173,7 @@ export async function runGameLoop(runFromLoadingSave: boolean) {
                         totalItems: 4,
                         streamlineFactor: 1,
                         rerollCost: 10,
-                    }),
+                    }, currentChar)),
                 ])
 
             await runQueuedActions()

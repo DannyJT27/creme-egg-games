@@ -2,8 +2,8 @@ import { accessBotCharReg, accessCharListReg, accessChoiceRegisterIndex, accessC
 import { generateDiceItemFrame } from "../helpers/action-utils/action-utils"
 import { computeEffectiveValue_chance } from "../helpers/action-utils/action-value-effects"
 import { chList_notThisTurn, chList_players, tlList_dance, tlList_inDimension, tlList_notTile, tlList_unlocked, tlList_withinDist } from "../helpers/action-utils/list-filters"
-import { runAction_card, runAction_choice, runAction_overlay, runAction_damage, runAction_editCharacterItemList, runAction_effect, runAction_ifElse_chance, runAction_ifElse_condition, runAction_loadActionsToRunInstantly, runAction_loadReg_movementsRemainingUpdate, runAction_loadReg_newDice, runAction_loadReg_newItem, runAction_loadReg_rollRangeRng, runAction_loopGen_number, runAction_message, runAction_minigame, runAction_money, runAction_sound, runAction_tileRegValueUpdate, runAction_updateSpawn, runAction_waitSeconds, runAction_teleport, runAction_job, runAction_shop, runAction_heal, runAction_loopGen_tileList, runAction_loadReg_tileList, runAction_varianceFactor, runAction_randomItemUse_ACYCLIC, runAction_cleanseEffect, runAction_editCharacterDiceList, runAction_tileTypeUpdate, runAction_tileReactivityUpdate, runAction_killPlayer, runAction_deleteTile, runAction_loadReg_numValueReg, runAction_dimension, runAction_loadReg_charList, runAction_loopGen_charList, runAction_bot, runAction_music, runAction_loadReg_playingCardList, runAction_choicePlayingCard, runAction_cleanseCategoryEffects, runAction_updateStoreValue, runAction_awaitStoreValue, runAction_transitionIn, runAction_transitionOut, runAction_overlayRemoval, runAction_discordMessageServer, runAction_effectUpdateRegValue, runAction_maxHealth } from "../helpers/actions"
-import { charHasEffect, getDiceTypeStreamlinedWeightedList, getFullDiceName, isItemCorruptable } from "../helpers/char-utils"
+import { runAction_card, runAction_choice, runAction_overlay, runAction_damage, runAction_editCharItems, runAction_effect, runAction_ifElse_chance, runAction_ifElse_condition, runAction_loadActionsToRunInstantly, runAction_loadReg_movementsRemainingUpdate, runAction_loadReg_newDice, runAction_loadReg_newItem, runAction_loadReg_rollRangeRng, runAction_loopGen_number, runAction_message, runAction_minigame, runAction_money, runAction_sound, runAction_tileRegValueUpdate, runAction_updateSpawn, runAction_waitSeconds, runAction_teleport, runAction_job, runAction_shop, runAction_heal, runAction_loopGen_tileList, runAction_loadReg_tileList, runAction_varianceFactor, runAction_randomItemUse_ACYCLIC, runAction_cleanseEffect, runAction_editCharDice, runAction_tileTypeUpdate, runAction_tileReactivityUpdate, runAction_killPlayer, runAction_deleteTile, runAction_loadReg_numValueReg, runAction_dimension, runAction_loadReg_charList, runAction_loopGen_charList, runAction_bot, runAction_music, runAction_loadReg_playingCardList, runAction_choicePlayingCard, runAction_cleanseCategoryEffects, runAction_updateStoreValue, runAction_awaitStoreValue, runAction_transitionIn, runAction_transitionOut, runAction_overlayRemoval, runAction_discordMessageServer, runAction_effectUpdateRegValue, runAction_maxHealth } from "../helpers/actions"
+import { charCanGetItems, charHasEffect, getDiceTypeStreamlinedWeightedList, getFullDiceName, isItemCorruptable } from "../helpers/char-utils"
 import { getStartingSpawnTile, markTileAsModified } from "../helpers/map-utils"
 import { minigamePoolGenFromHistory } from "../helpers/minigame-utils"
 import { balatroJokerlessScore, computeAllHands, getBestHand, nameOfHand } from "../helpers/play-card-utils"
@@ -145,14 +145,16 @@ export const TILE_TYPES = {
         baseRegs: {},
         actionsOnLand: [],
         actionsOnPassing: [
-            () => runAction_ifElse_chance(accessCurrentTurnChar(), 0.99, 0, 3),
-            // FALSE v
-                () => runAction_loadReg_newItem(
-                    randomSingleItemRefFromWeightedPool(getStreamlinedFullItemPoolWithRarityWeightings().filter(i => isItemCorruptable(i.item))), 
-                    {}, true
-                ),
-                () => runAction_editCharacterItemList(accessCurrentTurnChar(), accessItemReg()),
-                () => runAction_message("You found a " + accessItemReg().type.info.name + " lying on the floor. Something's off with it...", undefined, accessItemReg()),
+            () => runAction_ifElse_condition(charCanGetItems(accessCurrentTurnChar()), 4, 3),
+            // TRUE 
+                () => runAction_ifElse_chance(accessCurrentTurnChar(), 0.99, 0, 3),
+                // FALSE v
+                    () => runAction_loadReg_newItem(
+                        randomSingleItemRefFromWeightedPool(getStreamlinedFullItemPoolWithRarityWeightings().filter(i => isItemCorruptable(i.item))), 
+                        {}, true
+                    ),
+                    () => runAction_editCharItems(accessCurrentTurnChar(), accessItemReg(), false, true), // uses custom message
+                    () => runAction_message("You found a " + accessItemReg().type.info.name + " lying on the floor. Something's off with it...", undefined, accessItemReg()),
         ],
     },
 
@@ -369,9 +371,16 @@ export const TILE_TYPES = {
             description: "?MOVE[(On Pass)] Provides a repeating ?CHANCE[55% Chance] to get cheap, random Items, with the cost rising after each offering.\nCurrent Price: ?MONEY[$$nreg_price]."
         },
         actionsOnPassing: [
-            () => runAction_ifElse_condition(accessCurrentTurnChar().money < accessTileNumVals().price, 1, 25), // Check if character can't afford.
+            () => runAction_ifElse_condition(
+                accessCurrentTurnChar().money < accessTileNumVals().price ||  // Check if character can't afford.
+                !charCanGetItems(accessCurrentTurnChar()), // Check if character can pick up Items
+            1, 25), 
             // TRUE v
-                () => runAction_message("You do not have enough ?MONEY[Money] to offer to the ?CSHRINE[Shrine]."),
+                () => runAction_message(
+                    charCanGetItems(accessCurrentTurnChar())
+                    ? "You do not have enough ?MONEY[Money] to offer to the ?CSHRINE[Shrine]."
+                    : "Your Inventory is full."
+                ),
             // FALSE v
                 () => runAction_choice("Offer to the ?CSHRINE[Shrine of Chance]?", [
                     // YES
@@ -396,7 +405,7 @@ export const TILE_TYPES = {
                             () => runAction_loadReg_newItem(randomSingleItemRefFromWeightedPool( // Only rare or higher
                                 getStreamlinedFullItemPoolWithRarityWeightings().filter(i => ["rare", "epic", "legendary"].includes(ALL_ITEMS[i.item as ItemTypeRef].rarity))
                             )),
-                            () => runAction_editCharacterItemList(accessCurrentTurnChar(), accessItemReg()),
+                            () => runAction_editCharItems(accessCurrentTurnChar(), accessItemReg(), false, true),
                             () => runAction_message("?HEAL[You offer to the shrine and are greatly rewarded!]", undefined, accessItemReg()),
                         // FALSE v
                             () => runAction_sound("cshrine", 1, 0.9),
@@ -405,13 +414,13 @@ export const TILE_TYPES = {
                         // TRUE v
                             () => runAction_sound("plague", 0.2, 0.5),
                             () => runAction_message("Your ?CSHRINE[Chance Doll] withered away...", undefined, accessCurrentTurnChar().items.filter(i => i.type.ref == "chance_doll")[0]),
-                            () => runAction_editCharacterItemList(accessCurrentTurnChar(), accessCurrentTurnChar().items.filter(i => i.type.ref == "chance_doll")[0], true),
+                            () => runAction_editCharItems(accessCurrentTurnChar(), accessCurrentTurnChar().items.filter(i => i.type.ref == "chance_doll")[0], true),
                     // FALSE v
                         () => runAction_ifElse_chance(accessCurrentTurnChar(), 0.55, 4, 2), // Check chance hits.
                         // TRUE v
                             () => runAction_sound("cshrine", 1, 1),
                             () => runAction_loadReg_newItem(randomSingleItemRefFromWeightedPool(getStreamlinedFullItemPoolWithRarityWeightings())),
-                            () => runAction_editCharacterItemList(accessCurrentTurnChar(), accessItemReg()),
+                            () => runAction_editCharItems(accessCurrentTurnChar(), accessItemReg(), false, true),
                             () => runAction_message("You offer to the shrine and are rewarded!", undefined, accessItemReg()),
                         // FALSE v
                             () => runAction_sound("cshrine", 1, 0.9),
@@ -557,8 +566,7 @@ export const TILE_TYPES = {
             () => runAction_effect(accessCurrentTurnChar(), "tile_reroll_dance", {}, {}, 1, false), // Indicate Dance Floor
             () => runAction_sound("pack_open", 0.6, 1.5),
             () => runAction_loadReg_newItem(randomSingleItemRefFromWeightedPool(getStreamlinedFullItemPoolWithRarityWeightings(false, false, ["common", "uncommon", "epic", "legendary"]))),
-            () => runAction_editCharacterItemList(accessCurrentTurnChar(), accessItemReg()),
-            () => runAction_message("You have gained a " + accessItemReg().type.info.name + ".", undefined, accessItemReg()),
+            () => runAction_editCharItems(accessCurrentTurnChar(), accessItemReg()),
         ], 
         baseRegs: {},
     },
@@ -652,8 +660,7 @@ export const TILE_TYPES = {
             () => runAction_effect(accessCurrentTurnChar(), "tile_reroll_dance", {}, {}, 1, false), // Indicate Dance Floor
             () => runAction_sound("pack_open", 0.6, 1.5),
             () => runAction_loadReg_newItem(randomSingleItemRefFromWeightedPool(getStreamlinedFullItemPoolWithRarityWeightings(false, false, ["common", "uncommon", "rare", "legendary"]))),
-            () => runAction_editCharacterItemList(accessCurrentTurnChar(), accessItemReg()),
-            () => runAction_message("You have gained a " + accessItemReg().type.info.name + ".", undefined, accessItemReg()),
+            () => runAction_editCharItems(accessCurrentTurnChar(), accessItemReg()),
         ], 
         baseRegs: {},
     },
@@ -764,7 +771,7 @@ export const TILE_TYPES = {
         actionsOnLand: [         
             () => runAction_effect(accessCurrentTurnChar(), "tile_reroll_dance", {}, {}, 1, false), // Indicate Dance Floor
             () => runAction_loadReg_newDice(randomSingleElementFromWeightedList(getDiceTypeStreamlinedWeightedList()), "random", 4),
-            () => runAction_editCharacterDiceList(accessCurrentTurnChar(), accessDiceReg()),
+            () => runAction_editCharDice(accessCurrentTurnChar(), accessDiceReg()),
         ], 
         baseRegs: {},
     },
@@ -1100,8 +1107,7 @@ export const TILE_TYPES = {
         actionsOnPassing: [
             () => runAction_sound("pack_open", 0.6, 1.5),
             () => runAction_loadReg_newItem(randomSingleItemRefFromWeightedPool(getStreamlinedFullItemPoolWithRarityWeightings()), {}, hitChance(computeEffectiveValue_chance(0.02, accessCurrentTurnChar()))),
-            () => runAction_editCharacterItemList(accessCurrentTurnChar(), accessItemReg()),
-            () => runAction_message("You have gained a " + accessItemReg().type.info.name + ".", undefined, accessItemReg()),
+            () => runAction_editCharItems(accessCurrentTurnChar(), accessItemReg()),
         ],
         baseRegs: {},
         imageUrl: 'item_box',
@@ -1659,12 +1665,12 @@ export const TILE_TYPES = {
         baseRegs: {},
         actionsOnLand: [],
         actionsOnPassing: [
-            () => runAction_ifElse_condition(accessCurrentTurnChar().player, 3, 0), // No sand for bots because they can't consistently remove it
+            () => runAction_ifElse_condition(accessCurrentTurnChar().player && charCanGetItems(accessCurrentTurnChar()), 3, 0), // No sand for bots because they can't consistently remove it
             // TRUE v
                 () => runAction_ifElse_chance(accessCurrentTurnChar(), 0.95, 0, 2), // Avoids Murphy's Law creating a LOT of sand
                 // FALSE v
                     () => runAction_loadReg_newItem("sand"),
-                    () => runAction_editCharacterItemList(accessCurrentTurnChar(), accessItemReg(), false, true),
+                    () => runAction_editCharItems(accessCurrentTurnChar(), accessItemReg(), false, true),
         ]
     },
 
@@ -1672,8 +1678,8 @@ export const TILE_TYPES = {
         ref: "shop_basic",
         colour: { cols: ['#c0935c', '#c0b15c', '#a57530', '#c0935c'], dir: 60},
         info: {
-            name: "?RARE[Shop] Tile",
-            description: "?MOVE[(On Pass)] Enter a normal ?RARE[Item Shop], with a ?CHANCE[25% Chance] for a ?MONEY[20%-off Sale]."
+            name: "?SHOP[Shop] Tile",
+            description: "?MOVE[(On Pass)] Enter a normal ?SHOP[Item Shop], with a ?CHANCE[25% Chance] for a ?MONEY[20%-off Sale]."
         },
         actionsOnLand: [],
         actionsOnPassing: [
@@ -1686,6 +1692,7 @@ export const TILE_TYPES = {
                     () => runAction_shop({
                         // Default shop settings with sale
                         whitelistRarities: ["common", "uncommon", "rare", "epic", "legendary"],
+                        whitelistItems: [],
                         diceFrequency: 0.25,
                         corruptFrequency: 0.02, 
                         priceMult: 0.8,
@@ -1699,6 +1706,7 @@ export const TILE_TYPES = {
                     () => runAction_shop({
                         // Default shop settings
                         whitelistRarities: ["common", "uncommon", "rare", "epic", "legendary"],
+                        whitelistItems: [],
                         diceFrequency: 0.25,
                         corruptFrequency: 0.02, 
                         priceMult: 1,
@@ -1716,8 +1724,8 @@ export const TILE_TYPES = {
         ref: "shop_corrupt",
         colour: {cols: ['#000000', '#9d5dd8', '#ffffff', '#ff1414', '#d6d85d', '#ffffff', '#14f7ff', '#9d5dd8', '#000000'], dir: -66},
         info: {
-            name: "?CORRUPT[Glitched] ?RARE[Shop] Tile",
-            description: "?MOVE[(On Pass)] Enter an ?RARE[Item Shop] that contains only ?CORRUPT[Corrupted] Items.",
+            name: "?CORRUPT[Glitched] ?SHOP[Shop] Tile",
+            description: "?MOVE[(On Pass)] Enter an ?SHOP[Item Shop] that contains only ?CORRUPT[Corrupted] Items.",
         },
         actionsOnLand: [],
         actionsOnPassing: [
@@ -1726,6 +1734,7 @@ export const TILE_TYPES = {
                 () => runAction_sound("bell", 0.7, 1),
                 () => runAction_shop({
                     whitelistRarities: ["common", "uncommon", "rare", "epic", "legendary"],
+                    whitelistItems: [],
                     diceFrequency: 0,
                     corruptFrequency: 1, 
                     priceMult: 0.95,
@@ -1743,8 +1752,8 @@ export const TILE_TYPES = {
         ref: "shop_corrupt",
         colour: {cols: ['#000000', '#ffffff', '#ffffff', '#ffffff', '#000000'], dir: 80},
         info: {
-            name: "Dice ?RARE[Shop] Tile",
-            description: "?MOVE[(On Pass)] Enter an ?RARE[Item Shop] that contains only Dice.",
+            name: "Dice ?SHOP[Shop] Tile",
+            description: "?MOVE[(On Pass)] Enter an ?SHOP[Item Shop] that contains only Dice.",
         },
         actionsOnLand: [],
         actionsOnPassing: [
@@ -1753,6 +1762,7 @@ export const TILE_TYPES = {
                 () => runAction_sound("bell", 0.7, 1),
                 () => runAction_shop({
                     whitelistRarities: ["common", "uncommon", "rare", "epic", "legendary"],
+                    whitelistItems: [],
                     diceFrequency: 1,
                     corruptFrequency: 0, 
                     priceMult: 1,
@@ -1770,8 +1780,8 @@ export const TILE_TYPES = {
         ref: "shop_divine",
         colour: {cols: ['#ba8ec3', '#bc8dc9', '#a976c5'], dir: -10},
         info: {
-            name: "?END[Divine] ?RARE[Shop] Tile",
-            description: "?MOVE[(On Pass)] Enter an ?RARE[Item Shop] that has a higher chance for ?LEGENDARY[Rarer Items], ?MONEY[30% cheaper prices], and ?MONEY[$10] Rerolls.",
+            name: "?END[Divine] ?SHOP[Shop] Tile",
+            description: "?MOVE[(On Pass)] Enter an ?SHOP[Item Shop] that has a higher chance for ?LEGENDARY[Rarer Items], ?MONEY[30% cheaper prices], and ?MONEY[$10] Rerolls.",
         },
         actionsOnLand: [],
         actionsOnPassing: [
@@ -1780,6 +1790,7 @@ export const TILE_TYPES = {
                 () => runAction_sound("bell", 0.7, 1),
                 () => runAction_shop({
                     whitelistRarities: ["common", "uncommon", "rare", "epic", "legendary"],
+                    whitelistItems: [],
                     diceFrequency: 0.05,
                     corruptFrequency: 0.05,
                     priceMult: 0.7,
@@ -1797,8 +1808,8 @@ export const TILE_TYPES = {
         ref: "shop_highEnd",
         colour: {cols: ['#C6920A', '#FFF0A0', '#D4A017'], dir: 10},
         info: {
-            name: "?GOLDEN[High-End] ?RARE[Shop] Tile",
-            description: "?MOVE[(On Pass)] Enter an ?RARE[Item Shop] that only sells ?RARE[Rare], ?EPIC[Epic], and ?LEGENDARY[Legendary] Items, but with ?MONEY[50% higher prices].",
+            name: "?GOLDEN[High-End] ?SHOP[Shop] Tile",
+            description: "?MOVE[(On Pass)] Enter an ?SHOP[Item Shop] that only sells ?RARE[Rare], ?EPIC[Epic], and ?LEGENDARY[Legendary] Items, but with ?MONEY[50% higher prices].",
         },
         actionsOnLand: [],
         actionsOnPassing: [
@@ -1807,6 +1818,7 @@ export const TILE_TYPES = {
                 () => runAction_sound("bell", 0.7, 1),
                 () => runAction_shop({
                     whitelistRarities: ["rare", "epic", "legendary"],
+                    whitelistItems: [],
                     diceFrequency: 0,
                     corruptFrequency: 0.01,
                     priceMult: 1.5,
@@ -1824,8 +1836,8 @@ export const TILE_TYPES = {
         ref: "shop_pawn",
         colour: {cols: ['#9d7937', '#899d37', '#63a460', '#b9b473'], dir: 95},
         info: {
-            name: "?MONEY[Pawn] ?RARE[Shop] Tile",
-            description: "?MOVE[(On Pass)] Enter an ?RARE[Item Shop] that offers 80% more ?MONEY[Money] for buying Items from you.",
+            name: "?MONEY[Pawn] ?SHOP[Shop] Tile",
+            description: "?MOVE[(On Pass)] Enter an ?SHOP[Item Shop] that offers 80% more ?MONEY[Money] for buying Items from you.",
         },
         actionsOnLand: [],
         actionsOnPassing: [
@@ -1834,6 +1846,7 @@ export const TILE_TYPES = {
                 () => runAction_sound("bell", 0.7, 1),
                 () => runAction_shop({
                     whitelistRarities: ["common", "uncommon", "rare"],
+                    whitelistItems: [],
                     diceFrequency: 0.1,
                     corruptFrequency: 0.1, 
                     priceMult: 1.25,
@@ -1933,7 +1946,7 @@ export const TILE_TYPES = {
             // TRUE v
                 () => runAction_bot("something", accessCurrentTurnChar().overworldReturnTile ?? accessCurrentTurnChar().spawnTile),
                 () => runAction_loadReg_newDice("void_orb", ["eternal", "contract"], 1),
-                () => runAction_editCharacterDiceList(accessBotCharReg(), accessDiceReg(), false, false, true),
+                () => runAction_editCharDice(accessBotCharReg(), accessDiceReg(), false, false, true),
                 () => runAction_effect(accessBotCharReg(), "bot_perishable", {}, {}, 20, false, true),
                 () => runAction_effect(accessBotCharReg(), "t_silence", {
                     name: "?LATIN[aetherius]",
@@ -2000,7 +2013,7 @@ export const TILE_TYPES = {
         },
         actionsOnPassing: [
             () => runAction_loadReg_newItem("heart_fragment"),
-            () => runAction_editCharacterItemList(accessCurrentTurnChar(), accessItemReg()),
+            () => runAction_editCharItems(accessCurrentTurnChar(), accessItemReg(), false, true, true), // Gives even if inv is full
             () => runAction_sound("glass", 0.7, randomNumberRange(1.3, 1.6)),
         ],
         actionsOnLand: [],
@@ -2166,10 +2179,10 @@ export const TILE_TYPES = {
                 () => runAction_ifElse_condition(accessNumValueReg() >= accessCurrentTurnChar().items.length, 2, 2), // Decide whether to destroy dice
                 // TRUE v
                     () => runAction_message("A Dice was ?FIRE[destroyed].", undefined, generateDiceItemFrame(accessCurrentTurnChar().dice[accessNumValueReg() - accessCurrentTurnChar().items.length + 1])),
-                    () => runAction_editCharacterDiceList(accessCurrentTurnChar(), accessCurrentTurnChar().dice[accessNumValueReg() - accessCurrentTurnChar().items.length + 1], true, true, true),
+                    () => runAction_editCharDice(accessCurrentTurnChar(), accessCurrentTurnChar().dice[accessNumValueReg() - accessCurrentTurnChar().items.length + 1], true, true, true),
                 // FALSE v
                     () => runAction_message("An ?RARE[Item] was ?FIRE[destroyed].", undefined, accessCurrentTurnChar().items[accessNumValueReg()]),
-                    () => runAction_editCharacterItemList(accessCurrentTurnChar(), accessCurrentTurnChar().items[accessNumValueReg()], true, true),
+                    () => runAction_editCharItems(accessCurrentTurnChar(), accessCurrentTurnChar().items[accessNumValueReg()], true, true),
             // FALSE v
                 () => runAction_message("You've got ?DEEPRED[nothing left]."),
                 () => runAction_sound('lightning', randomNumberRange(0.8, 1), randomNumberRange(0.6, 0.8)),
@@ -2195,10 +2208,10 @@ export const TILE_TYPES = {
                 () => runAction_ifElse_condition(accessNumValueReg() >= accessCurrentTurnChar().items.length, 2, 2), // Decide whether to destroy dice
                 // TRUE v
                     () => runAction_message("A Dice was ?FIRE[destroyed].", undefined, generateDiceItemFrame(accessCurrentTurnChar().dice[accessNumValueReg() - accessCurrentTurnChar().items.length + 1])),
-                    () => runAction_editCharacterDiceList(accessCurrentTurnChar(), accessCurrentTurnChar().dice[accessNumValueReg() - accessCurrentTurnChar().items.length + 1], true, true, true),
+                    () => runAction_editCharDice(accessCurrentTurnChar(), accessCurrentTurnChar().dice[accessNumValueReg() - accessCurrentTurnChar().items.length + 1], true, true, true),
                 // FALSE v
                     () => runAction_message("An ?RARE[Item] was ?FIRE[destroyed].", undefined, accessCurrentTurnChar().items[accessNumValueReg()]),
-                    () => runAction_editCharacterItemList(accessCurrentTurnChar(), accessCurrentTurnChar().items[accessNumValueReg()], true, true),
+                    () => runAction_editCharItems(accessCurrentTurnChar(), accessCurrentTurnChar().items[accessNumValueReg()], true, true),
             // FALSE v
                 () => runAction_message("You've got ?DEEPRED[nothing left]."),
                 () => runAction_sound('lightning', randomNumberRange(0.8, 1), randomNumberRange(0.6, 0.8)),

@@ -39,12 +39,12 @@
     // Cards with a charOverride show something other than their number, so the description spells out their real values
     function cardValuesText(card: PlayingCard): string {
         if (!card.charOverride) return ''
-        return `${card.values.length > 1 ? 'Values' : 'Value'}: ${card.values.join(' or ')}`
+        return `${card.values.join(' or ')}`
     }
 
     function onHover(card: PlayingCard) {
         playSoundEffect("balatrohit", 0.4, randomNumberRange(1.7, 1.9)),
-        showDescription({ name: getPlayingCardName(card), description: cardValuesText(card) })
+        showDescription({ name: getPlayingCardName(card, true), description: cardValuesText(card) })
     }
 
     function selectCard(card: PlayingCard) {

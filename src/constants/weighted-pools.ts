@@ -92,23 +92,28 @@ export const itemPool_ror2: WeightedItem<string>[] = [
     {item: "bungus",                w: 45},
     {item: "medkit",                w: 45},
     {item: "roll_of_pennies",       w: 45},
+    {item: "tri_tip_dagger",        w: 45},
     {item: "queens_gland",          w: 45},
     {item: "lepton_daisy",          w: 30},
+    {item: "needletick",            w: 30},
     {item: "prayer_beads",          w: 30},
     {item: "red_whip",              w: 30},
     {item: "repulsion_armor_plate", w: 30},
     {item: "rusted_key",            w: 30},
     {item: "wungus",                w: 30},
     {item: "dark_alchemy",          w: 18},
-    {item: "effigy_of_grief",       w: 12}, // Slightly rarer cuz lunar
-    {item: "eulogy_zero",           w: 12}, // ^^^
-    {item: "gesture",               w: 12}, // ^^^
-    {item: "mercurial_rachis",      w: 12}, // ^^^
+    {item: "effigy_of_grief",       w: 9}, // Rarer cuz lunar
+    {item: "egocentrism",           w: 9}, // ^^^
+    {item: "eulogy_zero",           w: 9}, // ^^^
+    {item: "gesture",               w: 9}, // ^^^
+    {item: "mercurial_rachis",      w: 9}, // ^^^
     {item: "mocha",                 w: 18},
-    {item: "purity",                w: 12}, // ^^^
+    {item: "neutronium_weight",     w: 9}, // ^^^
+    {item: "purity",                w: 9}, // ^^^
     {item: "safer_spaces",          w: 18},
-    {item: "stone_flux",            w: 12}, // ^^^
-    {item: "spinel_tonic",          w: 12}, // ^^^
+    {item: "shaped_glass",          w: 9}, // ^^^
+    {item: "stone_flux",            w: 9}, // ^^^
+    {item: "spinel_tonic",          w: 9}, // ^^^
     {item: "tougher_times",         w: 18},
     {item: "band_fire",             w: 10},
     {item: "band_ice",              w: 10},
@@ -124,6 +129,19 @@ export const itemPool_ror2: WeightedItem<string>[] = [
     {item: "pearl",                 w: 4},
     {item: "power_elixir",          w: 4},
     {item: "recycler",              w: 4},
+]
+
+export const itemPool_ror2Lunar: WeightedItem<string>[] = [
+    {item: "effigy_of_grief",       w: 1},
+    {item: "egocentrism",           w: 1},
+    {item: "eulogy_zero",           w: 1},
+    {item: "gesture",               w: 1},
+    {item: "mercurial_rachis",      w: 1},
+    {item: "neutronium_weight",     w: 1},
+    {item: "purity",                w: 1},
+    {item: "shaped_glass",          w: 1},
+    {item: "stone_flux",            w: 1},
+    {item: "spinel_tonic",          w: 1},
 ]
 
 export const itemPool_spectralCards: WeightedItem<string>[] = [
@@ -170,6 +188,17 @@ export const itemPool_terrariaPotions: WeightedItem<string>[] = [
     {item: "red_potion",            w: 3},
     {item: "wormhole_potion",       w: 5},
     {item: "teleportation_potion",  w: 2},
+]
+
+export const itemPool_voucher: WeightedItem<string>[] = [
+    {item: "antimatter",        w: 1},
+    {item: "hone",              w: 2},
+    {item: "liquidation",       w: 2},
+    {item: "money_tree",        w: 2},
+    {item: "observatory",       w: 1},
+    {item: "overstock",         w: 2},
+    {item: "palette",           w: 2},
+    {item: "reroll_glut",       w: 2},
 ]
 
 // STATUS EFFECT POOLS

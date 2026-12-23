@@ -264,6 +264,13 @@ export type BotCharsRef = keyof typeof ALL_BOT_CHARS
 // They will never appear as actual bots and hence do not require a GameCharacter structure
 export const ALL_DIALOGUE_CHARS = {
 
+    bank: {
+        refName: "bank",
+        displayName: "The Bank",
+        iconColour: "#d19c4d",
+        voicePitchModifier: -0.05, 
+    },
+
     bile_titan: {
         refName: "bile_titan",
         displayName: "Bile Titan",
@@ -346,6 +353,13 @@ export const ALL_DIALOGUE_CHARS = {
         displayName: "Mr. Dash",
         iconColour: "#61fffe",
         voicePitchModifier: 0.4,
+    },
+
+    newt: {
+        refName: "newt",
+        displayName: "Newt",
+        iconColour: "#1090c7",
+        voicePitchModifier: -0.6, 
     },
 
     nightcrawler: {

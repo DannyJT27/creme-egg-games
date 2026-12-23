@@ -3,8 +3,9 @@
 import { DICE_MODIFIERS } from "../../constants/dice"
 import { IMMORTAL_MOVEMENT_CAP, MAX_DICE_EQUIPPED } from "../../constants/game-config"
 import { tileUnitsToDist } from "../../constants/map-tile-layouts"
+import { itemPool_ror2Lunar } from "../../constants/weighted-pools"
 import { movementsRemaining } from "../../store/store"
-import { MapDimension, type Dice, type GameCharacter } from "../../types/types"
+import { MapDimension, type Dice, type GameCharacter, type ShopConfig } from "../../types/types"
 import { runAction_alert, runAction_cleanseEffect } from "../actions"
 import { getCharAllEffects, getCharFromRef, isCharInDimension, isCharsCurrentTurn } from "../char-utils"
 import { getTileGlobalXPos, tileEuclideanDistance } from "../map-utils"
@@ -259,7 +260,47 @@ export function computeEffectiveValue_heal(init: number, ch: GameCharacter) : nu
         }
     })
 
+    // Check items - multiplication
+    const itemList = ch.items
+    itemList.forEach(item => {
+        if(item.type.ref === "neutronium_weight") {
+            final *= 0.5
+        }
+    })
+
     return Math.round(final)
+}
+
+export function computeEffectiveValue_income(init: number, ch: GameCharacter) : number {
+    let final = init
+    
+    // Check effects - multiplication
+    const effectList = getCharAllEffects(ch)
+    effectList.forEach(effect => {
+        if(effect.type.ref === "t_income_increase_modifier") {
+            final *= 1 + (effect.type.regs.numRegs?.percentIncrease ?? 0)
+        }
+
+        if(effect.type.ref === "voucher_money_tree") {
+            final *= 1 + (effect.type.regs.numRegs?.increase ?? 0)
+        }
+    })
+
+    return Math.round(final * 100) / 100
+}
+
+export function computeEffectiveValue_itemHeldLimit(init: number, ch: GameCharacter) : number {
+    let final = init
+    
+    // Check effects - flat addition/subtraction
+    const effectList = getCharAllEffects(ch)
+    effectList.forEach(effect => {
+        if(effect.type.ref === "voucher_palette") {
+            final += effect.type.regs.numRegs?.increase ?? 1
+        }
+    })
+
+    return final
 }
 
 export function computeEffectiveValue_modifierOdds(init: number, ch: GameCharacter) : number {
@@ -370,12 +411,12 @@ export function computeEffectiveValue_movement(init: number, ch: GameCharacter) 
             final *= 1 + (item.type.regs.numRegs?.movementIncrease ?? 0)
         }
 
-        if(item.type.ref === "sand") {
-            final *= 1 - (item.type.regs.numRegs?.movementDecrease ?? 0)
+        if(item.type.ref === "neutronium_weight") {
+            final *= 0.5
         }
 
-        if(item.type.ref === "spinel_tonic") {
-            final *= 1 + (item.type.regs.numRegs?.movementIncrease ?? 0)
+        if(item.type.ref === "sand") {
+            final *= 1 - (item.type.regs.numRegs?.movementDecrease ?? 0)
         }
 
         if(item.type.ref === "stone_flux") {
@@ -392,6 +433,11 @@ export function computeEffectiveValue_movement(init: number, ch: GameCharacter) 
             }
         }
     })
+
+    // Check job - multiplication
+    if(ch.job.ref === "discord_mod") {
+        final *= 0.9
+    }
 
     return Math.round(final * 10) / 10 // This is pre-movement mult, so okay to be decimal
 }
@@ -426,8 +472,20 @@ export function computeEffectiveValue_movementMultiplier(init: number, ch: GameC
             final += (effect.type.regs.numRegs?.increase ?? 0) * effectList.filter(e => e.type.category === "positive" && !e.type.hidden).length
         }
 
+        if(effect.type.ref === "voucher_observatory") {
+            final += (effect.type.regs.numRegs?.increase ?? 0) * ch.items.filter(i => i.type.ref === "dice_random").length
+        }
+
         if(effect.type.ref === "t_movement_multiplier_increase_flat") {
             final += effect.type.regs.numRegs?.increase ?? 0
+        }
+    })
+
+    // Check items - flat addition/subtraction
+    const itemList = ch.items
+    itemList.forEach(item => {
+        if(item.type.ref === "spinel_tonic") {
+            final += item.type.regs.numRegs?.movementIncrease ?? 0
         }
     })
 
@@ -626,6 +684,50 @@ export function computeEffectiveValue_shopRerolls(init: number, ch: GameCharacte
     effectList.forEach(effect => {
         if(effect.type.ref === "voucher_reroll") {
             final += effect.type.regs.numRegs?.increase ?? 0
+        }
+    })
+
+    return final
+}
+
+// Changes to base settings for the turn shop
+export function computeEffectiveValue_shopTurnStartConfig(init: ShopConfig, ch: GameCharacter) : ShopConfig {
+    let final = init
+    
+    // Check effects - setting adjustments
+    const effectList = getCharAllEffects(ch)
+    effectList.forEach(effect => {
+        if(effect.type.ref === "t_turn_shop_less_items") {
+            final.totalItems -= effect.type.regs.numRegs?.decrease ?? 0
+            if(final.totalItems < 1) final.totalItems = 1
+        }
+
+        if(effect.type.ref === "t_turn_shop_streamline_factor_increase") {
+            final.streamlineFactor += effect.type.regs.numRegs?.increase ?? 0
+        }
+    })
+
+    // Check job - setting adjustments
+    if(ch.job.ref === "dropshipper") {
+        final.sellMult *= 2.2
+    }
+
+    // Check effects - setting overrides
+    effectList.forEach(effect => {
+        if(effect.type.ref === "chaos_the_clown") {
+            final.rerollCost = 0
+        }
+
+        if(effect.type.ref === "pirate_token") {
+            final.priceMult = 0
+        }
+
+        if(effect.type.ref === "shop_override_corrupt") {
+            final.corruptFrequency = 1
+        }
+
+        if(effect.type.ref === "shop_override_newt") {
+            final.whitelistItems = itemPool_ror2Lunar.map(wi => wi.item)
         }
     })
 

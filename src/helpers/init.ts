@@ -12,7 +12,7 @@ import { characterList, dimensionalMapSectionList, playerTurnsUntilNextMinigame,
 import { MapDimension } from "../types/types";
 import { accessItemReg } from "./action-utils/action-register-access";
 import { tlList_inDimension } from "./action-utils/list-filters";
-import { runAction_editCharacterItemList, runAction_loadReg_newItem, runAction_trap } from "./actions";
+import { runAction_editCharItems, runAction_loadReg_newItem, runAction_trap } from "./actions";
 import { registerConsoleCommands } from "./console";
 import { initMusic } from "./music";
 import { generateDefaultPlayingCardDeck } from "./play-card-utils";
@@ -64,7 +64,7 @@ export function initGame() {
     // STARTER BAGS
     generateCharList.forEach(p => {
         runAction_loadReg_newItem("starter_bag")
-        runAction_editCharacterItemList(p, accessItemReg(), false, true)
+        runAction_editCharItems(p, accessItemReg(), false, true)
     })
 
     // PLAYING CARDS

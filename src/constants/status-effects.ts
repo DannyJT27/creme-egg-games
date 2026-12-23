@@ -1,6 +1,7 @@
 import { accessCurrentLoopChar, accessCurrentLoopTile, accessCurrentTurnChar, accessEffectOwnerChar, accessEffectReg, accessEffNumVals, accessEffStrVals, accessFullCharList, accessItemReg, accessMovementsRemainingReg, accessNumValueReg, accessRngRangeRegisterVal } from "../helpers/action-utils/action-register-access"
+import { computeEffectiveValue_income } from "../helpers/action-utils/action-value-effects"
 import { chList_alive, chList_notThisTurn, chList_onTile, chList_withinDist, chListTemplate_aliveNearToChar, chListTemplate_aliveOnCharsTile, tlList_dance, tlList_inDimension } from "../helpers/action-utils/list-filters"
-import { runAction_card, runAction_cleanseEffect, runAction_overlay, runAction_damage, runAction_effect_ACYCLIC, runAction_endTurn, runAction_heal, runAction_ifElse_chance, runAction_ifElse_condition, runAction_loadReg_rollRangeRng, runAction_loopGen_charList, runAction_maxHealth, runAction_message, runAction_randomItemUse_ACYCLIC, runAction_sound, runAction_teleport, runAction_waitSeconds, runAction_loadReg_movementsRemainingUpdate, runAction_itemEditRegs, runAction_printToConsole, runAction_killPlayer, runAction_loopGen_number, runAction_loadReg_newItem_ACYCLIC, runAction_editCharacterItemList, runAction_loopGen_tileList, runAction_tileTypeUpdate, runAction_tileReactivityUpdate, runAction_loadActionsToRunInstantly, runAction_music, runAction_dialogueLine, runAction_dialogueClose, runAction_itemDrop, runAction_loadReg_numValueReg, runAction_effectFromWeightedPoolItem_ACYCLIC, runAction_money, runAction_alert } from "../helpers/actions"
+import { runAction_card, runAction_cleanseEffect, runAction_overlay, runAction_damage, runAction_effect_ACYCLIC, runAction_endTurn, runAction_heal, runAction_ifElse_chance, runAction_ifElse_condition, runAction_loadReg_rollRangeRng, runAction_loopGen_charList, runAction_maxHealth, runAction_message, runAction_randomItemUse_ACYCLIC, runAction_sound, runAction_teleport, runAction_waitSeconds, runAction_loadReg_movementsRemainingUpdate, runAction_itemEditRegs, runAction_printToConsole, runAction_killPlayer, runAction_loopGen_number, runAction_loadReg_newItem_ACYCLIC, runAction_editCharItems, runAction_loopGen_tileList, runAction_tileTypeUpdate, runAction_tileReactivityUpdate, runAction_loadActionsToRunInstantly, runAction_music, runAction_dialogueLine, runAction_dialogueClose, runAction_itemDrop, runAction_loadReg_numValueReg, runAction_effectFromWeightedPoolItem_ACYCLIC, runAction_money, runAction_alert } from "../helpers/actions"
 import { charHasEffect_ACYCLIC, getCharFromRef, isCharAlive, isCharInDimension } from "../helpers/char-utils"
 import { getTileDimension, getTileGlobalXPos } from "../helpers/map-utils"
 import { randomNumberRange, randomSingleItemRefFromWeightedPool_ACYCLIC, randomWholeNumberRange, randomSingleElementFromWeightedList } from "../helpers/rng"
@@ -12,6 +13,8 @@ import { effectPool_negative, getFullItemPoolWithBalancedWeightings, getStreamli
 // Definition of all Status Effects available. 
 // Effects starting with t_ are Templates, which have re-usable behaviours that can be customised through reg values
 // Effects starting with i_ are Item Passives, which are used for extra passive behaviour for certain Items
+// Effects starting with b_ are specific to Bots, usually controlling their unique behaviours
+// Effects starting with j_ are for Jobs, giving them more flexibility in their gimmicks
 export const STATUS_EFFECT_TYPES = {
 
     no_effect: {
@@ -65,6 +68,18 @@ export const STATUS_EFFECT_TYPES = {
             () => runAction_randomItemUse_ACYCLIC(accessCurrentTurnChar(), true, getFullItemPoolWithBalancedWeightings(true, true)),
             () => runAction_waitSeconds(0.5),
         ]
+    },
+
+    chaos_the_clown: {
+        ref: "chaos_the_clown", category: "positive", info: {name: "?UNCOMMON[Chaos the Clown]",
+        description: "Rerolls in ?SHOP[Turn Shops] are ?MONEY[free]."},
+        colourOverride: "#ffffff",
+        uncurable: true,
+        unique: true,
+        uniqueStacking: true,
+        persistThroughDeath: true,
+        regs: {},
+        // No actions - handled in computeEffectiveValue_shopTurnStartConfig
     },
 
     dangersense: {
@@ -191,6 +206,36 @@ export const STATUS_EFFECT_TYPES = {
         regs: {},
         // No actions - presence is used by computeEffectiveBoolean_damageBlock
     },
+
+    j_charity_runner: {
+        ref: "j_charity_runner", category: "positive", info: {name: "Charity Runner",
+        description: "Gain ?MONEY[$0.20] on each movement.",
+        quip: "Affected by ?GOLDEN[Income Bonuses]."},
+        imgOverride: "dollar",
+        hidden: true,
+        uncurable: true,
+        unique: true,
+        persistThroughDeath: true,
+        regs: {},
+        actionsOnMovement: [
+            () => runAction_money(accessCurrentTurnChar(), computeEffectiveValue_income(0.2, accessCurrentTurnChar()))
+        ]
+    },
+
+    j_item_tester: {
+        ref: "j_charity_runner", category: "positive", info: {name: "Item Tester",
+        description: "?MONEY[$7.50] whenever you use an ?RARE[Item].",
+        quip: "Affected by ?GOLDEN[Income Bonuses]."},
+        imgOverride: "dollar",
+        hidden: true,
+        uncurable: true,
+        unique: true,
+        persistThroughDeath: true,
+        regs: {},
+        actionsOnItemUse: [
+            () => runAction_money(accessCurrentTurnChar(), computeEffectiveValue_income(7.5, accessCurrentTurnChar()))
+        ]
+    },
     
     juggernaut: {
         ref: "juggernaut", category: "positive", info: {name: "?METAL[Unstoppable]",
@@ -228,6 +273,18 @@ export const STATUS_EFFECT_TYPES = {
         uniqueStacking: true,
         regs: {},
         // No actions - presence is used by runAction_damage
+    },
+
+    pirate_token: {
+        ref: "pirate_token", category: "positive", info: {name: "?GOLDEN[Pirate Token]",
+        description: "Everything in your ?SHOP[Turn Shops] is ?MONEY[free]."},
+        colourOverride: "#edce91",
+        uncurable: true,
+        unique: true,
+        uniqueStacking: true,
+        persistThroughDeath: true,
+        regs: {},
+        // No actions - handled in computeEffectiveValue_shopTurnStartConfig
     },
 
     reborn: {
@@ -410,6 +467,16 @@ export const STATUS_EFFECT_TYPES = {
         // No actions - handled in computeEffectiveValue_heal
     },
 
+    t_income_increase_modifier: {
+        ref: "t_income_increase_modifier", category: "positive", info: {name: "Income Bonus",
+        description: "?MONEY[+$nreg_percentIncrease% Income] from your ?JOB[Job]."},
+        imgOverride: "dollar",
+        regs: {
+            numRegs: {percentIncrease: 1},
+        },
+        // No actions - handled in computeEffectiveValue_income
+    },
+
     t_item_streamlinedrandom_on_turn_start: {
         ref: "t_item_streamlinedrandom_on_turn_start", category: "positive", info: {name: "Items on Turn Start",
         description: "Gain $nreg_items random Items at the ?TURN[start of your turn]."},
@@ -421,7 +488,7 @@ export const STATUS_EFFECT_TYPES = {
             () => runAction_loopGen_number(accessEffNumVals().items ?? 1, 2),
             // LOOP v
                 () => runAction_loadReg_newItem_ACYCLIC(randomSingleItemRefFromWeightedPool_ACYCLIC(getStreamlinedFullItemPoolWithRarityWeightings())),
-                () => runAction_editCharacterItemList(accessCurrentTurnChar(), accessItemReg(), false, true),
+                () => runAction_editCharItems(accessCurrentTurnChar(), accessItemReg(), false, true),
             () => runAction_message("You have received some new Items."),
         ],
     },
@@ -496,6 +563,19 @@ export const STATUS_EFFECT_TYPES = {
         // No actions - handled in computeEffectiveValue_movementMultiplier
     },
 
+    t_turn_shop_streamline_factor_increase: {
+        ref: "t_turn_shop_streamline_factor_increase", category: "positive", info: {name: "Rarer Items",
+        description: "Increased chances of rarer ?RARE[Items]."},
+        imgOverride: "clover",
+        hidden: true, // The number is hard to explain so better to just keep it hidden
+        uncurable: true,
+        persistThroughDeath: true,
+        regs: {
+            numRegs: {increase: 0.15},
+        },
+        // No actions - handled in computeEffectiveValue_shopTurnStartConfig
+    },
+
     voucher_antimatter: {
         ref: "voucher_antimatter", category: "positive", info: {name: "Antimatter",
         description: "+$nreg_increase Dice Equipped Limit."},
@@ -522,7 +602,7 @@ export const STATUS_EFFECT_TYPES = {
 
     voucher_liquidation: {
         ref: "voucher_liquidation", category: "positive", info: {name: "Liquidation",
-        description: "-$nreg_percentDecrease% ?RARE[Shop] ?MONEY[prices]."},
+        description: "-$nreg_percentDecrease% ?SHOP[Shop] ?MONEY[prices]."},
         imgOverride: "up_arrow",
         hidden: true,
         uncurable: true,
@@ -533,9 +613,36 @@ export const STATUS_EFFECT_TYPES = {
         // No actions - handled in computeEffectiveValue_shopPrices
     },
 
+    voucher_money_tree: {
+        ref: "voucher_money_tree", category: "positive", info: {name: "Grabber",
+        description: "+$nreg_increase% income from ?JOB[Jobs]."},
+        imgOverride: "up_arrow",
+        hidden: true,
+        uncurable: true,
+        persistThroughDeath: true, // Permanent and hidden
+        regs: {
+            numRegs: {increase: 0.25},
+        },
+        // No actions - handled in computeEffectiveValue_income
+    },
+
+    voucher_observatory: {
+        ref: "voucher_observatory", category: "positive", info: {name: "?COSMIC[Observatory]",
+        description: "?MOVEMULT[+$nreg_increase Movement Multiplier] per held, non-equipped Dice."},
+        imgOverride: "stars",
+        colourOverride: "#ab69b7",
+        // This one is better not hidden since the player should be reminded of the effect
+        uncurable: true,
+        persistThroughDeath: true, // Permanent
+        regs: {
+            numRegs: {increase: 0.2},
+        },
+        // No actions - handled in computeEffectiveValue_movementMultiplier
+    },
+
     voucher_overstock: {
         ref: "voucher_overstock", category: "positive", info: {name: "Overstock",
-        description: "+$nreg_increase ?RARE[Shop] Items."},
+        description: "+$nreg_increase ?SHOP[Shop] Items."},
         imgOverride: "up_arrow",
         hidden: true,
         uncurable: true,
@@ -546,9 +653,22 @@ export const STATUS_EFFECT_TYPES = {
         // No actions - handled in computeEffectiveValue_shopBonusItems
     },
 
+    voucher_palette: {
+        ref: "voucher_palette", category: "positive", info: {name: "Palette",
+        description: "+$nreg_increase Items Held Limit."},
+        imgOverride: "up_arrow",
+        hidden: true,
+        uncurable: true,
+        persistThroughDeath: true, // Permanent and hidden
+        regs: {
+            numRegs: {increase: 1},
+        },
+        // No actions - handled in computeEffectiveValue_itemsHeldLimit
+    },
+
     voucher_reroll: {
         ref: "voucher_reroll", category: "positive", info: {name: "Reroll Glut",
-        description: "+$nreg_increase ?RARE[Shop] Rerolls."},
+        description: "+$nreg_increase ?SHOP[Shop] Rerolls."},
         imgOverride: "up_arrow",
         hidden: true,
         uncurable: true,
@@ -745,8 +865,8 @@ export const STATUS_EFFECT_TYPES = {
             // TRUE v
                 () => runAction_sound("benthic", 0.3, 0.7),
                 () => runAction_loadReg_newItem_ACYCLIC(randomSingleItemRefFromWeightedPool_ACYCLIC(getStreamlinedFullItemPoolWithRarityWeightings())),
-                () => runAction_editCharacterItemList(accessCurrentTurnChar(), accessItemReg()),
                 () => runAction_message("?LUNAR[A gift from an older time.]", undefined, accessItemReg()),
+                () => runAction_editCharItems(accessCurrentTurnChar(), accessItemReg(), false, true),
         ],
         actionsOnTurnEnd: [
             () => runAction_ifElse_condition(accessCurrentTurnChar().items.length > 1, 3, 0), // Assumes player has gesture item
@@ -772,7 +892,7 @@ export const STATUS_EFFECT_TYPES = {
 
     i_spinel_tonic: {
         ref: "i_spinel_tonic", category: "negative", info: {name: "Spinel Tonic",
-        description: "?CHANCE[25% Chance] to gain a stack of ?GRAY[Tonic Affliction] at the ?TURN[end of your Turn]."},
+        description: "?CHANCE[30% Chance] to gain a stack of ?GRAY[Tonic Affliction] at the ?TURN[end of your Turn]."},
         colourOverride: "#3584f3",
         imgOverride: "shoe",
         hidden: true,
@@ -780,7 +900,7 @@ export const STATUS_EFFECT_TYPES = {
         persistThroughDeath: true,
         regs: {},
         actionsOnTurnEnd: [
-            () => runAction_ifElse_chance(accessCurrentTurnChar(), 0.25, 3, 0),
+            () => runAction_ifElse_chance(accessCurrentTurnChar(), 0.3, 3, 0),
             // LOOP v
                 () => runAction_sound("plague", 0.3, 0.5),
                 () => runAction_effect_ACYCLIC(accessCurrentTurnChar(), "t_movement_reduction_modifier", {
@@ -1090,6 +1210,23 @@ export const STATUS_EFFECT_TYPES = {
         ]
     },
 
+    t_money_loss_on_effect_end: {
+        ref: "t_money_on_effect_end", category: "negative", info: {name: "Upcoming Payment",
+        description: "When this effect expires, lose ?MONEY[$$nreg_money]."},
+        colourOverride: "#793427",
+        imgOverride: "dollar",
+        persistThroughDeath: true, // usually makes them unavoidable
+        uncurable: true,
+        regs: {
+            numRegs: {money: 50}
+        },
+        actionsOnLastTurnWithEffect: [
+            () => runAction_sound('money', 0.6, 0.7),
+            () => runAction_money(accessCurrentTurnChar(), 0 - (accessEffNumVals().money ?? 50)),
+            () => runAction_alert("-$$$", {cols: ['#6a500f', '#927f15', '#82651d'], dir: 10})
+        ]
+    },
+
     t_movement_cap: {
         ref: "t_movement_cap", category: "negative", info: {name: "Capped Movement",
         description: "Total ?MOVE[Turn Movement] is capped at $nreg_cap."},
@@ -1160,6 +1297,16 @@ export const STATUS_EFFECT_TYPES = {
         ]
     },
 
+    t_turn_shop_less_items: {
+        ref: "t_turn_shop_less_items", category: "negative", info: {name: "Out of stock",
+        description: "-$nreg_decrease ?RARE[Items] in your ?SHOP[Turn Shop] (min. 1)."},
+        imgOverride: "shop",
+        regs: {
+            numRegs: {decrease: 1},
+        },
+        // No actions - handled in computeEffectiveValue_shopTurnStartConfig
+    },
+
     wobbly: {
         ref: "wobbly", category: "negative", info: {name: "Wobbly",
         description: "?CHANCE[$nreg_chance% Chance] for each movement to be reversed."},
@@ -1184,7 +1331,7 @@ export const STATUS_EFFECT_TYPES = {
             () => runAction_ifElse_condition(!accessCurrentTurnChar().items.some(i => i.type.ref === "slider_phone_wick_pistol"), 2, 0),
             // TRUE v
                 () => runAction_loadReg_newItem_ACYCLIC("slider_phone_wick_pistol", {strRegs: {hirer: accessEffStrVals().hirer, target: accessEffStrVals().target}}),
-                () => runAction_editCharacterItemList(accessCurrentTurnChar(), accessItemReg(), false, true),
+                () => runAction_editCharItems(accessCurrentTurnChar(), accessItemReg(), false, true, true),
         ],
         actionsOnItemUse: [ // After each Item use, check if it lead to the target dying
             () => runAction_ifElse_condition(!isCharAlive(getCharFromRef(accessEffStrVals().target)), 10, 0),
@@ -1304,6 +1451,17 @@ export const STATUS_EFFECT_TYPES = {
                 () => runAction_overlay("lightning", "#d8f5ff", 1, 1, 100, 2000),
                 () => runAction_damage(accessCurrentTurnChar(), accessCurrentTurnChar(), 20, "$name was ?DEEPRED[struck by lightning].", undefined),
         ]
+    },
+
+    havoc_equilibrium: { // GLOBAL ONLY
+        ref: "havoc_equilibrium", category: "other", info: {name: "?YOGG[Equilibrium]",
+        description: "?SHOP[Shops] contain ?YOGG[TRUE random] Item selections."},
+        imgOverride: "equilibrium",
+        colourOverride: "#ffffff",
+        uncurable: true, // Global assumes this anyway
+        persistThroughDeath: true, // Global assumes this anyway
+        regs: {},
+        // No actions - presence is used by the shop reroll function.
     },
 
     havoc_hidden_fees: { // GLOBAL ONLY
@@ -1472,6 +1630,28 @@ export const STATUS_EFFECT_TYPES = {
         persistThroughDeath: true,
         regs: {},
         // Does nothing - presence is used by the item
+    },
+
+    shop_override_corrupt: {
+        ref: "shop_override_corrupt", category: "other", info: {name: "?CORRUPT[Shop Override]",
+        description: "Your shop contains only ?CORRUPT[Corrupted Items]."},
+        colourOverride: "#a9c0ed",
+        imgOverride: "glitch",
+        uncurable: true,
+        unique: true,
+        regs: {},
+        // No actions - handled in computeEffectiveValue_shopTurnStartConfig
+    },
+
+    shop_override_newt: {
+        ref: "shop_override_newt", category: "other", info: {name: "?LUNAR[Shop Override]",
+        description: "Your shop contains only ?LUNAR[Lunar Items]."},
+        colourOverride: "#163574",
+        imgOverride: "moon",
+        uncurable: true,
+        unique: true,
+        regs: {},
+        // No actions - handled in computeEffectiveValue_shopTurnStartConfig
     },
 
     /*sonorous_whispers: { // GLOBAL ONLY but has a 'target' character that its linked to

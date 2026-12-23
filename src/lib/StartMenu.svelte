@@ -27,8 +27,8 @@
         "\n" +
         "?CHANCE[RNG Factors] ?PINK[- All written] ?CHANCE[Chance-Based Effects] ?PINK[are fair, accurate, and aren't biased in any non-transparent manners.]" + "\n" +
         "?PINK[Any occurances that feel scripted, targetted or highly unlikely are] ?CHANCE[purely coincendental] ?VIOLET[(with the exception of unintended bugs).]" + "\n" +
-        "\n" +
-        "?BLUE[Balancing] ?MOVE[- Whilst playing, please remember that game balancing was not the primary focus...]" + "\n" +
+        //"\n" +
+        //"?BLUE[Balancing] ?MOVE[- Whilst playing, please remember that game balancing was not the primary focus...]" + "\n" +
         "\n" +
         "?LIME[Time] ?UNCOMMON[- This game will take a while. Although there is a save system, it relies on the exact same group being present.]" + "\n" +
         "?UNCOMMON[Please ensure you can stay for the entirety of the game's process for the sake of everyone playing.]" + "\n" +

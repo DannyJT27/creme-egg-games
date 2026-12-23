@@ -218,7 +218,6 @@
         if (effectsApplied) {
             playSoundEffect("movementfx", 0.6, 1.2)
             await runAction_alert("Effects applied!", {cols: ['#facf57', '#fa9d23'], dir: 90})
-            await waitSeconds(0.05)
         }
 
         const finalMultiplier = get(movementMultiplier)
@@ -231,7 +230,6 @@
                 ease: 'power2.in'
             })
         } else {
-            await waitSeconds(0.15)
             // Slide multiplier down into MovementDisplay with ease-in
             await new Promise<void>((resolve) => {
                 gsap.to(multiplierWrapperEl, {

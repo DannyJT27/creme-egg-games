@@ -4,7 +4,7 @@ import { get } from "svelte/store"
 import { characterList } from "../../store/store"
 import type { GameCharacter, MapDimension, Tile } from "../../types/types"
 import { getAllTiles, getTileDimension, getTileGlobalXPos, tileEuclideanDistance } from "../map-utils"
-import { isCharsCurrentTurn } from "../char-utils"
+import { charCanGetItems, isCharsCurrentTurn } from "../char-utils"
 import { randomShuffleList } from "../rng"
 import type { MapSectionRef } from "../../constants/map"
 
@@ -72,6 +72,13 @@ export function chList_notChar(char: GameCharacter, condCheck: boolean = true, p
 export function chList_inDimension(dimension: MapDimension, condCheck: boolean = true, prevList: GameCharacter[] = get(characterList)) : GameCharacter[] {
     return prevList.filter(ch => condCheck == // Condition below
         (getTileDimension(ch.onTile) == dimension)
+    )
+}
+
+// Remove specific character
+export function chList_hasInventorySpace(condCheck: boolean = true, prevList: GameCharacter[] = get(characterList)) : GameCharacter[] {
+    return prevList.filter(ch => condCheck == // Condition below
+        (charCanGetItems(ch))
     )
 }
 

@@ -62,7 +62,6 @@ export const globalStatusEffects = writable<StatusEffect[]>([])
 // Other Global Stats to lower effect bloating
 export const voiceRuleExtraDuration = writable<number>(0)
 export const itemPriceInflationMult = writable<number>(1)
-export const chanceForNoHavoc = writable<number>(0.4)
 
 // Game finish cutscene
 export const turnCharReachedEnding = writable<boolean>(false)
@@ -125,6 +124,7 @@ export const playingCardsToChoose = writable<PlayingCard[]>([])
 export const showingShop = writable<boolean>(false)
 export const currentShopConfig = writable<ShopConfig>({
     whitelistRarities: ["common", "uncommon", "rare", "epic", "legendary"],
+    whitelistItems: [], 
     diceFrequency: 0.2,
     corruptFrequency: 0,
     priceMult: 1,

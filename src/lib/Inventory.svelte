@@ -9,10 +9,10 @@
     import { runAction_itemDrop, runAction_itemUse, runAction_message, runDynamicAction_loadReg_itemUserInfo } from '../helpers/actions';
     import { accessCurrentTurnChar } from '../helpers/action-utils/action-register-access';
     import { generateDiceItemFrame } from '../helpers/action-utils/action-utils';
-    import { computeEffectiveValue_diceEquippedLimit, computeEffectiveValue_diceLuck } from '../helpers/action-utils/action-value-effects';
+    import { computeEffectiveValue_diceEquippedLimit, computeEffectiveValue_diceLuck, computeEffectiveValue_itemHeldLimit } from '../helpers/action-utils/action-value-effects';
     import { playSoundEffect } from '../helpers/sfx-audio';
     import { randomNumberRange } from '../helpers/rng';
-    import { MAX_DICE_EQUIPPED } from '../constants/game-config';
+    import { MAX_DICE_EQUIPPED, MAX_ITEMS_HELD } from '../constants/game-config';
 
     let el: HTMLElement
     let isClosing = false
@@ -22,6 +22,7 @@
     $: items = char.items ?? []
     $: diceList = (char.dice ?? []).map(d => ({ dice: d, item: generateDiceItemFrame(d) }))
 
+    $: itemLimit = computeEffectiveValue_itemHeldLimit(MAX_ITEMS_HELD, char)
     $: diceLimit = computeEffectiveValue_diceEquippedLimit(MAX_DICE_EQUIPPED, char)
 
     let itemUsable: boolean[] = []
@@ -93,7 +94,7 @@
                 <span class="title" class:dice={showDice}>
                     {showDice 
                         ? ('Dice (' + char.dice.length + '/' + diceLimit + ' Equipped)')  
-                        : 'Inventory'}
+                        : ('Inventory (' + char.items.length + '/' + itemLimit + ')') }
                 </span>
                 <button class="close-btn" class:dice={showDice} on:click={animateOut}>X</button>
             </div>

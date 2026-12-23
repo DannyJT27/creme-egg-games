@@ -260,6 +260,7 @@ export type Job = {
 
 export type ShopConfig = {
     whitelistRarities: ItemRarity[] // Excludes the "dice" value due to seperate functionality
+    whitelistItems: string[] // Causes cyclic issues if ItemTypeRef is used. Ignored if []
     streamlineFactor: number // Weightings w are mapped to w^(1/x) to make better rarities more common. Higher numbers = more rare items.
     diceFrequency: number // Rough % of shop items that are dice
     corruptFrequency: number // Rough % of Items that are corrupt

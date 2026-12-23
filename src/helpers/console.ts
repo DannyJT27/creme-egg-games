@@ -2,7 +2,7 @@
 
 import { get } from "svelte/store"
 import { actionQueue, awaitingDiceButton, characterInputOnTurn, characterList, choiceList, choicePrompt, currentlyExecutingActions, debugModeActionQueue, debugModeNextAction, globalStatusEffects, lastChoiceSelectionIndex, minigameTotalResults, musicVolumeModifier, runningMinigame, runTransitionOverlay, showingInventory, tileChoiceId, tileIdsToChoose } from "../store/store"
-import { runAction_card, runAction_choiceTile, runAction_damage, runAction_editCharacterItemList, runAction_ifElse_condition, runAction_job, runAction_loadReg_newDice, runAction_loadReg_newItem, runAction_message, runAction_money, runAction_printToConsole, runAction_sound, runAction_teleport } from "./actions"
+import { runAction_card, runAction_choiceTile, runAction_damage, runAction_editCharItems, runAction_event, runAction_ifElse_condition, runAction_job, runAction_loadReg_newDice, runAction_loadReg_newItem, runAction_message, runAction_money, runAction_printToConsole, runAction_sound, runAction_teleport } from "./actions"
 import { getCharAllEffects, getCharFromId, getCharFromRef, getCurrentTurnCharObj, isUniqueItemPresent } from "./char-utils"
 import { queue } from "./store-queue-utils"
 import { clearAllOverlays } from "./action-utils/action-utils"
@@ -20,6 +20,8 @@ import { accessCurrentItemOwner, accessCurrentTurnChar, accessDiceReg, accessIte
 import { ALL_CARDS, type EventCardRef } from "../constants/cards"
 import { tlList_inDimension } from "./action-utils/list-filters"
 import { DICE, type DiceTypeRef } from "../constants/dice"
+import { ALL_EVENTS, type EventRef } from "../constants/events"
+import { playSoundEffect } from "./sfx-audio"
 
 // Ensures that most commands can only be run during the 'awaiting input' period of a turn. Makes things easier.
 function allowCommandToRun() : boolean {
@@ -92,7 +94,7 @@ export function registerConsoleCommands() {
             queue(actionQueue, [
                 () => runAction_loadReg_newDice(d.ref as DiceTypeRef, "random"),
                 () => runAction_loadReg_newItem("dice_random", {}, false, accessDiceReg()),
-                () => runAction_editCharacterItemList(char, accessItemReg(), false, true),
+                () => runAction_editCharItems(char, accessItemReg(), false, true, true),
             ])
         })
         characterInputOnTurn.set(true)
@@ -105,14 +107,14 @@ export function registerConsoleCommands() {
         console.log("Creating " + itemPool.length + " Items. Present Uniques will be skipped.")
         const char = getChar(targetRef)
         // Give every item EXCEPT Lunar Items
-        itemPool.filter(i => !i.info.name.startsWith("?LUNAR[")).forEach((i) => {
+        itemPool.forEach((i) => {
             queue(actionQueue, [
                 () => runAction_ifElse_condition(isUniqueItemPresent(i.ref as ItemTypeRef), 1, 2),
                 // TRUE v
                     () => runAction_printToConsole("Unique Item '" + i.ref + "' is already present."),
                 // FALSE v
                     () => runAction_loadReg_newItem(i.ref as ItemTypeRef, {}),
-                    () => runAction_editCharacterItemList(char, accessItemReg(), false, true),
+                    () => runAction_editCharItems(char, accessItemReg(), false, true, true),
             ])
         })
         characterInputOnTurn.set(true)
@@ -126,7 +128,7 @@ export function registerConsoleCommands() {
         if(isUniqueItemPresent(item)) return "Specified item is unique and already present on the map."
         queue(actionQueue, [
             () => runAction_loadReg_newItem(item, {}),
-            () => runAction_editCharacterItemList(char, accessItemReg(), false, true),
+            () => runAction_editCharItems(char, accessItemReg(), false, true),
         ])
         characterInputOnTurn.set(true)
         return ("Item generated")
@@ -189,12 +191,8 @@ export function registerConsoleCommands() {
     }
 
     window.sound = (sfx: string, vol: number = 1, rate: number = 1) => {
-        if(!allowCommandToRun()) return "Command aborted."
-        queue(actionQueue, [
-            () => runAction_sound(sfx, vol, rate),
-        ])
-        characterInputOnTurn.set(true)
-        return ("Queuing Sound.")
+        playSoundEffect(sfx, vol, rate)
+        return ("Sound played.")
     }
 
     window.tileChoiceRNG = () => {
@@ -212,6 +210,17 @@ export function registerConsoleCommands() {
         ])
         characterInputOnTurn.set(true)
         return ("Queuing Teleport.")
+    }
+
+    window.turnEvent = (ref: string) => {
+        if(!allowCommandToRun()) return "Command aborted."
+        const event = ALL_EVENTS[ref as EventRef]
+        if(!event) return "Invalid Event Ref."
+        queue(actionQueue, [() => 
+            runAction_event(ref as EventRef)
+        ])
+        characterInputOnTurn.set(true)
+        return ("Triggered Event")
     }
 
     window.viewActionQueue = () => {
@@ -369,6 +378,7 @@ declare global {
         sound: (sfx: string, vol?: number, rate?: number) => void
         tileChoiceRNG: () => void
         tp: () => void
+        turnEvent: (ref: string) => void
         viewActionQueue: () => void
         viewCharacterList: () => void
         viewChoice: () => void
