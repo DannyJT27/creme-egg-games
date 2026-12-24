@@ -2,7 +2,7 @@
 
 import { get } from "svelte/store"
 import { actionQueue, awaitingDiceButton, characterInputOnTurn, characterList, choiceList, choicePrompt, currentlyExecutingActions, debugModeActionQueue, debugModeNextAction, globalStatusEffects, lastChoiceSelectionIndex, minigameTotalResults, musicVolumeModifier, runningMinigame, runTransitionOverlay, showingInventory, tileChoiceId, tileIdsToChoose } from "../store/store"
-import { runAction_card, runAction_choiceTile, runAction_damage, runAction_editCharItems, runAction_event, runAction_ifElse_condition, runAction_job, runAction_loadReg_newDice, runAction_loadReg_newItem, runAction_message, runAction_money, runAction_printToConsole, runAction_sound, runAction_teleport } from "./actions"
+import { runAction_card, runAction_choiceTile, runAction_damage, runAction_editCharItems, runAction_event, runAction_ifElse_condition, runAction_job, runAction_loadReg_newDice, runAction_loadReg_newItem, runAction_message, runAction_money, runAction_printToConsole, runAction_sound, runAction_teleport, runAction_tileReactivityUpdate } from "./actions"
 import { charMaxHP, getCharAllEffects, getCharFromId, getCharFromRef, getCurrentTurnCharObj, isUniqueItemPresent } from "./char-utils"
 import { queue } from "./store-queue-utils"
 import { clearAllOverlays } from "./action-utils/action-utils"
@@ -22,6 +22,7 @@ import { tlList_inDimension } from "./action-utils/list-filters"
 import { DICE, type DiceTypeRef } from "../constants/dice"
 import { ALL_EVENTS, type EventRef } from "../constants/events"
 import { playSoundEffect } from "./sfx-audio"
+import { MAP_SECTIONS, type MapSectionRef } from "../constants/map"
 
 // Ensures that most commands can only be run during the 'awaiting input' period of a turn. Makes things easier.
 function allowCommandToRun() : boolean {
@@ -185,6 +186,11 @@ export function registerConsoleCommands() {
         return `Set ${char.display.displayName}'s minigame score to ${amount}.`
     }
 
+    window.msTileCount = (ms: MapSectionRef = "field") => {
+        if(!MAP_SECTIONS[ms]) return "Invalid Map Section"
+        return getAllTiles().filter(t => t.mapSection === ms).length + " Tiles in this Map Section"
+    }
+
     window.saveGame = (fileName: string = "autosave") => {
         saveGame(fileName) // Full game save, handled in autosave.ts
         return "Successfully saved as " + fileName + ".json"
@@ -221,6 +227,12 @@ export function registerConsoleCommands() {
         ])
         characterInputOnTurn.set(true)
         return ("Triggered Event")
+    }
+
+    window.unhideAllTiles = () => {
+        getAllTiles().forEach(t => t.hidden = false)
+        runAction_tileReactivityUpdate()
+        return ("Revealed all Hidden Tiles")
     }
 
     window.viewActionQueue = () => {
@@ -375,11 +387,13 @@ declare global {
         hideOverlays: () => void
         htmlColours: () => void
         minigameScoreUpdate: (amount: number, targetRef?: string | number) => void
+        msTileCount: (ms: MapSectionRef) => void
         saveGame: (fileName: string) => void
         sound: (sfx: string, vol?: number, rate?: number) => void
         tileChoiceRNG: () => void
         tp: () => void
         turnEvent: (ref: string) => void
+        unhideAllTiles: () => void
         viewActionQueue: () => void
         viewCharacterList: () => void
         viewChoice: () => void

@@ -5,7 +5,7 @@ import { ALL_CARDS, type EventCardRef } from "../constants/cards";
 import { type StatusEffectRef } from "../constants/status-effects";
 import { DICE, DICE_MODIFIERS, type DiceModifierRef, type DiceTypeRef } from "../constants/dice";
 import { generateCorruptedNumReg, randomNumberRange, rollRandomDiceModifiers, randomSingleElementFromWeightedList } from "./rng";
-import { CARD_HISTORY_LIMIT, DICE_DEFAULT_DURABILITY, MAX_CHARACTERS, MAX_DICE_EQUIPPED, MAX_ITEMS_HELD, TURN_SHOPS_BEFORE_FIRST_MINIGAME } from "../constants/game-config";
+import { CARD_PULL_HISTORY_LIMIT, DICE_DEFAULT_DURABILITY, MAX_CHARACTERS, MAX_DICE_EQUIPPED, MAX_ITEMS_HELD, TURN_SHOPS_BEFORE_FIRST_MINIGAME } from "../constants/game-config";
 import { ALL_ITEMS, type ItemTypeRef } from "../constants/items";
 import { runDynamicAction_loadReg_itemInfoForPrecond, runDynamicAction_loadReg_itemUserInfo } from "./actions";
 import { getTileDimension, getTileGlobalXPos } from "./map-utils";
@@ -432,7 +432,7 @@ export function getPersonalWeightedListOfCards(category: string, target: GameCha
 function cardWeightModifierFromRecency(ref: string, history: EventCard[]) : number {
     const historyRefList = history.map(card => card.ref)
     if(!historyRefList.includes(ref)) return 1
-    return historyRefList.indexOf(ref) / (CARD_HISTORY_LIMIT * 2)
+    return historyRefList.indexOf(ref) / (CARD_PULL_HISTORY_LIMIT * 2)
 } 
 
 // Minigame Utils

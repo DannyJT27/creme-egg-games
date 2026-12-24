@@ -12,6 +12,7 @@ import { songStack, musicVolumeModifier  } from '../store/store'
 // stronghold: The End - C418 (cut)
 // backrooms: Chthonic Symphony - Akira Yamaoka
 // casino: Celestial Theme - Balatro OST
+// dance: Dance Cracker - Miside OST (slowed to x0.95)
 // desert: Desert - Terraria OST
 // glass: Long Way Down... - OMORI OST
 // twilight: Enchanter - Glint

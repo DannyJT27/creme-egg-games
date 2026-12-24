@@ -103,6 +103,7 @@ const sounds: Record<string, Howl> = {
     cshrine:        new Howl({ src: [DIR_TILES + 'cshrine.ogg'] }),
     dimension:      new Howl({ src: [DIR_TILES + 'dimension.ogg'] }),
     end_eye:        new Howl({ src: [DIR_TILES + 'end_eye.mp3'] }), // IS AN MP3
+    jumppad:        new Howl({ src: [DIR_TILES + 'jumppad.ogg'] }),
     glasstile:      new Howl({ src: [DIR_TILES + 'glasstile.ogg'] }),
     iraferox:       new Howl({ src: [DIR_TILES + 'iraferox.ogg'] }),
 

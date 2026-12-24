@@ -4,7 +4,7 @@ import { ALL_CARDS } from "../constants/cards";
 import { createNewPlayer } from "../constants/characters";
 import { DICE_MODIFIERS} from "../constants/dice";
 import { ALL_EVENTS } from "../constants/events";
-import { DYNAMIC_MAP_STRUCTURE, PLAYER_LIST, PLAYER_TURN_CYCLES_PER_MINIGAME } from "../constants/game-config";
+import { MAP_STRUCTURE, PLAYER_LIST, PLAYER_TURN_CYCLES_PER_MINIGAME } from "../constants/game-config";
 import { ALL_ITEMS } from "../constants/items";
 import { MAP_SECTION_WEIGHTS, MAP_SECTIONS, type MapSectionRef } from "../constants/map";
 import { TILE_TYPES } from "../constants/tiles";
@@ -26,7 +26,7 @@ export function initGame() {
 
     // MAP CONSTRUCTION
     // Choose sections and build map
-    const sectionRefs = ['field', ...DYNAMIC_MAP_STRUCTURE, 'stronghold'] as MapSectionRef[]
+    const sectionRefs = ['field', ...MAP_STRUCTURE, 'stronghold'] as MapSectionRef[]
     const sections = sectionRefs.map(ref => MAP_SECTIONS[ref])
 
     // Link cross-section tiles
@@ -49,9 +49,8 @@ export function initGame() {
     ])
 
     // NATURAL TRAPS
-    randomMultipleElementsFromBalancedList(tlList_inDimension(MapDimension.overworld).filter(t => !t.type.ref.startsWith("glassBridge")), randomWholeNumberRange(3, 6)).forEach(
-        t => runAction_trap("landmine_natural", t)
-    )
+    const naturalTrapTilePool = tlList_inDimension(MapDimension.overworld).filter(t => !t.type.ref.startsWith("glassBridge"))
+    randomMultipleElementsFromBalancedList(naturalTrapTilePool, sectionRefs.length + randomWholeNumberRange(-1, 3)).forEach(t => runAction_trap("landmine_natural", t))
 
     // CHARACTERS
     const generateCharList = PLAYER_LIST.map(p => createNewPlayer(p))

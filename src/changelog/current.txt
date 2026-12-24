@@ -1,3 +1,191 @@
+/// VERSION 1.1.5 --- 24/12/2026 --- Movement Reduction Phase 3: Map Overhaul ///
+
+    Final Stage of Movement Reduction:
+    - Now that movement is no longer overtuned, the respective balance is a smaller map to ensure games aren't now just longer.
+    - The original plan for the playtest was to try out the full map and see how long it took.
+    - They were played on the following settings:
+        - Map (all full size): [field, desert, casino, backrooms, twilight, glass, stronghold].
+        - No Item limit or Dice limit.
+        - Day 1: 5-Cycle AP minigames, Day 2: 4-Cycle AP minigames
+        - Day 1: Evolution gives +1, Day 2: Evolution gives +2.
+        - Both days took roughly 5.5 to 6 hours (Day 1 would've been even longer if not for a player gaining 7 Turns of invincibility)
+
+    - The aim is for games to last roughly 1-3 hours depending on context, maybe up to 4 for events.
+    - Factors affecting game length and how they've changed in either this patch or earlier patches:
+        - Map size -- Greatly reduced in this patch -- Time Heavily Decreased
+        - End Rework -- Less repeated content and fewer required moves -- Time Decreased
+        - Movement Multiplier -- Slight nerf to stacking %-based movement -- Time Increased
+        - Dice Limit -- Removed dice stacking -- Time Heavily Increased
+        - Item Limit -- Much shorter turns -- Time Heavily Decreased
+        - Minigame Tweaks -- Slightly shortened longer minigames - Time Decreased
+    - Hopefully, with a smaller map in config, this goal is possible, but it can only be proven with testing.
+
+    Map Overhaul:
+    - The original plan was to have shorter games use less map sections.
+    - However, considering a 6 hour game only had 5 custom sections, this would imply having 3 at most in a shorter game.
+    - This lacks variety and also locks a lot of events from occuring.
+    - The new solution is a complete downsizing of all map sections to roughly 40-60% of their original sizes.
+    - In cases where cool features are lost, some have been split into multiple sections to maintain the possibility of getting them.
+        - In addition to the downsizing, spawn points are made more frequent to incentivise more fighting.
+    - These sections are unchanged: 'field', 'stronghold', 'hell', 'super_hell'.
+    - Changes to each existing Overworld section:
+        - 'Backrooms':
+            -- Final Tile X: 5900 -> 3994
+            -- Tile Count: 106 -> 88 (very densely packed with lots of split paths)
+            -- Review:
+                -- The first half with offscreen teleports is unique (although wasn't built for higher resolutions...)
+                -- Whilst the second part is a gimmick to be a "memory" of the 'field' section, in the end that is just re-used content.
+                -- The aim was to keep the offscreen teleport section and have some "memory" parts squished down.
+            -- Changes:
+                -- Now optimized for full-screen mode now.
+                -- Added incentive Tiles for longer paths.
+                -- Moved second Spawn Point closer.
+                -- Added third Spawn Point.
+                -- Changed off-screen Tiles to be default 'empty' so that they don't proc Item gains in weird positions.
+                -- Added some 'Corrupted Item Box' Tiles.
+
+        - 'Casino':
+            -- Final Tile X: 6870 -> 4170
+            -- Tile Count: 104 -> 68
+            -- Review:
+                -- Everything in this part is pretty good.
+                -- Originally, the Dance Floor was going to be a seperate Map Section.
+                -- It was only added to make the Casino longer to be consistent with others.
+                -- Now I can just undo that decision and split them into two.
+            -- Changes:
+                -- The Dance Floor has been cut off and turned into a new Map Section 'dance'. It is further explained below.
+                -- Shortened the path to first triple split paths, but removed the Booster.
+                -- Changed one of the 'Shrine of Chance' Tiles to the new 'Shrine of Compulsion'.
+                -- Changed the 'Whirlpool' Tile before the wheel of fortune to the new 'Faulty Jump-Pad (Forward)'.
+                -- Added Boosters to wheel of fortune, adjusting Tiles accordingly.
+
+        - 'Desert':
+            -- Final Tile X: 7940 -> 5590
+            -- Tile Count: 102 -> 79
+            -- Review:
+                -- Lots of long straights that can be reduced.
+                -- Main attractions are the pyramid and the minefield, which will just be moved closer to eachother.
+                -- Pyramid peak has been buffed slightly and the minefield was made more dangerous in v1.1.2.
+            -- Changes:
+                -- Shortened first straight segment.
+                -- Slightly reduced the size of the pyramid.
+                -- Added a 'Halting Tile' to the exit of the loot area to increase difficulty of backwards access.
+                    -- Also increases incentive for other path.
+                -- This is still one of the larger sections, so in theory more events should be added to help make it interesting.
+
+        - 'Glass Bridge':
+            -- Final Tile X: 5730 -> 2890
+            -- Tile Count: 102 -> 34
+            -- Review:
+                -- Originally a long annoyance to counteract the unbalanced movement.
+                -- Since there has been multiple balancing adjustments, this isn't as required anymore.
+                -- It is also countered by a single Item, so shouldn't be too insane.
+                -- Simplest approach is lowering the repetiveness by deleting the repeated part.
+            -- Changes:
+                -- Completely removed everything past the first bridge.
+                -- This section has been left as a smaller one since I plan to have more small sections in the future.
+
+        - 'Twilight':
+            -- Final Tile X: 6715 -> 2955
+            -- Tile Count: 84 -> 42
+            -- Review:
+                -- Lots of repeated content as well so it's fine to trim down.
+            -- Changes:
+                -- Tightened first S shape.
+                -- Moved 'Halcyon Seed Tile' to first S shape.
+                -- Adjusted 'Yggdrasil Tile' stats and position based on new layout.
+                -- Removed second half.
+                -- Made random Tiles less likely to be blank.
+
+        - 'End':
+            -- Final Tile X: 8358 -> 5808
+            -- Tile Count: 144 -> 111
+            -- Review:
+                -- First part with the loops wasn't great.
+                -- Pause Tiles were a bit sketch, and the movement boost made it too easy.
+            -- Changes:
+                -- Removed first looping part entirely.
+                -- Replaced 'Divine Shop' with 'Finality' effect, which gives options that cover everything lost in the loops.
+                -- Changed movement effect from 'dimension_effect_end' (+7 -> ^2/3)
+                    -- Streamlines movement to prevent easily soaring through it with 'Evolution' being maxed.
+                -- Some Trials have been buffed where necessary to account for more survivability from 'Finality'.
+                -- 'Pause' Tiles reworked to give an option to continue.
+
+    - Tile Changes:
+        - 'Balatro': slightly lowered profit
+            -- Increased initial payment ($75 -> $100)
+            -- Message now displays profit earned.
+
+        - 'Dance Floor Tile (Reroll)'
+            -- Added overlay on effect for slightly better appearance.
+
+        - 'Divine Booster Tile'
+            -- Changed name to 'Final Tile'
+            -- Internal ref unchanged ('booster_end')
+
+        - 'Evolution': reverted movement buff
+            -- Changed Turn Movement per stack (+2 -> +5%)
+                -- Map changes mean more Evolution Tiles. Combined with movement-detuning, this is probably optimal.
+                -- Original intention of this Tile was to stop players from getting stuck, but now Turn Shops do this.
+
+        - 'Halcyon Seed': lower coverage due to smaller map
+            -- Reduced radius of effect (6 -> 4)
+
+        - 'Mega Booster': changed to accomodate new 'Big Booster Tile'
+            -- Changed name to 'Giga Booster'
+            -- Changed internal ref to 'booster_massive' (previously 'booster_large')
+    
+        - 'Pause': now optional.
+            -- Added an option to continue going when reached.
+
+        - 'Pyramid Peak': more effect
+            -- Added 1-Turn Movement Multiplier buff.
+
+        - 'Sand': sandier
+            -- Increased chance of getting 'Sand' Item (5% -> 20%)
+                -- Redo of 'Desert' section made there be a lot less sand.
+
+        - 'Trial of Fate': buffed for Finality
+            -- Increased damage dealt (13 -> 20)
+
+        - 'Trial of Force': buffed for Finality
+            -- Increased damage dealt (2 -> 3)
+
+        - 'Yggdrasil': lower coverage due to smaller map
+            -- Reduced radius of effect (7 -> 6)
+
+    New Map Content:
+    - Map Sections:
+        - 'Dance Floor':
+            -- ref: 'dance'
+            -- Final Tile X: 3950
+            -- Tile Count: 70
+            -- A simple sequence of many dance floor tiles with many paths to choose.
+            -- Extension of the previous Casino section's third part.
+
+    - Tiles:
+        - 'Big Booster', 'Corrupted Item Box', 'Dance Floor (Turquoise)', 'Faulty Jump-Pad (Forward)', 'Shrine of Compulsion', 
+
+    - Misc:
+        - Natural Landmine count now varies with map size.
+        - Increased 'Gi-hun' Event Weight (0.2 -> 1.5)
+            -- Pretty much a guarantee if an event is pulled on the glass bridge now.
+        - Removed all Shops from Random Tile Pool
+        - Reduced chance of 'Empty' Tiles in Twilight Forest (30% to 20%)
+        - 't_immobile' effect no longer overrides movement minimum in Super Hell and End
+
+    Backend:
+    - Added some Minigame customisation config settings
+    - Grouped and renamed some Game Configs.
+    - Removed temporary 'ms' arg from 'buildMapSection' functions
+    - Clicking Tiles now shows their local ID and Xpos within the MapSection
+    - Fixed a bug with Backrooms Floors just straight up freezing you in place.
+    - Renamed 'temp' Map Section to 'all_tiles' since thats really all it is now.
+    - 'runAction_effect_ACYCLIC' now supports 'silent' parameter.
+    - Reduced delay of 'runAction_dimension' (2s -> 1.5s)
+    - Shops no longer open if Turn is ended early.
+
+
 /// VERSION 1.1.4 --- 23/12/2026 --- Reworking some bits and bobs ///
 
     Max Health Modifiers:
@@ -70,6 +258,7 @@
     - 'dice_icon' effect asset renamed to 'dice' for consistency
     - Some description wording tweaks
     - 'charCanOpenTurnStore' renamed 'Store' to 'Shop' for consistency
+
 
 /// VERSION 1.1.3 --- 23/12/2026 --- Shop Overhaul Phase 2: Item Limit, Shop Effects, and improvements to Jobs ///
 

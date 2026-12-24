@@ -9,7 +9,7 @@ import { getAllTiles, getTileFromId } from "./map-utils";
 import { TRAP_TYPES, type TrapTypeRef } from "../constants/traps";
 import { ALL_JOBS, type JobRef } from "../constants/jobs";
 import { TILE_TYPES, type TileTypeRef } from "../constants/tiles";
-import { DYNAMIC_MAP_STRUCTURE, PLAYER_LIST } from "../constants/game-config";
+import { MAP_STRUCTURE, PLAYER_LIST } from "../constants/game-config";
 import { STATUS_EFFECT_TYPES, type StatusEffectRef } from "../constants/status-effects";
 import { runAction_deleteTile } from "./actions";
 
@@ -260,7 +260,7 @@ export function buildSaveFile(): SaveFile {
         savedAt: new Date().toISOString(),
         config: {
             playerList: [...PLAYER_LIST],
-            mapStructure: [...DYNAMIC_MAP_STRUCTURE],
+            mapStructure: [...MAP_STRUCTURE],
         },
         modifiedTiles: uniqueModifiedTiles.map(serializeTile),
         characters: get(characterList).map(serializeCharacter),
@@ -398,7 +398,7 @@ function arraysMatchExactly(a: readonly string[], b: readonly string[]): boolean
 function validateSaveConfig(saveData: SaveFile): void {
     if (!saveData.config) {
         throw new Error(
-            "Save file is missing config metadata (PLAYER_LIST / DYNAMIC_MAP_STRUCTURE)."
+            "Save file is missing config metadata (PLAYER_LIST / MAP_STRUCTURE)."
         );
     }
 
@@ -410,11 +410,11 @@ function validateSaveConfig(saveData: SaveFile): void {
         );
     }
 
-    if (!arraysMatchExactly(saveData.config.mapStructure, DYNAMIC_MAP_STRUCTURE)) {
+    if (!arraysMatchExactly(saveData.config.mapStructure, MAP_STRUCTURE)) {
         throw new Error(
-            `DYNAMIC_MAP_STRUCTURE mismatch on save load.\n` +
+            `MAP_STRUCTURE mismatch on save load.\n` +
             `Expected (save): [${saveData.config.mapStructure.join(", ")}]\n` +
-            `Actual (current): [${DYNAMIC_MAP_STRUCTURE.join(", ")}]`
+            `Actual (current): [${MAP_STRUCTURE.join(", ")}]`
         );
     }
 }

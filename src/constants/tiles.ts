@@ -1,16 +1,16 @@
 import { accessBotCharReg, accessCharListReg, accessChoiceRegisterIndex, accessCurrentLoopChar, accessCurrentLoopTile, accessCurrentTurnChar, accessDamageDealtReg, accessDiceReg, accessFullCharList, accessGameWinnerId, accessItemReg, accessMinigameResults, accessMovementsRemainingReg, accessNumValueReg, accessPlayingCardChoiceReg, accessPlayingCardDeck, accessPlayingCardListReg, accessRngRangeRegisterVal, accessTileListReg, accessTileNumVals, accessTileReg, accessTurnNum } from "../helpers/action-utils/action-register-access"
 import { generateDiceItemFrame } from "../helpers/action-utils/action-utils"
 import { computeEffectiveValue_chance } from "../helpers/action-utils/action-value-effects"
-import { chList_notThisTurn, chList_players, tlList_dance, tlList_inDimension, tlList_notTile, tlList_unlocked, tlList_withinDist } from "../helpers/action-utils/list-filters"
+import { chList_notThisTurn, chList_players, tlList_dance, tlList_inDimension, tlList_notTile, tlList_unlocked, tlList_withinDist, tlList_xPosGreaterThan, tlList_xPosGreaterThanValue } from "../helpers/action-utils/list-filters"
 import { runAction_card, runAction_choice, runAction_overlay, runAction_damage, runAction_editCharItems, runAction_effect, runAction_ifElse_chance, runAction_ifElse_condition, runAction_loadActionsToRunInstantly, runAction_loadReg_movementsRemainingUpdate, runAction_loadReg_newDice, runAction_loadReg_newItem, runAction_loadReg_rollRangeRng, runAction_loopGen_number, runAction_message, runAction_minigame, runAction_money, runAction_sound, runAction_tileRegValueUpdate, runAction_updateSpawn, runAction_waitSeconds, runAction_teleport, runAction_job, runAction_shop, runAction_heal, runAction_loopGen_tileList, runAction_loadReg_tileList, runAction_varianceFactor, runAction_randomItemUse_ACYCLIC, runAction_cleanseEffect, runAction_editCharDice, runAction_tileTypeUpdate, runAction_tileReactivityUpdate, runAction_killPlayer, runAction_deleteTile, runAction_loadReg_numValueReg, runAction_dimension, runAction_loadReg_charList, runAction_loopGen_charList, runAction_bot, runAction_music, runAction_loadReg_playingCardList, runAction_choicePlayingCard, runAction_cleanseCategoryEffects, runAction_updateStoreValue, runAction_awaitStoreValue, runAction_transitionIn, runAction_transitionOut, runAction_overlayRemoval, runAction_discordMessageServer, runAction_effectUpdateRegValue, runAction_maxHealth } from "../helpers/actions"
 import { charCanGetItems, charHasEffect, charMaxHP, getDiceTypeStreamlinedWeightedList, getFullDiceName, isItemCorruptable } from "../helpers/char-utils"
-import { getStartingSpawnTile, markTileAsModified } from "../helpers/map-utils"
+import { getStartingSpawnTile, getTileDimension, getTileGlobalXPos, markTileAsModified } from "../helpers/map-utils"
 import { minigamePoolGenFromHistory } from "../helpers/minigame-utils"
 import { balatroJokerlessScore, computeAllHands, getBestHand, nameOfHand } from "../helpers/play-card-utils"
 import { hitChance, randomMultipleElementsFromBalancedList, randomNumberRange, randomSingleItemRefFromWeightedPool, randomWholeNumberRange, randomSingleElementFromBalancedList, randomSingleElementFromWeightedList } from "../helpers/rng"
 import { gameWinnerId, playEndingCutsceneForCharacter, turnCharReachedEnding } from "../store/store"
 import {MapDimension, type Tile, type TileType} from "../types/types"
-import { MAX_CHARACTERS, TWILIGHT_TILE_EMPTY_CHANCE } from "./game-config"
+import { MAX_CHARACTERS, MS_TWILIGHT_TILE_EMPTY_CHANCE } from "./game-config"
 import { ALL_ITEMS, type ItemTypeRef } from "./items"
 import { tileUnitsToDist } from "./map-tile-layouts"
 import { TRAP_TYPES } from "./traps"
@@ -34,8 +34,8 @@ export const TILE_TYPES = {
         ref: "booster_end",
         colour: {cols: ['#ff8686', '#ffbe86', '#a1ffa1', '#b4b4fe', '#ffc3ff', '#ffc5c5'], dir: 70},
         info: {
-            name: "?END[Divine Booster] Tile",
-            description: "?RAINBOW[Finish the Games.]",
+            name: "?RAINBOW[Final] Tile",
+            description: "?CREME[Finish the Games.]",
         },
         actionsOnLand: [],
         actionsOnPassing: [
@@ -145,7 +145,7 @@ export const TILE_TYPES = {
         baseRegs: {},
         actionsOnLand: [],
         actionsOnPassing: [
-            () => runAction_ifElse_condition(charCanGetItems(accessCurrentTurnChar()), 4, 3),
+            () => runAction_ifElse_condition(charCanGetItems(accessCurrentTurnChar()), 4, 0),
             // TRUE 
                 () => runAction_ifElse_chance(accessCurrentTurnChar(), 0.99, 0, 3),
                 // FALSE v
@@ -163,7 +163,7 @@ export const TILE_TYPES = {
         colour: { cols: ['#d65e5e', '#de77b6', '#a077c6', '#7981ca'], dir: 130},
         info: {
             name: "?REDBLUE[Balatro] Tile",
-            description: "Lose ?MONEY[$75]. Draw 10 Playing Cards from the ?DECK[Custom Deck].\n" + 
+            description: "Lose ?MONEY[$100]. Draw 10 Playing Cards from the ?DECK[Custom Deck].\n" + 
             "One by one, choose a Card to ?LEGENDARY[Discard] until you only have 5 remaining. " + 
             "Those five cards will be scored as a jokerless ?REDBLUE[Balatro] hand, and you will gain ?MONEY[Money] equal to the score."
         },
@@ -171,7 +171,7 @@ export const TILE_TYPES = {
         actionsOnLand: [
             () => runAction_music("balatro_theme", 15),
             () => runAction_sound("money", 0.6, 0.6),
-            () => runAction_money(accessCurrentTurnChar(), -75),
+            () => runAction_money(accessCurrentTurnChar(), -100),
             () => runAction_message(
                 "You've landed on the ?REDBLUE[Balatro] Tile and lost ?MONEY[$75]." + 
                 "\n\nYou will draw 10 Playing Cards from the ?DECK[Custom Deck] and be prompted to ?LEGENDARY[Discard] 5 of them." + 
@@ -190,7 +190,7 @@ export const TILE_TYPES = {
             () => runAction_money(accessCurrentTurnChar(), accessNumValueReg()),
             () => runAction_message("Your hand was a " + nameOfHand(getBestHand(computeAllHands(accessPlayingCardListReg())) ?? "high_card") + 
                 "\n that scored " + accessNumValueReg() + " points!" +
-                "\n\nYou gained ?MONEY[$" + accessNumValueReg() + "]."
+                "\n\nYou gained ?MONEY[$" + accessNumValueReg() + " ($" + (accessNumValueReg() - 100) + " Profit)]."
             ),
             () => runAction_music("balatro_theme", 15, true),
         ],
@@ -217,7 +217,7 @@ export const TILE_TYPES = {
         colour: { cols: ['#874949', '#dd4846', '#4f2e2b', '#3b1717', '#4f302b', '#833123', '#4f3a2b', '#4d3333'], dir: -66},
         info: {
             name: "?BSHRINE[Shrine of Blood] Tile",
-            description: "?MOVE[(On Pass)] Provides a repeating offer to take ?DMG[Damage] and in return gain ?MONEY[Money], with the ?DMG[Damage] and ?MONEY[Money] rising after each offering.\nCurrent offer: ?DMG[$nreg_damage Damage] for ?MONEY[$$nreg_money].",
+            description: "?MOVE[(On Pass)] Provides a repeating offer to take ?DMG[Damage] and in return gain ?MONEY[Money], with the ?DMG[Damage] and ?MONEY[Money] rising after each offering.\n?DEEPRED[Current offer:] ?DMG[$nreg_damage Damage] for ?MONEY[$$nreg_money].",
         },
         actionsOnPassing: [
             () => runAction_ifElse_condition(!accessCurrentTurnChar().player, 0, 10), // Check for bot
@@ -277,9 +277,25 @@ export const TILE_TYPES = {
 
     booster_large: {
         ref: "booster_large",
+        colour: { cols: ['#fdffce', '#dcda6d', '#fdffce', '#dcda6d', '#fdffce'], dir: 0},
+        info: {
+            name: "?BRIGHT[Big] ?MOVE[Booster] Tile",
+            description: "?MOVE[(On Pass)] ?MOVE[+6 Movement]. If already moving backwards, ?MOVE[-6 Movement] instead."
+        },
+        actionsOnLand: [],
+        actionsOnPassing: [
+            () => runAction_sound("whoosh", 1.5, 1.3),
+            () => runAction_loadReg_movementsRemainingUpdate(accessMovementsRemainingReg() < 0 ? -6 : 6, true)
+        ],
+        baseRegs: {},
+        imageUrl: 'boost',
+    },
+
+    booster_massive: {
+        ref: "booster_massive",
         colour: { cols: ['#ffecce', '#dc786d', '#ffefce', '#dc786d', '#ffecce'], dir: 0},
         info: {
-            name: "?MOVE[Mega Booster] Tile",
+            name: "?DEVIL[Giga] ?MOVE[Booster] Tile",
             description: "?MOVE[(On Pass)] ?MOVE[+10 Movement]. If already moving backwards, ?MOVE[-10 Movement] instead."
         },
         actionsOnLand: [],
@@ -368,7 +384,7 @@ export const TILE_TYPES = {
         colour: { cols: ['#4f3a2b', '#3b2617', '#4f3a2b', '#3b2617', '#4f3a2b', '#96801b', '#4f3a2b', '#4d3d33'], dir: 77},
         info: {
             name: "?CSHRINE[Shrine of Chance] Tile",
-            description: "?MOVE[(On Pass)] Provides a repeating ?CHANCE[55% Chance] to get cheap, random Items, with the cost rising after each offering.\nCurrent Price: ?MONEY[$$nreg_price]."
+            description: "?MOVE[(On Pass)] Provides a repeating ?CHANCE[55% Chance] to get cheap, random Items, with the cost rising after each offering.\n?CSHRINE[Current Price:] ?MONEY[$$nreg_price]."
         },
         actionsOnPassing: [
             () => runAction_ifElse_condition(
@@ -474,10 +490,50 @@ export const TILE_TYPES = {
         colour: { cols: ['#4d3d33', '#7a3a1e', '#4d3d33', '#4d3d33', '#4f3a2b', '#4d3d33', '#4f3a2b', '#7a3a1e', '#7a3a1e', '#4d3d33', '#4d3d33'], dir: -66},
         info: {
             name: "Charred Surface Tile",
-            description: "Doesn't burn enough."
+            description: "?SUPERHELL[Doesn't burn enough.]"
         },
         actionsOnLand: [],
         baseRegs: {},
+    },
+
+    compulsionShrine: {
+        ref: "compulsionShrine",
+        colour: { cols: ['#6c2727', '#2b221e', '#65513e', '#2b221e', '#3d2727', '#34241c', '#3d3430', '#643c3b', '#785453', '#453636'], dir: 4},
+        info: {
+            name: "?COMPULS[Shrine of Compulsion] Tile",
+            description: "?MOVE[(On Pass)] Provides an offer to gain the ?COMPULS[Accursed Compulsion] Effect which lasts until your next ?DEEPRED[death].\n" + 
+            "This Effect forces you to pull a ?DEEPRED[Curse Card] at the ?TURN[end of your Turn], but gives you scaling ?MOVEMULT[+]?CHANGE[{0.15}] " + 
+            "?MOVEMULT[Movement Multiplier] that ?CHANGE[increases by {0.15}] at the ?TURN[end of each Turn].",
+        },
+        actionsOnPassing: [
+        () => runAction_ifElse_condition(charHasEffect(accessCurrentTurnChar(), "compulsion"), 0, 7), // Check if character has effect already
+        // TRUE v
+            // Do nothing - char already has the effect
+        // FALSE v
+            () => runAction_choice("Offer to the ?COMPULS[Shrine of Compulsion]?", [
+                // YES
+                "Yes.\n" + 
+
+                "\n<i>?RESULT[- Results: -]</i>\n" + 
+                "Gain ?COMPULS[Accursed Compulsion] Effect until next ?DEEPRED[death]:\n" + 
+                "- Pull a ?DEEPRED[Curse Card] at the ?TURN[end of your Turn].\n" + 
+                "- ?MOVEMULT[+]?CHANGE[{0.15}] ?MOVEMULT[Movement Multiplier] that ?CHANGE[increases by {0.15}] at the ?TURN[end of each Turn].",
+
+                // NO
+                "No."
+            ]),
+            () => runAction_ifElse_condition(accessChoiceRegisterIndex() === 0, 5, 0), // Check if character said yes.
+            // TRUE v
+                () => runAction_overlay("compulsion", "#ff5050", 0.4, 10, 200, 300),
+                () => runAction_sound("cshrine", 1, 0.7),
+                () => runAction_sound("timeshift", 0.4, 0.7),
+                () => runAction_effect(accessCurrentTurnChar(), "compulsion", {}, {}, -1),
+                () => runAction_waitSeconds(0.1),
+            // FALSE - do nothing, just leave tile
+        ],
+        actionsOnLand: [],
+        baseRegs: {},
+        imageUrl: 'compulsion_shrine',
     },
 
     curseCard: {
@@ -689,7 +745,8 @@ export const TILE_TYPES = {
             description: "?MOVE[(On Pass)] Reroll all ?DANCE[Dance Floor] Tiles.\n?TURN[(End of Turn)] If you are on the ?DANCE[Dance Floor], all ?DANCE[Dance Floor] Tiles will be ?CHANCE[rerolled].",
         },
         imageUrl: "grid",
-        actionsOnPassing: [         
+        actionsOnPassing: [
+            () => runAction_overlay("dance-reroll", "#ffffff", 0.5, 10, 50, 300),
             () => runAction_sound("whoosh", 0.4, 2.5),
             () => runAction_loopGen_tileList(tlList_dance(true, tlList_inDimension(MapDimension.overworld)), 1),
             // LOOP v
@@ -728,6 +785,24 @@ export const TILE_TYPES = {
             () => runAction_loadReg_rollRangeRng(accessCurrentTurnChar(), 1, 5, 1),
             () => runAction_damage(accessCurrentTurnChar(), accessCurrentTurnChar(), accessRngRangeRegisterVal(), "$name had a ?DEEPRED[fatal injury] whilst ?DANCE[dancing].")
         ], 
+        baseRegs: {},
+    },
+
+    dance_turquoise: {
+        ref: "dance_turquoise",
+        colour: { cols: ['#6dffb4'], dir: 0},
+        info: {
+            name: "?DANCE[Dance Floor] Tile (?CHANGE[Turquoise])",
+            description: "?MOVE[Jump] to a random Tile within ?DIST[1.5 ETu]. ?MOVE[Triggers the Tile's effects upon landing].\n?TURN[(End of Turn)] If you are on the ?DANCE[Dance Floor], all ?DANCE[Dance Floor] Tiles will be ?CHANCE[rerolled]."
+        },
+        actionsOnLand: [
+            () => runAction_sound("boing", 1, randomNumberRange(0.8, 1.1)),
+            () => runAction_sound("whoosh", 1, randomNumberRange(0.8, 1.1)),
+            () => runAction_loadReg_tileList(tlList_notTile(accessTileReg(), true, tlList_withinDist(accessTileReg(), tileUnitsToDist(1.5)))),
+            () => runAction_teleport(accessCurrentTurnChar(), 0, true, "jump", randomSingleElementFromBalancedList(accessTileListReg())),
+        ],
+        // NOTE: This Tile doesn't apply tile_reroll_dance since it relocates the player.
+        // The player will either jump to another dance tile and get the effect there, or jump off the dance floor.
         baseRegs: {},
     },
 
@@ -864,7 +939,7 @@ export const TILE_TYPES = {
         colour: { cols: ['#ffcd45', '#fff757', '#eeff6b', '#d1ff91', '#7fff8e', '#6effaf'], dir: 50},
         info: {
             name: "?DEW[Evolution] Tile",
-            description: "?MOVE[(On Pass)] Gain ?OHEAL[permanent] ?HEALTH[+1 Max Health] and ?MOVE[+2 Turn Movement]. Each ?DEW[Evolution] Tile can only be used once per person.",
+            description: "?MOVE[(On Pass)] Gain ?OHEAL[permanent] ?HEALTH[+1 Max Health] and ?MOVE[+5% Turn Movement]. Each ?DEW[Evolution] Tile can only be used once per person.",
             quip: "Effect stacks with other ?DEW[Evolution] Tiles."
         },
         actionsOnPassing: [
@@ -883,7 +958,7 @@ export const TILE_TYPES = {
                     () => runAction_effectUpdateRegValue( // Update Regs
                         accessCurrentTurnChar().statusEffects.filter(e => e.type.ref === "evolution")[0], 
                         {numRegs: {
-                            increase: (accessCurrentTurnChar().statusEffects.filter(e => e.type.ref === "evolution")[0].type.regs.numRegs?.increase ?? 2) + 2,
+                            increase: (accessCurrentTurnChar().statusEffects.filter(e => e.type.ref === "evolution")[0].type.regs.numRegs?.increase ?? 0.05) + 0.05,
                             health: (accessCurrentTurnChar().statusEffects.filter(e => e.type.ref === "evolution")[0].type.regs.numRegs?.health ?? 1) + 1
                         }, strRegs: {
                             allTiles: (accessCurrentTurnChar().statusEffects.filter(e => e.type.ref === "evolution")[0].type.regs.strRegs?.allTiles ?? ".") + accessTileReg().tileId + "."
@@ -945,13 +1020,13 @@ export const TILE_TYPES = {
         colour: {cols: ['#4f4836', '#90895a', '#494331'], dir: 35},
         info: {
             name: "?GOLDEN[Halcyon Seed] Tile",
-            description: "?RAINBOW[Reroll] every Tile within a ?DIST[6 ETu] radius to a ?MONEY[Money-based] Tile."
+            description: "?RAINBOW[Reroll] every Tile within a ?DIST[4 ETu] radius to a ?MONEY[Money-based] Tile."
         },
         actionsOnLand: [
             () => runAction_sound("shrine", 0.6, 1.6),
             () => runAction_sound("bathbomb", 0.7, 1.3),
             () => runAction_overlay("halcyon_seed", "#dbdd3c", 0.8, 10, 10, 2000),
-            () => runAction_loopGen_tileList(tlList_unlocked(true, tlList_withinDist(accessTileReg(), tileUnitsToDist(6))), 1),
+            () => runAction_loopGen_tileList(tlList_unlocked(true, tlList_withinDist(accessTileReg(), tileUnitsToDist(4))), 1),
             // LOOP v
                 () => runAction_tileTypeUpdate(accessCurrentLoopTile(), randomSingleElementFromWeightedList(tilePool_money)),
             () => runAction_tileReactivityUpdate(),
@@ -985,16 +1060,29 @@ export const TILE_TYPES = {
         colour: {cols: ['#ba8ec3', '#bc8dc9', '#a976c5'], dir: 90},
         info: {
             name: "?END[Pause.]",
-            description: "?MOVE[(On Pass)] ?HEAL[Heal HP] equal to your remaining ?MOVE[Movement], the set it to ?LEGENDARY[0].",
+            description: "?MOVE[(On Pass)] Offers the option to ?HEAL[Heal HP] equal to your remaining ?MOVE[Movement] and then set it to ?LEGENDARY[0].",
             quip: "A break between ?END[Trials]."
         },
         actionsOnLand: [],
         actionsOnPassing: [
-            () => runAction_ifElse_condition(accessMovementsRemainingReg() !== 0, 3, 0),
+            () => runAction_ifElse_condition(accessMovementsRemainingReg() !== 0, 4, 0),
             // TRUE v
-                () => runAction_sound("whoosh", 0.4, 0.3),
-                () => runAction_heal(accessCurrentTurnChar(), accessMovementsRemainingReg()),
-                () => runAction_loadReg_movementsRemainingUpdate(0 - accessMovementsRemainingReg())
+                () => runAction_choice("?END[You've reached a Pause.]", [
+                    // YES
+                    "Wait.\n" + 
+            
+                    "\n<i>?RESULT[- Results: -]</i>\n" + 
+                    "?HEAL[Heal " + accessMovementsRemainingReg() + " HP].\n" +
+                    "Set your remaining ?MOVE[Movement] to ?LEGENDARY[0].",
+                    
+                    // NO
+                    "Proceed."
+                ]),
+                () => runAction_ifElse_condition(accessChoiceRegisterIndex() === 0, 3, 0), // Check if character said yes.
+                // TRUE v
+                    () => runAction_sound("whoosh", 0.4, 0.3),
+                    () => runAction_heal(accessCurrentTurnChar(), accessMovementsRemainingReg()),
+                    () => runAction_loadReg_movementsRemainingUpdate(0 - accessMovementsRemainingReg())
         ],
         baseRegs: {},
         imageUrl: 'black_x',
@@ -1101,7 +1189,7 @@ export const TILE_TYPES = {
         colour: { cols: ['#c259b7', '#5f91dd', '#5fddab', '#a8dc6d'], dir: 103},
         info: {
             name: "?UNIQUE[Item Box] Tile",
-            description: "?MOVE[(On Pass)] Gain a random Item.\nThe Item has a ?CHANCE[2% Chance] to be ?CORRUPT[Corrupted]."
+            description: "?MOVE[(On Pass)] Gain a random ?RARE[Item].\nIt has a ?CHANCE[2% Chance] to be ?CORRUPT[Corrupted]."
         },
         actionsOnLand: [],
         actionsOnPassing: [
@@ -1111,6 +1199,26 @@ export const TILE_TYPES = {
         ],
         baseRegs: {},
         imageUrl: 'item_box',
+    },
+
+    item_box_corrupt: {
+        ref: "item_box_corrupt",
+        colour: { cols: ['#000000', '#c259b7', '#000000', '#5f91dd', '#000000', '#5fddab', '#000000', '#a8dc6d', '#000000'], dir: 103},
+        info: {
+            name: "?CORRUPT[Corrupted] ?UNIQUE[Item Box] Tile",
+            description: "?MOVE[(On Pass)] Gain a random ?RARE[Item].\nIt has a ?CHANCE[100% Chance] to be ?CORRUPT[Corrupted]."
+        },
+        actionsOnLand: [],
+        actionsOnPassing: [
+            () => runAction_sound("pack_open", 0.5, 0.8),
+            () => runAction_loadReg_newItem(
+                randomSingleItemRefFromWeightedPool(getStreamlinedFullItemPoolWithRarityWeightings().filter(i => isItemCorruptable(i.item))), 
+                {}, true
+            ),
+            () => runAction_editCharItems(accessCurrentTurnChar(), accessItemReg()),
+        ],
+        baseRegs: {},
+        imageUrl: 'item_box_corrupt',
     },
 
     job: {
@@ -1129,6 +1237,27 @@ export const TILE_TYPES = {
         ],
         baseRegs: {},
         imageUrl: 'job',
+    },
+
+    jumppad_forward: {
+        ref: "jumppad_forward",
+        colour: { cols: ['#758990', '#57596c', '#373b4e'], dir: 111},
+        info: {
+            name: "?CHANGE[Faulty Jump-Pad] Tile ?MOVE[(Forward)]",
+            description: "?MOVE[(On Pass)] ?MOVE[Jump forward] to a random Tile that's up to ?DIST[7 ETu] horizontally from this Tile. ?MOVE[Triggers the Tile's effects upon landing]."
+        },
+        actionsOnLand: [],
+        actionsOnPassing: [
+            () => runAction_sound("jumppad", 1, randomNumberRange(0.8, 1.1)),
+            () => runAction_sound("whoosh", 1, randomNumberRange(0.8, 1.1)),
+            () => runAction_loadReg_tileList(
+                tlList_xPosGreaterThanValue((getTileGlobalXPos(accessTileReg()) + tileUnitsToDist(7)), false,   // Tiles not too far away
+                    tlList_xPosGreaterThan(accessTileReg(), true,                                               // Tiles further than Jump Pad
+                        tlList_inDimension(getTileDimension(accessTileReg()))))),                               // Tiles in dimension
+            () => runAction_teleport(accessCurrentTurnChar(), 0, true, "jump", randomSingleElementFromBalancedList(accessTileListReg())),
+        ],
+        baseRegs: {},
+        imageUrl: 'jumppad',
     },
 
     loki: {
@@ -1248,7 +1377,7 @@ export const TILE_TYPES = {
         colour: { cols: ['#9d7bc0', '#5f2b2b'], dir: 130},
         info: {
             name: "Minus Tile (3)",
-            description: "?MOVE[Jump backwards] 3 Tiles. Will trigger the Tile's effects upon landing.",
+            description: "?MOVE[Jump backwards] 3 Tiles. ?MOVE[Triggers the Tile's effects upon landing].",
             quip: "Pushing 30 btw talking bout some 'it kinda looks like cock'."
         },
         actionsOnLand: [
@@ -1264,7 +1393,7 @@ export const TILE_TYPES = {
         colour: { cols: ['#aa83d1', '#703434'], dir: 135},
         info: {
             name: "Minus Tile (5)",
-            description: "?MOVE[Jump backwards] 5 Tiles. Will trigger the Tile's effects upon landing.",
+            description: "?MOVE[Jump backwards] 5 Tiles. ?MOVE[Triggers the Tile's effects upon landing].",
         },
         actionsOnLand: [
             () => runAction_sound("boing", 1, randomNumberRange(0.6, 0.9)),
@@ -1279,7 +1408,7 @@ export const TILE_TYPES = {
         colour: { cols: ['#6d5486', '#722626'], dir: 140},
         info: {
             name: "Minus Tile (7)",
-            description: "?MOVE[Jump backwards] 7 Tiles. Will trigger the Tile's effects upon landing.",
+            description: "?MOVE[Jump backwards] 7 Tiles. ?MOVE[Triggers the Tile's effects upon landing].",
         },
         actionsOnLand: [
             () => runAction_sound("boing", 1, randomNumberRange(0.6, 0.9)),
@@ -1422,7 +1551,7 @@ export const TILE_TYPES = {
         colour: { cols: ['#82c3db', '#996ab0'], dir: 180},
         info: {
             name: "Plus-Minus Tile (2)",
-            description: "?MOVE[Jump forward] 2 Tiles. ?CHANCE[45% Chance] to ?MOVE[jump backwards] instead. Will trigger the Tile's effects upon landing."
+            description: "?MOVE[Jump forward] 2 Tiles. ?CHANCE[45% Chance] to ?MOVE[jump backwards] instead. ?MOVE[Triggers the Tile's effects upon landing]."
         },
         actionsOnLand: [
             () => runAction_sound("boing", 1, randomNumberRange(0.8, 1.1)),
@@ -1441,7 +1570,7 @@ export const TILE_TYPES = {
         colour: { cols: ['#70bfdc', '#8b4cab'], dir: 180},
         info: {
             name: "Plus-Minus Tile (4)",
-            description: "?MOVE[Jump forward] 4 Tiles. ?CHANCE[45% Chance] to ?MOVE[jump backwards] instead. Will trigger the Tile's effects upon landing."
+            description: "?MOVE[Jump forward] 4 Tiles. ?CHANCE[45% Chance] to ?MOVE[jump backwards] instead. ?MOVE[Triggers the Tile's effects upon landing]."
         },
         actionsOnLand: [
             () => runAction_sound("boing", 1, randomNumberRange(0.8, 1.1)),
@@ -1460,7 +1589,7 @@ export const TILE_TYPES = {
         colour: { cols: ['#0ebfff', '#313e9c', '#cd45d9'], dir: 180},
         info: {
             name: "Plus-Minus Tile (6)",
-            description: "?MOVE[Jump forward] 6 Tiles. ?CHANCE[45% Chance] to ?MOVE[jump backwards] instead. Will trigger the Tile's effects upon landing."
+            description: "?MOVE[Jump forward] 6 Tiles. ?CHANCE[45% Chance] to ?MOVE[jump backwards] instead. ?MOVE[Triggers the Tile's effects upon landing]."
         },
         actionsOnLand: [
             () => runAction_sound("boing", 1, randomNumberRange(0.8, 1.1)),
@@ -1618,12 +1747,20 @@ export const TILE_TYPES = {
         colour: { cols: ['#ddd189', '#b48b33', '#ddd189', '#b5af8b'], dir: 33},
         info: {
             name: "Pyramid Peak",
-            description: "?MOVE[(On Pass)] ?HEAL[Heal 20 Health].",
+            description: "?MOVE[(On Pass)] ?HEAL[Heal 20 Health] and gain ?MOVEMULT[+0.4 Movement Multiplier] for ?TURN[next Turn].",
         },
         actionsOnLand: [],
-        actionsOnPassing: [           
+        actionsOnPassing: [        
+            () => runAction_sound("blessing", 0.4, 0.5),   
             () => runAction_sound("heal", 0.8, randomNumberRange(1, 1.2)),
             () => runAction_heal(accessCurrentTurnChar(), 20),
+            () => runAction_effect(accessCurrentTurnChar(), "t_movement_multiplier_increase_flat", {
+                name: "?YELLOW[Blessing of the Sun]",
+                colourOverride: "#f7d370",
+                imgOverride: "sun",
+            }, {
+                numRegs: {increase: 0.4}
+            }, 1, true)
         ], 
         baseRegs: {},
         imageUrl: 'bricks',
@@ -1667,7 +1804,7 @@ export const TILE_TYPES = {
         actionsOnPassing: [
             () => runAction_ifElse_condition(accessCurrentTurnChar().player && charCanGetItems(accessCurrentTurnChar()), 3, 0), // No sand for bots because they can't consistently remove it
             // TRUE v
-                () => runAction_ifElse_chance(accessCurrentTurnChar(), 0.95, 0, 2), // Avoids Murphy's Law creating a LOT of sand
+                () => runAction_ifElse_chance(accessCurrentTurnChar(), 0.8, 0, 2), // Avoids Murphy's Law creating a LOT of sand
                 // FALSE v
                     () => runAction_loadReg_newItem("sand"),
                     () => runAction_editCharItems(accessCurrentTurnChar(), accessItemReg(), false, true),
@@ -1905,7 +2042,7 @@ export const TILE_TYPES = {
         colour: { cols: ['#ceb084', '#b4b06d'], dir: 0},
         info: {
             name: "Spring Tile",
-            description: "?MOVE[(On Pass)] ?MOVE[Jumps] to the next Tile, or a random Tile of a specified set of options. Will trigger the Tile's effects upon landing."
+            description: "?MOVE[(On Pass)] ?MOVE[Jumps] to the next Tile, or a random Tile of a specified set of options. ?MOVE[Triggers the Tile's effects upon landing]."
         },
         actionsOnLand: [], // In theory you can't land on this tile
         actionsOnPassing: [
@@ -2150,7 +2287,7 @@ export const TILE_TYPES = {
         colour: {cols: ['#e3ffaf', '#a3bd73', '#60895f'], dir: 180},
         info: {
             name: "?END[Trial of] ?LUCK[Fate]",
-            description: "?MOVE[(On Pass)] ?CHANCE[7.77% Chance] to take ?DMG[13 Damage]."
+            description: "?MOVE[(On Pass)] ?CHANCE[7.77% Chance] to take ?DMG[20 Damage]."
         },
         actionsOnLand: [],
         actionsOnPassing: [
@@ -2226,11 +2363,11 @@ export const TILE_TYPES = {
         colour: {cols: ['#ffafce', '#bd738f', '#895f6f'], dir: 0},
         info: {
             name: "?END[Trial of] ?DEVIL[Force]",
-            description: "?MOVE[(On Pass)] Take ?DMG[2 Damage]."
+            description: "?MOVE[(On Pass)] Take ?DMG[3 Damage]."
         },
         actionsOnLand: [],
         actionsOnPassing: [
-            () => runAction_damage(accessCurrentTurnChar(), accessCurrentTurnChar(), 2, "$name ?VIOLET[failed the] ?DEVIL[Trial of Force].", {sfx: "damage_taken", vol: 0.2}),
+            () => runAction_damage(accessCurrentTurnChar(), accessCurrentTurnChar(), 3, "$name ?VIOLET[failed the] ?DEVIL[Trial of Force].", {sfx: "damage_taken", vol: 0.2}),
         ],
         baseRegs: {},
         imageUrl: 'trial_force',
@@ -2355,7 +2492,7 @@ export const TILE_TYPES = {
         colour: { cols: ['#70bfdc', '#7378d1', '#3c52cd'], dir: 111},
         info: {
             name: "?MOVE[Whirlpool] Tile",
-            description: "?MOVE[Jump] to a random Tile within ?DIST[5 ETu]. Will trigger the Tile's effects upon landing."
+            description: "?MOVE[Jump] to a random Tile within ?DIST[5 ETu]. ?MOVE[Triggers the Tile's effects upon landing]."
         },
         actionsOnLand: [
             () => runAction_sound("boing", 1, randomNumberRange(0.8, 1.1)),
@@ -2372,13 +2509,13 @@ export const TILE_TYPES = {
         colour: {cols: ['#95b638', '#69b63f', '#0fdb5a', '#35df0f', '#469930', '#aac524'], dir: 90},
         info: {
             name: "?DEW[Yggdrasil] Tile",
-            description: "?RAINBOW[Reroll] every Tile within a ?DIST[7 ETu] radius to a ?OHEAL[Healing-based] Tile."
+            description: "?RAINBOW[Reroll] every Tile within a ?DIST[6 ETu] radius to a ?OHEAL[Healing-based] Tile."
         },
         actionsOnLand: [
             () => runAction_sound("shrine", 0.6, 1.5),
             () => runAction_sound("bathbomb", 0.7, 0.7),
             () => runAction_overlay("yggdrasil", "#91ff95", 0.8, 10, 10, 2000),
-            () => runAction_loopGen_tileList(tlList_unlocked(true, tlList_withinDist(accessTileReg(), tileUnitsToDist(7))), 1),
+            () => runAction_loopGen_tileList(tlList_unlocked(true, tlList_withinDist(accessTileReg(), tileUnitsToDist(6))), 1),
             // LOOP v
                 () => runAction_tileTypeUpdate(accessCurrentLoopTile(), randomSingleElementFromWeightedList(tilePool_healing)),
             () => runAction_tileReactivityUpdate(),
@@ -2397,7 +2534,7 @@ export function tileGenerationActions(tile: Tile) : Tile {
 
     // Roll Random gains a random type
     if(tile.type.ref === "rollRandom") {
-        tile.type = hitChance(TWILIGHT_TILE_EMPTY_CHANCE) ? TILE_TYPES["empty"] : TILE_TYPES[randomSingleElementFromWeightedList(tilePool_generalRandom) as TileTypeRef]
+        tile.type = hitChance(MS_TWILIGHT_TILE_EMPTY_CHANCE) ? TILE_TYPES["empty"] : TILE_TYPES[randomSingleElementFromWeightedList(tilePool_generalRandom) as TileTypeRef]
         tile.regs = tile.type.baseRegs,
         tile.hidden = true // Hides the tile after randomly rolling it.
         markTileAsModified(tile)

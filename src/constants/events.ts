@@ -1039,7 +1039,7 @@ export const ALL_EVENTS = { // butter fingers drops an item in front of you
         ref: "gihun", mapSection: "glass",
         repeatable: false,
         
-        weightModifier: 0.2, 
+        weightModifier: 1.5, // Condition is rare to set-up
         pullCondition: () => preconditionEval(
             accessCurrentTurnChar().onTile.type.ref.startsWith("glassBridge") &&
             botSpawnConditions(accessCurrentTurnChar())

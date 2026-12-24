@@ -1,7 +1,7 @@
-import { accessCurrentLoopChar, accessCurrentLoopTile, accessCurrentTurnChar, accessEffectOwnerChar, accessEffectReg, accessEffNumVals, accessEffStrVals, accessFullCharList, accessItemReg, accessMovementsRemainingReg, accessNumValueReg, accessRngRangeRegisterVal } from "../helpers/action-utils/action-register-access"
+import { accessChoiceRegisterIndex, accessCurrentLoopChar, accessCurrentLoopTile, accessCurrentTurnChar, accessEffectOwnerChar, accessEffectReg, accessEffNumVals, accessEffStrVals, accessFullCharList, accessItemReg, accessMovementsRemainingReg, accessNumValueReg, accessRngRangeRegisterVal } from "../helpers/action-utils/action-register-access"
 import { computeEffectiveValue_income } from "../helpers/action-utils/action-value-effects"
 import { chList_alive, chList_notThisTurn, chList_onTile, chList_withinDist, chListTemplate_aliveNearToChar, chListTemplate_aliveOnCharsTile, tlList_dance, tlList_inDimension } from "../helpers/action-utils/list-filters"
-import { runAction_card, runAction_cleanseEffect, runAction_overlay, runAction_damage, runAction_effect_ACYCLIC, runAction_endTurn, runAction_heal, runAction_ifElse_chance, runAction_ifElse_condition, runAction_loadReg_rollRangeRng, runAction_loopGen_charList, runAction_message, runAction_randomItemUse_ACYCLIC, runAction_sound, runAction_teleport, runAction_waitSeconds, runAction_loadReg_movementsRemainingUpdate, runAction_itemEditRegs, runAction_printToConsole, runAction_killPlayer, runAction_loopGen_number, runAction_loadReg_newItem_ACYCLIC, runAction_editCharItems, runAction_loopGen_tileList, runAction_tileTypeUpdate, runAction_tileReactivityUpdate, runAction_loadActionsToRunInstantly, runAction_music, runAction_dialogueLine, runAction_dialogueClose, runAction_itemDrop, runAction_loadReg_numValueReg, runAction_effectFromWeightedPoolItem_ACYCLIC, runAction_money, runAction_alert } from "../helpers/actions"
+import { runAction_card, runAction_cleanseEffect, runAction_overlay, runAction_damage, runAction_effect_ACYCLIC, runAction_endTurn, runAction_heal, runAction_ifElse_chance, runAction_ifElse_condition, runAction_loadReg_rollRangeRng, runAction_loopGen_charList, runAction_message, runAction_randomItemUse_ACYCLIC, runAction_sound, runAction_teleport, runAction_waitSeconds, runAction_loadReg_movementsRemainingUpdate, runAction_itemEditRegs, runAction_printToConsole, runAction_killPlayer, runAction_loopGen_number, runAction_loadReg_newItem_ACYCLIC, runAction_editCharItems, runAction_loopGen_tileList, runAction_tileTypeUpdate, runAction_tileReactivityUpdate, runAction_loadActionsToRunInstantly, runAction_music, runAction_dialogueLine, runAction_dialogueClose, runAction_itemDrop, runAction_loadReg_numValueReg, runAction_effectFromWeightedPoolItem_ACYCLIC, runAction_money, runAction_alert, runAction_effectUpdateRegValue, runAction_choice } from "../helpers/actions"
 import { charHasEffect_ACYCLIC, charMaxHP, getCharFromRef, isCharAlive, isCharInDimension } from "../helpers/char-utils"
 import { getTileDimension, getTileGlobalXPos } from "../helpers/map-utils"
 import { randomNumberRange, randomSingleItemRefFromWeightedPool_ACYCLIC, randomWholeNumberRange, randomSingleElementFromWeightedList } from "../helpers/rng"
@@ -117,26 +117,156 @@ export const STATUS_EFFECT_TYPES = {
 
     dimension_effects_end: {
         ref: "dimension_effects_end", category: "positive", info: {name: "?END[The End]",
-        description: "?MOVE[+7 Turn Movement]. Total ?MOVE[Turn Movement] has a minimum value of 1.\nYou cannot be ?CHAOS[teleported or displaced] outside of your own ?MOVE[Turn Movement]."},
+        description: "?COSMIC[^2/3] ?MOVE[Turn Movement]. Total ?MOVE[Turn Movement] has a minimum value of 1.\nYou cannot be ?CHAOS[teleported or displaced] outside of your own ?MOVE[Turn Movement].\nAt the ?TURN[start of each Turn], choose a ?RAINBOW[Finality]."},
         colourOverride: "#ae99b0",
         imgOverride: "end_icon",
         unique: true,
         uncurable: true,
         persistThroughDeath: true,
         regs: {},
-        // No actions - handled in computeEffectiveValue_movement
+        actionsOnTurnStart: [
+            // Finalities
+            () => runAction_sound("death_bell", 0.1, 3),
+            () => runAction_choice("Choose a ?RAINBOW[Finality].", [
+                // 0
+                "?LOKI[--- Longevity ---]\n" + 
+                "Gain ?MOVEMULT[+1 Movement Multiplier] for ?TURN[this Turn].\n" + 
+                "?OHEAL[Overheal HP] equal to ?ORANGE[X]?BLUE[%] of your ?HEALTH[Max Health], " + 
+                "where ?ORANGE[X]?BLUE[%] = ?HEALTH[Max Health] / ?HEALTH[Current Health].\n",
+                
+                // 1
+                "?BSHRINE[--- Resolve ---]\n" + 
+                "Reduce incoming ?DMG[Damage] by ?DMG[5] (min. 1) for ?TURN[this Turn].\n" + 
+                "Gain a ?OHEAL[permanent] stack of ?DEW[Evolution], giving ?HEALTH[+1 Max Health] and ?MOVE[+5% Turn Movement].",
+
+                // 2
+                "?GOLDEN[--- Prosperity ---]\n" + 
+                "Greatly increase the odds of rarer ?RARE[Items] appearing in the ?SHOP[Turn Shop] for ?TURN[this Turn].\n" + 
+                "+?MONEY[$40] (affected by ?MONEY[Income] Bonuses).",
+
+                // 3
+                "?BRIGHT[--- Patience ---]\n" + 
+                "?TURN[End this Turn early].\n" + 
+                "Gain the ?RESULT[2nd effect] of all 3 other choices (?OHEAL[Overheal], ?DEW[Evolution], and ?MONEY[Money]).",
+            ]),
+            () => runAction_ifElse_condition(accessChoiceRegisterIndex() === 0, 1, 5),
+            // Longevity
+                () => runAction_loadActionsToRunInstantly([
+                    () => runAction_sound("heal", 0.8, 0.7),
+                    () => runAction_effect_ACYCLIC(
+                        accessCurrentTurnChar(), 
+                        "t_movement_multiplier_increase_flat",
+                        {
+                            name: "?RAINBOW[Finality] of ?LOKI[Longevity]",
+                            imgOverride: "tree",
+                            colourOverride: "#5da85f",
+                            uncurable: true,
+                        }, {
+                            numRegs: {increase: 1}
+                        },
+                        1,
+                        false
+                    ),
+                    () => runAction_heal(
+                        accessCurrentTurnChar(), 
+                        charMaxHP(accessCurrentTurnChar()) * charMaxHP(accessCurrentTurnChar()) / accessCurrentTurnChar().currentHealth,
+                        true
+                    ),
+                ]),
+            // Else...
+                () => runAction_ifElse_condition(accessChoiceRegisterIndex() === 1, 1, 3),
+                // Resolve
+                    () => runAction_loadActionsToRunInstantly([
+                        () => runAction_sound("sparkle", 0.8, 1.5),
+                        () => runAction_sound("block", 0.6, 1.2),
+                        () => runAction_effect_ACYCLIC(
+                            accessCurrentTurnChar(), 
+                            "t_damage_reduction_flat", 
+                            {
+                                name: "?RAINBOW[Finality] of ?BSHRINE[Resolve]",
+                                imgOverride: "shield",
+                                colourOverride: "#6c3325",
+                                uncurable: true,
+                            }, {
+                                numRegs: {damageReduction: 5}
+                            }, 
+                            1,
+                            false
+                        ),
+                        () => runAction_ifElse_condition(!charHasEffect_ACYCLIC(accessCurrentTurnChar(), "evolution"), 1, 1),
+                        // TRUE v
+                            // Give evolution if char somehow doesn't have it
+                            () => runAction_effect_ACYCLIC(accessCurrentTurnChar(), "evolution", {}, {}, -1, true),
+                        // FALSE v
+                            () => runAction_effectUpdateRegValue( // Update Regs
+                                accessCurrentTurnChar().statusEffects.filter(e => e.type.ref === "evolution")[0], 
+                                {numRegs: {
+                                    increase: (accessCurrentTurnChar().statusEffects.filter(e => e.type.ref === "evolution")[0].type.regs.numRegs?.increase ?? 0.05) + 0.05,
+                                    health: (accessCurrentTurnChar().statusEffects.filter(e => e.type.ref === "evolution")[0].type.regs.numRegs?.health ?? 1) + 1
+                                }}
+                            ),
+                    ]),
+                // Else...
+                    () => runAction_ifElse_condition(accessChoiceRegisterIndex() === 2, 1, 1),
+                    // Prosperity
+                        () => runAction_loadActionsToRunInstantly([
+                            () => runAction_sound("spark", 0.3, 0.6),
+                            () => runAction_effect_ACYCLIC(
+                                accessCurrentTurnChar(), 
+                                "t_turn_shop_streamline_factor_increase", 
+                                {
+                                    name: "?RAINBOW[Finality] of ?GOLDEN[Prosperity]",
+                                    imgOverride: "stars",
+                                    colourOverride: "#d8d68c",
+                                    uncurable: true,
+                                    hidden: false,
+                                }, {
+                                    numRegs: {increase: 4}
+                                }, 
+                                1,
+                                false
+                            ),
+                            () => runAction_money(accessCurrentTurnChar(), computeEffectiveValue_income(40, accessCurrentTurnChar()))
+                        ]),
+                    // Else Patience
+                        () => runAction_loadActionsToRunInstantly([
+                            () => runAction_sound("blessing", 0.2, 0.4),
+                            () => runAction_sound("mult", 0.3, 0.5),
+                            () => runAction_money(accessCurrentTurnChar(), computeEffectiveValue_income(40, accessCurrentTurnChar())),
+                            () => runAction_heal(
+                                accessCurrentTurnChar(), 
+                                charMaxHP(accessCurrentTurnChar()) * charMaxHP(accessCurrentTurnChar()) / accessCurrentTurnChar().currentHealth,
+                                true
+                            ),
+                            () => runAction_ifElse_condition(!charHasEffect_ACYCLIC(accessCurrentTurnChar(), "evolution"), 1, 1),
+                            // TRUE v
+                                // Give evolution if char somehow doesn't have it
+                                () => runAction_effect_ACYCLIC(accessCurrentTurnChar(), "evolution", {}, {}, -1, true),
+                            // FALSE v
+                                () => runAction_effectUpdateRegValue( // Update Regs
+                                    accessCurrentTurnChar().statusEffects.filter(e => e.type.ref === "evolution")[0], 
+                                    {numRegs: {
+                                        increase: (accessCurrentTurnChar().statusEffects.filter(e => e.type.ref === "evolution")[0].type.regs.numRegs?.increase ?? 0.05) + 0.05,
+                                        health: (accessCurrentTurnChar().statusEffects.filter(e => e.type.ref === "evolution")[0].type.regs.numRegs?.health ?? 1) + 1
+                                    }}
+                                ),
+                            () => runAction_endTurn(),
+                        ]),
+            () => runAction_waitSeconds(0.2),
+        ]
+        // Movement handled in computeEffectiveValue_movement
     },
 
     evolution: {
         ref: "evolution", category: "positive", info: {name: "?DEW[Evolution]",
-        description: "?MOVE[+$nreg_increase Turn Movement] and ?HEALTH[+$nreg_health Max Health]."},
+        description: "?MOVE[+$nreg_increase% Turn Movement] and ?HEALTH[+$nreg_health Max Health]."},
         imgOverride: "up_arrow",
         colourOverride: "#a9d168",
         uncurable: true,
         unique: true,
         persistThroughDeath: true,
         regs: {
-            numRegs: {increase: 2, health: 1},
+            numRegs: {increase: 0.05, health: 1},
             strRegs: {allTiles: "."} // Tracks tiles that have already triggered
         },
         // Does not actually give the maxHealth, that is given by the tile. This only does the movement and shows the health given
@@ -770,6 +900,27 @@ export const STATUS_EFFECT_TYPES = {
                         () => runAction_damage(accessCurrentTurnChar(), accessCurrentTurnChar(), 200, "$name was hit by a ?DEEPRED[meteor]."), // Damage current player AFTER so that the excess actions are not cancelled                
                         () => runAction_message("You got hit by a meteor and took ?DMG[200 Damage]."),
                     ]),
+        ]
+    },
+
+    compulsion: {
+        ref: "compulsion", category: "negative", info: {name: "?COMPULS[Accursed Compulsion]",
+        description: "Pull a ?DEEPRED[Curse Card] at the ?TURN[end of your Turn].\n" + 
+        "?MOVEMULT[+]?CHANGE[{$nreg_movementIncrease}] ?MOVEMULT[Movement Multiplier] that ?CHANGE[increases by {0.15}] at the ?TURN[end of each Turn]."},
+        imgOverride: "compulsion_shrine",
+        colourOverride: "#343434",
+        uncurable: true,
+        unique: true,
+        regs: {
+            numRegs: {movementIncrease: 0.15}
+        },
+        actionsOnTurnEnd: [
+            () => runAction_effectUpdateRegValue(accessEffectReg(), {numRegs: {movementIncrease: Math.round(((accessEffNumVals().movementIncrease ?? 0) * 100) + 15) / 100}}),
+            () => runAction_sound("cshrine", 1, 0.7),
+            () => runAction_sound("timeshift", 0.4, 0.7),
+            () => runAction_overlay("compulsion", "#ff5050", 0.4, 10, 200, 300),
+            () => runAction_card("curse"),
+            () => runAction_waitSeconds(0.2), // Nice to have a delay when multiple cards are pulled in a row
         ]
     },
 

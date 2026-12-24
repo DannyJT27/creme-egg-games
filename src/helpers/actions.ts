@@ -23,7 +23,7 @@ import { getStreamlinedFullItemPoolWithRarityWeightings } from "../constants/wei
 import { ALL_JOBS, type JobRef } from "../constants/jobs";
 import { createBot, type BotCharsRef } from "../constants/characters";
 import { TILE_TYPES, type TileTypeRef } from "../constants/tiles";
-import { CARD_HISTORY_LIMIT, MAX_DICE_EQUIPPED, MAX_ITEMS_HELD, NON_GLOBAL_EVENT_WEIGHT_MODIFIER, VOICE_RULE_DEFAULT_DURATION } from "../constants/game-config";
+import { CARD_PULL_HISTORY_LIMIT, MAX_DICE_EQUIPPED, MAX_ITEMS_HELD, NON_GLOBAL_EVENT_WEIGHT_MODIFIER, VOICE_RULE_DEFAULT_DURATION } from "../constants/game-config";
 import { ALL_EVENTS, type EventRef } from "../constants/events";
 import { addMusic, removeMusic } from "./music";
 import { getPlayingCardName, playingCardsEqual } from "./play-card-utils";
@@ -103,7 +103,7 @@ export async function runAction_card(
 
     const eventCard = ALL_CARDS[chosenCardRef]
     thisChar.cardHistory.unshift(eventCard)
-    if (thisChar.cardHistory.length > CARD_HISTORY_LIMIT) thisChar.cardHistory.pop()
+    if (thisChar.cardHistory.length > CARD_PULL_HISTORY_LIMIT) thisChar.cardHistory.pop()
     lastCardPulledReg.set(eventCard)
 
     // Extra card effects (handle before card actions so that the card actions run first)
@@ -622,7 +622,7 @@ export async function runAction_dimension(
             actionsToQueue.push(...[ // Return to spawn tile in failed cases
                 () => runAction_teleport(target, 0, false, "teleport", target.spawnTile),
                 ...(isCharsCurrentTurn(target) ? [
-                    () => runAction_waitSeconds(2),
+                    () => runAction_waitSeconds(1.5),
                     () => runAction_message("Something was off with the Tile you were on before, so you've been sent back to your ?SPAWN[Spawn Point].")
                 ] : []),
             ])
@@ -630,7 +630,7 @@ export async function runAction_dimension(
     } else {
         actionsToQueue.push(...[ // Spawn at start of dimension. Teleport action saves the tile accordingly
             () => runAction_teleport(target, 0, false, "teleport", accessFullDimensionalMapList()[newDimension][0].tileList[0]),
-            ...(isCharsCurrentTurn(target) ? [() => runAction_waitSeconds(2)] : []),
+            ...(isCharsCurrentTurn(target) ? [() => runAction_waitSeconds(1.5)] : []),
         ])
     }
 
@@ -917,8 +917,9 @@ export async function runAction_effect_ACYCLIC(
     regOverrides: RegisterValues = {},
     duration: number = 1,
     extraTurnIfAlreadyMoved: boolean = true, // Effect gains an extra turn of usage if the character gets it during/after turn movement phase
+    silent: boolean = false,
 ) {
-    await runAction_effect(target, effectType as StatusEffectRef, typeOverrides, regOverrides, duration, extraTurnIfAlreadyMoved)
+    await runAction_effect(target, effectType as StatusEffectRef, typeOverrides, regOverrides, duration, extraTurnIfAlreadyMoved, silent)
 }
 
 // Sends an update to a specific existing effect to change register values. Only recommended to be used for unique effects with dynamic values.
@@ -1865,8 +1866,8 @@ export async function runAction_printToConsole(
 export async function runAction_shop(
     config: ShopConfig
 ) {
-    // If player is blind, do nothing as if they just walk past the shop
-    if(!charHasEffect(accessCurrentTurnChar(), "blindness")) {
+    // If player is blind or has a turn ended early, the shop should not open
+    if(!charHasEffect(accessCurrentTurnChar(), "blindness") && !get(endTurnEarly)) {
         shopRerolls.set(computeEffectiveValue_shopRerolls(1, accessCurrentTurnChar()))
         currentShopConfig.set(config)
         showingShop.set(true)

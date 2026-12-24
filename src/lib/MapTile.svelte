@@ -1,9 +1,10 @@
 <script lang="ts">
-    import { getTileGlobalXPos, hideDescription, showDescription } from "../helpers/map-utils";
+    import { getTileGlobalXPos, getTileLocalId, hideDescription, showDescription } from "../helpers/map-utils";
     import type { ColourGradient, Tile } from "../types/types"
     import TileConnectionArrow from "./TileConnectionArrow.svelte";
     import { descriptionBoxExtraLines, fireTileUpdate, tileChoiceId, tileIdsToChoose } from "../store/store";
     import { charHasEffect, getCurrentTurnCharObj } from "../helpers/char-utils";
+    import { SHOW_ALL_TILE_CONNECTIONS } from "../constants/game-config";
 
     export let tileRef: Tile
     $: tileInfo = $fireTileUpdate ? tileRef : tileRef
@@ -56,7 +57,8 @@
     on:mouseleave={() => {hovered = false; hideDescription()}}
     on:keydown={() => {}}
     on:click={() => {
-        console.log(`x: ${getTileGlobalXPos(tileInfo)}, y: ${tileInfo.pos.y}, sec: ${tileInfo.mapSection}, id: ${tileInfo.tileId}, ref: ` + tileInfo.type.ref)
+        console.log(`x: ${getTileGlobalXPos(tileInfo)}, y: ${tileInfo.pos.y}, sec: ${tileInfo.mapSection}, id: ${tileInfo.tileId}, L-x: ${tileInfo.pos.x}, L-id: ${getTileLocalId(tileInfo)}, ref: `
+        + tileInfo.type.ref)
         if (isChoosable) tileChoiceId.set(tileInfo.tileId)
     }}
 >
@@ -71,7 +73,7 @@
     </div>
 </div>
 
-{#if hovered}
+{#if (hovered || SHOW_ALL_TILE_CONNECTIONS)}
     {#each tileInfo.nextTiles as next}
         <TileConnectionArrow from={tileInfo} to={next} />
     {/each}

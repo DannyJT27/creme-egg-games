@@ -3,7 +3,7 @@ import { MAP_SECTIONS, type MapSectionRef } from "../constants/map"
 import type { GameAction, GameCharacter, Information, MapDimension, MapSectionLayout, RegisterValues, Tile } from "../types/types"
 import { characterList, descriptionBoxContents, descriptionBoxExtraLines, descriptionBoxRegisterContext, dimensionalMapSectionList, modifiedTiles, showDescriptionBox } from "../store/store"
 import { runAction_trapDurabilityDecrement, runDynamicAction_loadReg_tileInfo, runDynamicAction_loadReg_trapInfo } from "./actions"
-import { DYNAMIC_MAP_STRUCTURE } from "../constants/game-config"
+import { MAP_STRUCTURE } from "../constants/game-config"
 
 // Map section width
 export function getWidthOfMapSection(section: MapSectionLayout, finalSectionPadding: boolean = false) {
@@ -69,6 +69,12 @@ export function getTileFromId(id: number) : Tile {
     return get(dimensionalMapSectionList)[0][0].tileList[0]
 }
 
+// Id of tile within mapsection - helpful when building new sections
+export function getTileLocalId(tile: Tile) : number {
+    const tileZero = getAllTiles().filter(t => t.mapSection === tile.mapSection)[0]
+    return tile.tileId - tileZero.tileId
+}
+
 // Get all tile actions
 export function getTilePassingActions(tile: Tile) : GameAction[] {
     const trapActionList: GameAction[] = [];
@@ -130,6 +136,6 @@ export function hideDescription() {
 // For saves
 export function markTileAsModified(tile: Tile) {
     // Prevents this from running on tiles not actually in the map
-    if(![...DYNAMIC_MAP_STRUCTURE, "field", "stronghold", "hell", "super_hell", "end"].includes(tile.mapSection)) return
+    if(![...MAP_STRUCTURE, "field", "stronghold", "hell", "super_hell", "end"].includes(tile.mapSection)) return
     if(!get(modifiedTiles).includes(tile)) modifiedTiles.update(l => [...l, tile])
 }

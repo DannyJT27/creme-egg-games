@@ -42,6 +42,15 @@ export const MAP_SECTIONS = {
         bgColour: {cols: ["#874e6e", "#a271b5", "#946fc8", "#837fb8", "#835e97"], dir: 10}
     },
 
+    // Dance Floor - Long sequence of Dance Tiles that shuffle each Turn.
+    dance: {
+        name: 'Dance Floor',
+        ref: 'dance',
+        tileList: buildMapSection('dance'),
+        inDimension: MapDimension.overworld,
+        bgColour: {cols: ['#864646', '#826246', '#4a8f4a', '#626288', '#896889', '#836464'], dir: -10},
+    },
+
     // Desert - Sand-based area with a pyramid and a minefield.
     desert: {
         name: 'Desert',
@@ -98,11 +107,11 @@ export const MAP_SECTIONS = {
         bgColour: {cols: ["#817182", "#959095", "#a89ea9", "#a78ba8"], dir: 20}
     },
 
-    // temp
-    temp: {
-        name: 'temp',
-        ref: 'temp',
-        tileList: buildMapSection('temp'),
+    // All Tiles - For dev purposes
+    all_tiles: {
+        name: 'All Tiles',
+        ref: 'all_tiles',
+        tileList: buildMapSection('all_tiles'),
         inDimension: 0,
         bgColour: {cols: ["#444444"], dir: 0}
     },

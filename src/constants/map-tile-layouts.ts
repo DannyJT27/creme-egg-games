@@ -79,23 +79,24 @@ function addLineOfTiles(initTile: Tile, newTiles: Tile[], finalTile: Tile | null
 
 const funcs: Record<string, Tile[]> = {
     // Core points of overworld
-    "field":        buildMapSection_field("field"),
-    "stronghold":   buildMapSection_stronghold("stronghold"),
+    "field":        buildMapSection_field(),
+    "stronghold":   buildMapSection_stronghold(),
 
     // Potential MapSections in overworld
-    "backrooms":    buildMapSection_backrooms("backrooms"),
-    "casino":       buildMapSection_casino("casino"),
-    "desert":       buildMapSection_desert("desert"),
-    "glass":        buildMapSection_glass("glass"),
-    "twilight":     buildMapSection_twilight("twilight"),
+    "backrooms":    buildMapSection_backrooms(),
+    "casino":       buildMapSection_casino(),
+    "dance":        buildMapSection_dance(),
+    "desert":       buildMapSection_desert(),
+    "glass":        buildMapSection_glass(),
+    "twilight":     buildMapSection_twilight(),
 
     // Other Dimensions
-    "hell":         buildMapSection_hell("hell"),
-    "super_hell":   buildMapSection_superHell("super_hell"),
-    "end":          buildMapSection_end("end"),
+    "hell":         buildMapSection_hell(),
+    "super_hell":   buildMapSection_superHell(),
+    "end":          buildMapSection_end(),
 
     // Debug
-    "temp":         buildMapSection_temp("temp"),
+    "all_tiles":    buildMapSection_allTiles(),
 }
 
 export function buildMapSection(arg: string): Tile[] { // Export function for map.ts
@@ -106,7 +107,8 @@ export function buildMapSection(arg: string): Tile[] { // Export function for ma
 // Each of these functions construct a specific map section template using the helper functions above
 // A tile with x:0,y:0, uses RELATIVE positioning, making use of dir and a distance to move from the previous tile
 
-function buildMapSection_field(ms: string): Tile[] {
+function buildMapSection_field(): Tile[] {
+    const ms = "field"
     const tl = [] as Tile[] // Full Tile List
 
     // Theme: Starting area, should be "lightweight" to introduce people to the game
@@ -171,7 +173,8 @@ function buildMapSection_field(ms: string): Tile[] {
     return tl
 }
 
-function buildMapSection_stronghold(ms: string): Tile[] {
+function buildMapSection_stronghold(): Tile[] {
+    const ms = "stronghold"
     const tl = [] as Tile[] // Full Tile List
 
     const FILLED_CHANCE = 0.2
@@ -212,7 +215,8 @@ function buildMapSection_stronghold(ms: string): Tile[] {
 
 // Random map sections
 
-function buildMapSection_backrooms(ms: string): Tile[] {
+function buildMapSection_backrooms(): Tile[] {
+    const ms = "backrooms"
     const tl = [] as Tile[] // Full Tile List
 
     startingTile(newTile('spawnPoint', {x: 20, y: 400}, ms, true), tl)
@@ -226,33 +230,33 @@ function buildMapSection_backrooms(ms: string): Tile[] {
         newTile('damage_small', {x:0,y:0, dir: 0}, ms),
         newTile('backroomEmpty', {x:0,y:0, dir: 0}, ms),
         newTile('chaos_small', {x:0,y:0, dir: 0}, ms),
-        newTile('backroomEmpty', {x:0,y:0, dir: 0}, ms),
-        newTile('backroomEmpty', {x:0,y:0, dir: 0}, ms),
     ], null, tl)
 
     // Upwards path
     addLineOfTiles(tl[4], [
         newTile('backroomEmpty', {x:0,y:0, dir: 90}, ms),
         newTile('money_large', {x:0,y:0, dir: 90}, ms),
+        newTile('backroomEmpty', {x:0,y:0, dir: 90}, ms),
         newTile('booster', {x:0,y:0, dir: 90}, ms),
         newTile('backroomEmpty', {x:0,y:0, dir: 90}, ms),
-        newTile('backroomEmpty', {x:0,y:0, dir: 90}, ms, true), // Offscreen
-        newTile('backroomEmpty', {x:0,y:0, dir: -8, dist: 1000}, ms),
+        newTile('empty', {x:0,y:0, dir: 90}, ms, true), // Offscreen
+        newTile('backroomEmpty', {x: 1273, y: 1009}, ms),
         newTile('backroomEmpty', {x:0,y:0, dir: -90}, ms),
         newTile('backroomEmpty', {x:0,y:0, dir: -90}, ms),
-        newTile('backroomEmpty', {x:0,y:0, dir: 0, dist: DEFAULT_TILE_DIST * 1.07}, ms),
+        newTile('plusMinus_2', {x:0,y:0, dir: -90}, ms),
+        newTile('acupuncture', {x:0,y:0, dir: 0, dist: DEFAULT_TILE_DIST * 1.07}, ms),
         newTile('backroomEmpty', {x:0,y:0, dir: 0, dist: DEFAULT_TILE_DIST * 1.07}, ms),
     ], null, tl)
 
     // partial X path
-    addLineOfTiles(tl[10], [
-        newTile('backroomEmpty', {x:0,y:0, dir: -45}, ms),
+    addLineOfTiles(tl[8], [
+        newTile('item_box_corrupt', {x:0,y:0, dir: -45}, ms),
         newTile('rollRandom_noEmpty', {x:0,y:0, dir: -45}, ms),
         newTile('backroomEmpty', {x:0,y:0, dir: -45}, ms),
         newTile('backroomEmpty', {x:0,y:0, dir: -45}, ms),
         newTile('backroomEmpty', {x:0,y:0, dir: -45}, ms),
-        newTile('backroomEmpty', {x:0,y:0, dir: -45}, ms, true), // Offscreen
-        newTile('backroomEmpty', {x:1166,y:-120}, ms, true), // Offscreen
+        newTile('empty', {x:0,y:0, dir: -45}, ms, true), // Offscreen
+        newTile('empty', {x:916,y:-120}, ms, true), // Offscreen
         newTile('backroomEmpty', {x:0,y:0, dir:45}, ms),
         newTile('rollRandom_noEmpty', {x:0,y:0, dir:45}, ms),
     ], null, tl)
@@ -264,142 +268,118 @@ function buildMapSection_backrooms(ms: string): Tile[] {
         newTile('rollRandom_noEmpty', {x:0,y:0, dir:45}, ms),
         newTile('rollRandom_noEmpty', {x:0,y:0, dir:45}, ms),
         newTile('rollRandom_noEmpty', {x:0,y:0, dir:45}, ms),
-        newTile('backroomEmpty', {x:1920,y:634}, ms),
-        newTile('backroomEmpty', {x:0,y:0, dir:45, dist: DEFAULT_TILE_DIST * 1.1}, ms),
+        newTile('spawnPoint', {x: 1670, y: 634}, ms, true),
+        newTile('payout_large', {x:0,y:0, dir:45, dist: DEFAULT_TILE_DIST * 1.1}, ms),
+        newTile('booster', {x:0,y:0, dir:45, dist: DEFAULT_TILE_DIST * 1.2}, ms),
         newTile('backroomEmpty', {x:0,y:0, dir:45, dist: DEFAULT_TILE_DIST * 1.2}, ms),
-        newTile('backroomEmpty', {x:0,y:0, dir:45, dist: DEFAULT_TILE_DIST * 1.2}, ms, true), // Offscreen
+        newTile('empty', {x:0,y:0, dir:45, dist: DEFAULT_TILE_DIST * 1.2}, ms, true), // Offscreen
     ], null, tl)
 
     linkTiles(tl[20], tl[33])
-    linkTiles(mostRecentTile(tl), tl[16]) // Weird backwards offscreen movement
+    linkTiles(mostRecentTile(tl), tl[14]) // Weird backwards offscreen movement
 
     // This line below is for an edgecase with off-screen tiles, preventing a choice from being prompted for unclickable options
-    tl[16].prevTiles = [tl[16].prevTiles[0]] // Deletes the second option
+    tl[14].prevTiles = [tl[14].prevTiles[0]] // Deletes the second option
 
-    // replicate field start
+    // Pyramid "Memory"
     addLineOfTiles(tl[33], [
-        newTile('backroomEmpty', {x:0,y:0, dir:0, dist: DEFAULT_TILE_DIST * 1.07}, ms),
-        newTile('backroomEmpty', {x:0,y:0, dir:0, dist: DEFAULT_TILE_DIST * 1.14}, ms),
-        newTile('backroomEmpty', {x:0,y:0, dir:0, dist: DEFAULT_TILE_DIST * 1.07}, ms),
-        newTile('spawnPoint', {x:0,y:0, dir:0}, ms, true),
-        newTile('empty', {x:0,y:0, dir: 2 -10}, ms),
-        newTile('empty', {x:0,y:0, dir: 5 -10}, ms),
-        newTile('empty', {x:0,y:0, dir: 2 -10}, ms),
-        newTile('empty', {x:0,y:0, dir: 0 -10}, ms),
-        newTile('empty', {x:0,y:0, dir: -3 -10}, ms),
-        newTile('empty', {x:0,y:0, dir: -8 -10}, ms),
-        newTile('job', {x:0,y:0, dir: -15 -10}, ms),
-        newTile('payout_small', {x:0,y:0, dir: -8 -10}, ms),
-        newTile('empty', {x:0,y:0, dir: -3 -10}, ms),
-        newTile('plusMinus_2', {x:0,y:0, dir: 1 -10}, ms),
-        newTile('curseCard', {x:0,y:0, dir: 6 -10}, ms),
-        newTile('money_small', {x:0,y:0, dir: 18 -10}, ms),
-        newTile('curseCard', {x:0,y:0, dir: 36 -10}, ms),
-        newTile('empty', {x:0,y:0, dir: 45 -10}, ms),
-        newTile('plusMinus_4', {x:0,y:0, dir: 36 -10}, ms),
-        newTile('plusMinus_2', {x:0,y:0, dir: 18 -10}, ms),
-        newTile('empty', {x:0,y:0, dir: 6 -10}, ms),
-        newTile('damage_small', {x:0,y:0, dir: -20 -10}, ms),
-        newTile('empty', {x:0,y:0, dir: -70 -10}, ms),
-        newTile('hydrate_large', {x:0,y:0, dir: -110 -10}, ms),
-        newTile('item_box', {x:0,y:0, dir: -95 -10}, ms),
-        newTile('empty', {x:0,y:0, dir: -65 -10}, ms),
-    ], null, tl)
-
-    addLineOfTiles(tl[53], [
-        newTile('damage_large', {x:0,y:0, dir: -30 -10, dist: DEFAULT_TILE_DIST * 1.1}, ms),
-        newTile('death', {x:0,y:0, dir: -15 -10, dist: DEFAULT_TILE_DIST * 1.15}, ms),
-        newTile('death', {x:0,y:0, dir: -14 -10, dist: DEFAULT_TILE_DIST * 1.18}, ms),
-    ], tl[61], tl)
-
-    // Line overlapping tiles
-    addLineOfTiles(tl[62], [
-        newTile('backroomEmpty', {x:0,y:0, dir:-80}, ms, true), // Offscreen
-        newTile('backroomEmpty', {x:3890,y:-150}, ms, true), // Offscreen
-        newTile('backroomEmpty', {x:0,y:0, dir:90}, ms),
-        newTile('backroomEmpty', {x:0,y:0, dir:90}, ms),
-        newTile('backroomEmpty', {x:0,y:0, dir:90}, ms),
-        newTile('backroomEmpty', {x:0,y:0, dir:90}, ms),
-        newTile('backroomEmpty', {x:0,y:0, dir:90}, ms),
-        newTile('backroomEmpty', {x:0,y:0, dir:90}, ms),
-    ], null, tl)
-
-    // Flat line above overlapping tiles
-    addLineOfTiles(tl[43], [
-        newTile('backroomEmpty', {x:2890,y:725}, ms),
-        newTile('backroomEmpty', {x:0,y:0, dir:0}, ms),
-        newTile('rollRandom_noEmpty', {x:0,y:0, dir:0}, ms),
-        newTile('rollRandom_noEmpty', {x:0,y:0, dir:0}, ms),
-        newTile('rollRandom_noEmpty', {x:0,y:0, dir:0}, ms),
-        newTile('rollRandom_noEmpty', {x:0,y:0, dir:0}, ms),
-        newTile('rollRandom_noEmpty', {x:0,y:0, dir:0}, ms),
-        newTile('backroomEmpty', {x:0,y:0, dir:0}, ms),
-        newTile('backroomEmpty', {x:0,y:0, dir:0}, ms),
-        newTile('backroomEmpty', {x:0,y:0, dir:0}, ms),
-        newTile('backroomEmpty', {x:0,y:0, dir:0}, ms),
-        newTile('backroomEmpty', {x:0,y:0, dir:0}, ms),
-        newTile('backroomEmpty', {x:0,y:0, dir:0}, ms),
-        newTile('backroomEmpty', {x:0,y:0, dir:-10}, ms),
-        newTile('backroomEmpty', {x:0,y:0, dir:10}, ms),
-        newTile('backroomEmpty', {x:0,y:0, dir:0}, ms),
-        newTile('backroomEmpty', {x:0,y:0, dir:-15}, ms),
-        newTile('backroomEmpty', {x:0,y:0, dir:-15}, ms),
         newTile('sand', {x:0,y:0, dir:-15}, ms),
+        newTile('sand', {x:0,y:0, dir:-17}, ms),
+        newTile('sand', {x:0,y:0, dir:-19}, ms),
+        newTile('sand', {x:0,y:0, dir:-22}, ms),
+        newTile('minus_3', {x:0,y:0, dir:-26}, ms),
+        newTile('sand', {x:0,y:0, dir:-31}, ms),
+        newTile('minus_3', {x:0,y:0, dir:-37}, ms),
+        newTile('sand', {x:0,y:0, dir:-44, dist: DEFAULT_TILE_DIST * 1.1}, ms),
+        newTile('booster', {x:0,y:0, dir:-52, dist: DEFAULT_TILE_DIST * 1.2}, ms),
+        newTile('empty', {x:0,y:0, dir:-61, dist: DEFAULT_TILE_DIST * 1.3}, ms),
     ], null, tl)
 
-    linkTiles(tl[73], tl[82])
-    linkTiles(tl[56], tl[87])
-
-    addLineOfTiles(mostRecentTile(tl), [
-        newTile('pyramid', {x:0,y:0, dir: -70, dist: 110}, ms),
+    addLineOfTiles(tl[39], [
+        newTile('pyramid', {x:0,y:0, dir: -80, dist: 110}, ms),
         newTile('pyramid', {x:0,y:0, dir: -70, dist: 110}, ms),
         newTile('pyramid', {x:0,y:0, dir: -70, dist: 110}, ms),
         newTile('pyramidTop', {x:0,y:0, dir: -55, dist: 125}, ms),
-        newTile('pyramid', {x:0,y:0, dir: 15, dist: 130}, ms),
-        newTile('pyramid', {x:0,y:0, dir: 32, dist: 110}, ms),
-        newTile('pyramid', {x:0,y:0, dir: 32, dist: 110}, ms),
+        newTile('pyramid', {x:0,y:0, dir: 20, dist: 130}, ms),
+        newTile('pyramid', {x:0,y:0, dir: 37, dist: 110}, ms),
+    ], tl[43], tl)
+
+    // Vertical Walkway
+    addLineOfTiles(tl[46], [
+        newTile('backroomEmpty', {x:0,y:0, dir: -68, dist: DEFAULT_TILE_DIST * 1.2}, ms, true), // Offscreen
+        newTile('backroomEmpty', {x:2480,y:-130}, ms, true), // Offscreen
+        newTile('backroomEmpty', {x:0,y:0, dir:90, dist: DEFAULT_TILE_DIST * 1.15}, ms),
+        newTile('chaos_large', {x:0,y:0, dir:90, dist: DEFAULT_TILE_DIST * 1.15}, ms),
+        newTile('cataclysmCard', {x:0,y:0, dir:90, dist: DEFAULT_TILE_DIST * 1.15}, ms),
+        newTile('backroomEmpty', {x:0,y:0, dir:90, dist: DEFAULT_TILE_DIST * 1.15}, ms),
+        newTile('spawnPoint', {x:0,y:0, dir:90, dist: DEFAULT_TILE_DIST * 1.15}, ms, true),
+        newTile('backroomEmpty', {x:0,y:0, dir:90, dist: DEFAULT_TILE_DIST * 1.15}, ms),
+        newTile('booster', {x:0,y:0, dir:90, dist: DEFAULT_TILE_DIST * 1.15}, ms),
+        newTile('backroomEmpty', {x:0,y:0, dir:90, dist: DEFAULT_TILE_DIST * 1.15}, ms),
+        newTile('empty', {x:0,y:0, dir:90, dist: DEFAULT_TILE_DIST * 1.1}, ms, true), // Offscreen
     ], null, tl)
 
-    addLineOfTiles(tl[92], [
-        newTile('sand', {x:0,y:0, dir:-15}, ms),
-        newTile('sand', {x:0,y:0, dir:-15}, ms),
-        newTile('sand', {x:0,y:0, dir:-15}, ms),
-        newTile('sand', {x:0,y:0, dir:-15}, ms),
-        newTile('sand', {x:0,y:0, dir:-15}, ms),
+    // Field "Memory"
+    addLineOfTiles(mostRecentTile(tl), [
+        newTile('empty', {x:2800,y:1153}, ms, true), // Offscreen
+        newTile('empty', {x:0,y:0, dir: -68}, ms),
+        newTile('job', {x:0,y:0, dir: -75}, ms),
+        newTile('money_small', {x:0,y:0, dir: -68}, ms),
+        newTile('empty', {x:0,y:0, dir: -63}, ms),
+        newTile('plusMinus_2', {x:0,y:0, dir: -59}, ms),
+        newTile('money_small', {x:0,y:0, dir: -54}, ms),
+        newTile('curseCard', {x:0,y:0, dir: -42}, ms),
+        newTile('money_small', {x:0,y:0, dir: -24}, ms),
+        // Back to backrooms style
+        newTile('backroomEmpty', {x:0,y:0, dir: -23, dist: DEFAULT_TILE_DIST * 1.2}, ms),
+        newTile('item_box_corrupt', {x:0,y:0, dir: 90, dist: DEFAULT_TILE_DIST * 1.05}, ms),
+        newTile('booster_large', {x:0,y:0, dir: 90, dist: DEFAULT_TILE_DIST * 1.05}, ms),
+        newTile('backroomEmpty', {x:0,y:0, dir: 90, dist: DEFAULT_TILE_DIST * 1.05}, ms),
     ], null, tl)
 
-    linkTiles(tl[99], mostRecentTile(tl))
+    addLineOfTiles(tl[60], [
+        newTile('backroomEmpty', {x:0,y:0, dir: 0, dist: DEFAULT_TILE_DIST * 1.06}, ms),
+        newTile('rollRandom_noEmpty', {x:0,y:0, dir: 0, dist: DEFAULT_TILE_DIST * 1.06}, ms),
+        newTile('rollRandom_noEmpty', {x:0,y:0, dir: 0, dist: DEFAULT_TILE_DIST * 1.06}, ms),
+        newTile('rollRandom_noEmpty', {x:0,y:0, dir: 0, dist: DEFAULT_TILE_DIST * 1.06}, ms),
+        newTile('rollRandom_noEmpty', {x:0,y:0, dir: 0, dist: DEFAULT_TILE_DIST * 1.06}, ms),
+        newTile('rollRandom_noEmpty', {x:0,y:0, dir: 0, dist: DEFAULT_TILE_DIST * 1.06}, ms),
+        newTile('backroomEmpty', {x:0,y:0, dir: 0, dist: DEFAULT_TILE_DIST * 1.06}, ms),
+    ], tl[77], tl)
 
-    addTile(newTile('backroomEmpty', {x: 5900, y: 419}, ms), tl) // Final tile
+    addLineOfTiles(tl[77], [
+        newTile('backroomEmpty', {x:0,y:0, dir: -20, dist: DEFAULT_TILE_DIST * 1.2}, ms),
+        newTile('backroomEmpty', {x:0,y:0, dir: -20, dist: DEFAULT_TILE_DIST * 1.2}, ms),
+    ], null, tl)
+
+    addTile(newTile('backroomEmpty', {x: 3994, y: 425}, ms), tl) // Final tile
 
     return tl
 }
 
-function buildMapSection_casino(ms: string): Tile[] {
+function buildMapSection_casino(): Tile[] {
+    const ms = "casino"
     const tl = [] as Tile[] // Full Tile List
 
     startingTile(newTile('spawnPoint', {x: 20, y: 400}, ms, true), tl)
 
     addLineOfTiles(mostRecentTile(tl), [
         newTile('evolution', {x:0,y:0, dir: 2}, ms),
-        newTile('payout_small', {x:0,y:0, dir: 5}, ms),
         newTile('chaos_small', {x:0,y:0, dir: 2}, ms),
         newTile('lose_money_large', {x:0,y:0, dir: -3}, ms),
         newTile('lose_money_small', {x:0,y:0, dir: -8}, ms),
-        newTile('casino_floor', {x:0,y:0, dir: -4}, ms),
         newTile('payout_small', {x:0,y:0, dir: 2}, ms),
-        newTile('booster', {x:0,y:0, dir: 6}, ms),
         newTile('casino_floor', {x:0,y:0, dir: 5}, ms),
     ], null, tl)
 
     // Split paths
-    addLineOfTiles(tl[9], [
+    addLineOfTiles(tl[6], [
         newTile('item_box', {x:0,y:0, dir: 60}, ms),
-        newTile('chanceShrine', {x:0,y:0, dir: 32}, ms),
+        newTile('compulsionShrine', {x:0,y:0, dir: 32}, ms),
         newTile('plusMinus_2', {x:0,y:0, dir: 12}, ms),
         newTile('casino_floor', {x:0,y:0, dir: 1}, ms),
         newTile('money_small', {x:0,y:0, dir: 0}, ms),
-        newTile('mysteryCard', {x:0,y:0, dir: 0}, ms),
+        newTile('investment', {x:0,y:0, dir: 0}, ms),
         newTile('money_small', {x:0,y:0, dir: 0}, ms),
         newTile('casino_floor', {x:0,y:0, dir: 0}, ms),
         newTile('plusMinus_2', {x:0,y:0, dir: -1}, ms),
@@ -408,21 +388,21 @@ function buildMapSection_casino(ms: string): Tile[] {
         newTile('minigame_gamble', {x:0,y:0, dir: -60}, ms),
     ], null, tl)
 
-    addLineOfTiles(tl[9], [
+    addLineOfTiles(tl[6], [
         newTile('item_box', {x:0,y:0, dir: -60}, ms),
         newTile('chanceShrine', {x:0,y:0, dir: -32}, ms),
-        newTile('mysteryCard', {x:0,y:0, dir: -12}, ms),
-        newTile('money_large', {x:0,y:0, dir: -1}, ms),
+        newTile('money_large', {x:0,y:0, dir: -12}, ms),
+        newTile('plusMinus_2', {x:0,y:0, dir: -1}, ms),
         newTile('casino_floor', {x:0,y:0, dir: 0}, ms),
-        newTile('plusMinus_6', {x:0,y:0, dir: 0}, ms),
+        newTile('mysteryCard', {x:0,y:0, dir: 0}, ms),
         newTile('casino_floor', {x:0,y:0, dir: 0}, ms),
-        newTile('money_large', {x:0,y:0, dir: 0}, ms),
-        newTile('mysteryCard', {x:0,y:0, dir: 1}, ms),
+        newTile('plusMinus_2', {x:0,y:0, dir: 0}, ms),
+        newTile('money_large', {x:0,y:0, dir: 1}, ms),
         newTile('chaos_large', {x:0,y:0, dir: 12}, ms),
         newTile('rollRandom_noEmpty', {x:0,y:0, dir: 32}, ms, false, true),
-    ], tl[21], tl)
+    ], tl[18], tl)
 
-    addLineOfTiles(tl[9], [
+    addLineOfTiles(tl[6], [
         newTile('item_box', {x:0,y:0, dir: 0}, ms),
         newTile('bloodShrine', {x:0,y:0, dir: 0}, ms),
         newTile('whirlpool', {x:0,y:0, dir: 0}, ms),
@@ -433,48 +413,63 @@ function buildMapSection_casino(ms: string): Tile[] {
         newTile('whirlpool', {x:0,y:0, dir: 0}, ms),
         newTile('chaos_small', {x:0,y:0, dir: 0}, ms),
         newTile('rollRandom_noEmpty', {x:0,y:0, dir: 0}, ms, false, true),
-    ], tl[21], tl)
+    ], tl[18], tl)
 
-    addLineOfTiles(tl[21], [
+    addLineOfTiles(tl[18], [
         newTile('casino_floor', {x:0,y:0, dir: 3}, ms),
-        newTile('hydrate_small', {x:0,y:0, dir: 13}, ms),
         newTile('hydrate_large', {x:0,y:0, dir: 11}, ms),
         newTile('spawnPoint', {x:0,y:0, dir: 2}, ms, true),
-        newTile('casino_floor', {x:0,y:0, dir: -10}, ms),
-        newTile('whirlpool', {x:0,y:0, dir: -6}, ms, true),
+        newTile('jumppad_forward', {x:0,y:0, dir: -6}, ms),
         newTile('mysteryCard', {x:0,y:0, dir: 0, dist: DEFAULT_TILE_DIST * 1.25}, ms),
     ], null, tl)
 
     // Need a line break here in order to connect circle
     addLineOfTiles(mostRecentTile(tl), [
         newTile('payout_small', {x:0,y:0, dir: 75, dist: 110}, ms),
-        newTile('lose_money_small', {x:0,y:0, dir: 60, dist: 110}, ms),
-        newTile('dropOfChaos', {x:0,y:0, dir: 45, dist: 110}, ms),
+        newTile('booster', {x:0,y:0, dir: 60, dist: 110}, ms),
+        newTile('item_box', {x:0,y:0, dir: 45, dist: 110}, ms),
         newTile('payout_small', {x:0,y:0, dir: 30, dist: 110}, ms),
-        newTile('investment', {x:0,y:0, dir: 10, dist: 110}, ms),
+        newTile('hydrate_small', {x:0,y:0, dir: 10, dist: 110}, ms),
         newTile('payout_small', {x:0,y:0, dir: -10, dist: 110}, ms),
-        newTile('bloodShrine', {x:0,y:0, dir: -30, dist: 110}, ms),
+        newTile('dropOfChaos', {x:0,y:0, dir: -30, dist: 110}, ms),
         newTile('lose_money_large', {x:0,y:0, dir: -45, dist: 110}, ms),
         newTile('payout_small', {x:0,y:0, dir: -60, dist: 110}, ms),
-        newTile('chaos_large', {x:0,y:0, dir: -75, dist: 110}, ms),
+        newTile('mysteryCard', {x:0,y:0, dir: -75, dist: 110}, ms),
         newTile('payout_small', {x:0,y:0, dir: -105, dist: 110}, ms),
-        newTile('lose_money_small', {x:0,y:0, dir: -120, dist: 110}, ms),
-        newTile('dropOfChaos', {x:0,y:0, dir: -135, dist: 110}, ms),
+        newTile('booster', {x:0,y:0, dir: -120, dist: 110}, ms),
+        newTile('item_box', {x:0,y:0, dir: -135, dist: 110}, ms),
         newTile('payout_small', {x:0,y:0, dir: -150, dist: 110}, ms),
-        newTile('item_box', {x:0,y:0, dir: -170, dist: 110}, ms),
+        newTile('hydrate_small', {x:0,y:0, dir: -170, dist: 110}, ms),
         newTile('payout_small', {x:0,y:0, dir: 170, dist: 110}, ms),
-        newTile('bloodShrine', {x:0,y:0, dir: 150, dist: 110}, ms),
+        newTile('dropOfChaos', {x:0,y:0, dir: 150, dist: 110}, ms),
         newTile('lose_money_large', {x:0,y:0, dir: 135, dist: 110}, ms),
         newTile('payout_small', {x:0,y:0, dir: 120, dist: 110}, ms),
-    ], tl[49], tl)
+    ], tl[44], tl)
 
-    addLineOfTiles(tl[59], [
-        newTile('casino_floor', {x:0,y:0, dir: 0, dist: DEFAULT_TILE_DIST * 1.25}, ms),
-        newTile('voice', {x:0,y:0, dir: 10, dist: DEFAULT_TILE_DIST * 1.2}, ms),
-        newTile('casino_floor', {x:0,y:0, dir: 5, dist: DEFAULT_TILE_DIST * 1.2}, ms),
+    addLineOfTiles(tl[54], [
+        newTile('casino_floor', {x:0,y:0, dir: 0, dist: DEFAULT_TILE_DIST * 1.18}, ms),
+        newTile('voice', {x:0,y:0, dir: -3, dist: DEFAULT_TILE_DIST * 1.11}, ms),
+        newTile('payout_small', {x:0,y:0, dir: -2, dist: DEFAULT_TILE_DIST * 1.05}, ms),
     ], null, tl)
 
-    // Dance Floor
+    addTile(newTile('casino_floor', {x: 4170, y: 405}, ms), tl) // Final tile
+
+    return tl
+}
+
+function buildMapSection_dance(): Tile[] {
+    const ms = "dance"
+    const tl = [] as Tile[] // Full Tile List
+
+    startingTile(newTile('spawnPoint', {x: 20, y: 400}, ms, true), tl)
+
+    addLineOfTiles(tl[54], [
+        newTile('booster', {x:0,y:0, dir: 8}, ms),
+        newTile('empty', {x:0,y:0, dir: 12}, ms),
+        newTile('empty', {x:0,y:0, dir: 9}, ms),
+    ], null, tl)
+
+    // Dance Floor part 1
     // Sec1 Upper Line
     addLineOfTiles(mostRecentTile(tl), [
         newTile('dance_floorRandom', {x:0,y:0, dir: 30, dist: DEFAULT_TILE_DIST * 1.1}, ms),
@@ -497,7 +492,7 @@ function buildMapSection_casino(ms: string): Tile[] {
         newTile('dance_floorRandom', {x:0,y:0, dir: 0, dist: DEFAULT_TILE_DIST * 1.1}, ms),
     ], null, tl)
     // Sec1 Lower Line
-    addLineOfTiles(tl[71], [
+    addLineOfTiles(tl[3], [
         newTile('dance_floorRandom', {x:0,y:0, dir: -30, dist: DEFAULT_TILE_DIST * 1.1}, ms),
         newTile('dance_floorRandom', {x:0,y:0, dir: 0, dist: DEFAULT_TILE_DIST * 1.1}, ms),
         newTile('dance_floorRandom', {x:0,y:0, dir: 0, dist: DEFAULT_TILE_DIST * 1.1}, ms),
@@ -518,102 +513,154 @@ function buildMapSection_casino(ms: string): Tile[] {
         newTile('dance_floorRandom', {x:0,y:0, dir: 0, dist: DEFAULT_TILE_DIST * 1.1}, ms),
     ], null, tl)
     // Sec2 Middle Line
-    addLineOfTiles(tl[75], [
+    addLineOfTiles(tl[7], [
         newTile('dance_floorRandom', {x:0,y:0, dir: -30, dist: DEFAULT_TILE_DIST * 1.1}, ms),
         newTile('dance_floorRandom', {x:0,y:0, dir: 0, dist: DEFAULT_TILE_DIST * 1.1}, ms),
         newTile('dance_floorRandom', {x:0,y:0, dir: 0, dist: DEFAULT_TILE_DIST * 1.1}, ms),
         newTile('dance_floorRandom', {x:0,y:0, dir: 0, dist: DEFAULT_TILE_DIST * 1.1}, ms),
-    ], tl[80], tl)
+    ], tl[12], tl)
     // Join Sec1Lower and Sec3Lower
-    linkTiles(tl[87], tl[96])
-    linkTiles(tl[99], tl[92])
+    linkTiles(tl[19], tl[28])
+    linkTiles(tl[31], tl[24])
+    
+    addLineOfTiles(tl[15], [
+        newTile('minus_7', {x:0,y:0, dir: -30, dist: DEFAULT_TILE_DIST * 1.1}, ms),
+        newTile('spawnPoint', {x:0,y:0, dir: 0, dist: DEFAULT_TILE_DIST * 1.1}, ms, true),
+        newTile('booster', {x:0,y:0, dir: 0, dist: DEFAULT_TILE_DIST * 1.1}, ms),
+    ], null, tl)
+    linkTiles(tl[27], tl[32])
 
-    addLineOfTiles(tl[83], [
-        newTile('casino_floor', {x:0,y:0, dir: -30, dist: DEFAULT_TILE_DIST * 1.1}, ms),
-        newTile('payout_small', {x:0,y:0, dir: -18, dist: DEFAULT_TILE_DIST * 1.05}, ms),
+    // Dance Floor part 2
+    // /\\/ line
+    addLineOfTiles(mostRecentTile(tl), [
+        newTile('dance_floorRandom', {x:0,y:0, dir: 45}, ms),
+        newTile('dance_floorRandom', {x:0,y:0, dir: 45}, ms),
+        newTile('dance_floorRandom', {x:0,y:0, dir: 45}, ms),
+        newTile('dance_floorRandom', {x:0,y:0, dir: 45}, ms),
+        newTile('dance_floorRandom', {x:0,y:0, dir: -45}, ms),
+        newTile('dance_floorRandom', {x:0,y:0, dir: -45}, ms),
+        newTile('dance_floorRandom', {x:0,y:0, dir: -45}, ms),
+        newTile('dance_floorRandom', {x:0,y:0, dir: -45}, ms),
+        newTile('dance_floorRandom', {x:0,y:0, dir: -45}, ms),
+        newTile('dance_floorRandom', {x:0,y:0, dir: -45}, ms),
+        newTile('dance_floorRandom', {x:0,y:0, dir: 45}, ms),
+    ], null, tl)
+
+    // Larger \/
+    addLineOfTiles(tl[34], [
+        newTile('dance_floorRandom', {x:0,y:0, dir: -45}, ms),
+        newTile('dance_floorRandom', {x:0,y:0, dir: -45}, ms),
+        newTile('dance_floorRandom', {x:0,y:0, dir: -45}, ms),
+        newTile('dance_floorRandom', {x:0,y:0, dir: -45}, ms),
+        newTile('dance_floorRandom', {x:0,y:0, dir: 45}, ms),
+        newTile('dance_floorRandom', {x:0,y:0, dir: 45}, ms),
+        newTile('dance_floorRandom', {x:0,y:0, dir: 45}, ms),
+    ], tl[42], tl)
+
+    // Smaller /\
+    addLineOfTiles(tl[42], [
+        newTile('dance_floorRandom', {x:0,y:0, dir: 45}, ms),
+        newTile('dance_floorRandom', {x:0,y:0, dir: 45}, ms),
+        newTile('dance_floorRandom', {x:0,y:0, dir: -45}, ms),
+    ], null, tl)
+
+    // Larger square x: \ line
+    addLineOfTiles(tl[36], [
+        newTile('dance_floorRandom', {x:0,y:0, dir: -45}, ms),
+        newTile('dance_floorRandom', {x:0,y:0, dir: -45}, ms),
+        newTile('dance_floorRandom', {x:0,y:0, dir: -45}, ms),
+    ], tl[51], tl)
+
+    // Larger square x: / line
+    addLineOfTiles(tl[47], [
+        newTile('dance_floorRandom', {x:0,y:0, dir: 45}, ms),
+    ], tl[57], tl)
+    addLineOfTiles(tl[57], [
+        newTile('dance_floorRandom', {x:0,y:0, dir: 45}, ms),
+    ], tl[40], tl)
+
+    // Upper Middle ^ Spike
+    addLineOfTiles(tl[40], [
+        newTile('dance_floorRandom', {x:0,y:0, dir: 45}, ms),
+        newTile('dance_floorRandom', {x:0,y:0, dir: 45}, ms),
+        newTile('dance_floorRandom', {x:0,y:0, dir: -45}, ms),
+    ], tl[54], tl)
+
+    // Lower Middle v Spike
+    addLineOfTiles(tl[51], [
+        newTile('dance_floorRandom', {x:0,y:0, dir: -45}, ms),
+        newTile('dance_floorRandom', {x:0,y:0, dir: -45}, ms),
+        newTile('dance_floorRandom', {x:0,y:0, dir: 45}, ms),
+    ], tl[44], tl)
+
+    addLineOfTiles(tl[45], [
+        newTile('payout_large', {x:0,y:0, dir: 45}, ms),
         newTile('minus_7', {x:0,y:0, dir: -10}, ms),
     ], null, tl)
-    linkTiles(tl[95], tl[100])
 
-    addTile(newTile('casino_floor', {x: 6870, y: 400}, ms), tl) // Final tile
+    linkTiles(tl[55], tl[67]) // Dance floor to final segment
+
+    addTile(newTile('empty', {x: 3950, y: 414}, ms), tl) // Final tile
 
     return tl
 }
 
-function buildMapSection_desert(ms: string): Tile[] {
+function buildMapSection_desert(): Tile[] {
+    const ms = "desert"
     const tl = [] as Tile[] // Full Tile List
 
     startingTile(newTile('spawnPoint', {x: 20, y: 400}, ms, true), tl)
 
     addLineOfTiles(mostRecentTile(tl), [
-        newTile('evolution', {x:0,y:0, dir: -1}, ms),
-        newTile('sand', {x:0,y:0, dir: -4}, ms),
-        newTile('sand', {x:0,y:0, dir: -12}, ms),
-        newTile('sand', {x:0,y:0, dir: -10}, ms),
-        newTile('minus_3', {x:0,y:0, dir: -5}, ms),
-        newTile('sand', {x:0,y:0, dir: -1}, ms),
-        newTile('minus_3', {x:0,y:0, dir: 4}, ms),
-        newTile('money_small', {x:0,y:0, dir: 10}, ms),
-        newTile('money_large', {x:0,y:0, dir: 3}, ms),
-        newTile('sand', {x:0,y:0, dir: 0}, ms),
-        newTile('sand', {x:0,y:0, dir: -5}, ms),
-        newTile('money_small', {x:0,y:0, dir: -9}, ms),
-        newTile('cataclysmCard', {x:0,y:0, dir: -16}, ms),
-        newTile('curseCard', {x:0,y:0, dir: -21}, ms),
+        newTile('evolution', {x:0,y:0, dir: -2}, ms),
+        newTile('sand', {x:0,y:0, dir: -7}, ms),
+        newTile('chanceShrine', {x:0,y:0, dir: -15}, ms),
+        newTile('sand', {x:0,y:0, dir: -19}, ms),
+        newTile('minus_3', {x:0,y:0, dir: -24}, ms),
         newTile('sand', {x:0,y:0, dir: -22}, ms),
-        newTile('chanceShrine', {x:0,y:0, dir: -21}, ms),
-        newTile('minus_3', {x:0,y:0, dir: -15}, ms),
-        newTile('spawnPoint', {x:0,y:0, dir: -9}, ms, true),
-        newTile('sand', {x:0,y:0, dir: -3}, ms),
+        newTile('minus_3', {x:0,y:0, dir: -17}, ms),
+        newTile('booster_large', {x:0,y:0, dir: -11}, ms),
+        newTile('hydrate_small', {x:0,y:0, dir: 1}, ms),
     ], null, tl)
 
     // Pyramid
     addLineOfTiles(mostRecentTile(tl), [
-        newTile('pyramid', {x:0,y:0, dir: 0, dist: 120}, ms),
-        newTile('pyramid', {x:0,y:0, dir: 45, dist: 100}, ms),
-        newTile('pyramid', {x:0,y:0, dir: 45, dist: 100}, ms),
-        newTile('pyramid', {x:0,y:0, dir: 45, dist: 100}, ms),
-        newTile('pyramid', {x:0,y:0, dir: 45, dist: 100}, ms),
-        newTile('pyramid', {x:0,y:0, dir: 45, dist: 100}, ms),
-        newTile('pyramid', {x:0,y:0, dir: 45, dist: 100}, ms),
-        newTile('pyramid', {x:0,y:0, dir: 45, dist: 100}, ms),
-        newTile('pyramid', {x:0,y:0, dir: 45, dist: 100}, ms),
-        newTile('pyramidTop', {x:0,y:0, dir: 30, dist: 120}, ms),
-        newTile('pyramid', {x:0,y:0, dir: -30, dist: 120}, ms),
-        newTile('pyramid', {x:0,y:0, dir: -45, dist: 100}, ms),
-        newTile('pyramid', {x:0,y:0, dir: -45, dist: 100}, ms),
-        newTile('pyramid', {x:0,y:0, dir: -45, dist: 100}, ms),
-        newTile('pyramid', {x:0,y:0, dir: -45, dist: 100}, ms),
-        newTile('pyramid', {x:0,y:0, dir: -45, dist: 100}, ms),
-        newTile('pyramid', {x:0,y:0, dir: -45, dist: 100}, ms),
-        newTile('pyramid', {x:0,y:0, dir: -45, dist: 100}, ms),
-        newTile('pyramid', {x:0,y:0, dir: -45, dist: 100}, ms),
+        newTile('pyramid', {x:0,y:0, dir: 9, dist: 130}, ms),
+        newTile('pyramid', {x:0,y:0, dir: 45, dist: 110}, ms),
+        newTile('pyramid', {x:0,y:0, dir: 45, dist: 110}, ms),
+        newTile('pyramid', {x:0,y:0, dir: 45, dist: 110}, ms),
+        newTile('pyramid', {x:0,y:0, dir: 45, dist: 110}, ms),
+        newTile('pyramid', {x:0,y:0, dir: 45, dist: 110}, ms),
+        newTile('pyramid', {x:0,y:0, dir: 45, dist: 110}, ms),
+        newTile('pyramidTop', {x:0,y:0, dir: 30, dist: 130}, ms),
+        newTile('pyramid', {x:0,y:0, dir: -30, dist: 130}, ms),
+        newTile('pyramid', {x:0,y:0, dir: -45, dist: 110}, ms),
+        newTile('pyramid', {x:0,y:0, dir: -45, dist: 110}, ms),
+        newTile('pyramid', {x:0,y:0, dir: -45, dist: 110}, ms),
+        newTile('pyramid', {x:0,y:0, dir: -45, dist: 110}, ms),
+        newTile('pyramid', {x:0,y:0, dir: -45, dist: 110}, ms),
+        newTile('pyramid', {x:0,y:0, dir: -45, dist: 110}, ms),
     ], null, tl)
 
-    addLineOfTiles(tl[25], [
-        newTile('death', {x:0,y:0, dir: -65, dist: DEFAULT_TILE_DIST * 0.85}, ms),
-        newTile('damage_large', {x:0,y:0, dir: -80, dist: DEFAULT_TILE_DIST * 0.85}, ms),
+    addLineOfTiles(tl[14], [
+        newTile('death', {x:0,y:0, dir: -70, dist: DEFAULT_TILE_DIST * 0.9}, ms),
         newTile('cataclysmCard', {x:0,y:0, dir: -65, dist: DEFAULT_TILE_DIST * 0.9}, ms),
-        newTile('death', {x:0,y:0, dir: -25, dist: DEFAULT_TILE_DIST * 0.95}, ms),
-        newTile('death', {x:0,y:0, dir: -5}, ms),
-        newTile('money_massive', {x:0,y:0, dir: 20, dist: DEFAULT_TILE_DIST * 0.95}, ms),
-        newTile('blessingCard', {x:0,y:0, dir: 10, dist: DEFAULT_TILE_DIST * 0.9}, ms),
-        newTile('money_massive', {x:0,y:0, dir: -5, dist: DEFAULT_TILE_DIST * 0.95}, ms),
-        newTile('portal_hell', {x:0,y:0, dir: -25, dist: DEFAULT_TILE_DIST * 0.9}, ms),
-        newTile('death', {x:0,y:0, dir: -5}, ms),
-    ], tl[37], tl)
+        newTile('death', {x:0,y:0, dir: -45, dist: DEFAULT_TILE_DIST * 0.9}, ms),
+        newTile('portal_hell', {x:0,y:0, dir: -25}, ms),
+        newTile('money_massive', {x:0,y:0, dir: -5, dist: DEFAULT_TILE_DIST * 0.9}, ms),
+        newTile('blessingCard', {x:0,y:0, dir: 4, dist: DEFAULT_TILE_DIST * 0.92}, ms),
+        newTile('money_massive', {x:0,y:0, dir: 6, dist: DEFAULT_TILE_DIST * 0.95}, ms),
+        newTile('halt', {x:0,y:0, dir: 7, dist: DEFAULT_TILE_DIST * 0.95}, ms),
+    ], tl[23], tl)
 
-    addLineOfTiles(tl[38], [
-        newTile('sand', {x:0,y:0, dir: 12}, ms),
-        newTile('booster', {x:0,y:0, dir: 24}, ms),
-        newTile('sand', {x:0,y:0, dir: 36}, ms),
-        newTile('spawnPoint', {x:0,y:0, dir: 40}, ms, true),
-        newTile('sand', {x:0,y:0, dir: 36}, ms),
-        newTile('sand', {x:0,y:0, dir: 16}, ms),
-        newTile('money_large', {x:0,y:0, dir: 2}, ms),
-        newTile('money_small', {x:0,y:0, dir: -10}, ms),
-        newTile('sand', {x:0,y:0, dir: -22}, ms),
-        newTile('desert_minefield', {x:0,y:0, dir: -5}, ms),
+    addLineOfTiles(tl[24], [
+        newTile('spawnPoint', {x:0,y:0, dir: 12}, ms, true),
+        newTile('chaos_small', {x:0,y:0, dir: 30}, ms),
+        newTile('sand', {x:0,y:0, dir: 51}, ms),
+        newTile('sand', {x:0,y:0, dir: 32}, ms),
+        newTile('minus_3', {x:0,y:0, dir: 15}, ms),
+        newTile('sand', {x:0,y:0, dir: -4}, ms),
+        newTile('desert_minefield', {x:0,y:0, dir: -8}, ms),
     ], null, tl)
 
     // Minefield
@@ -634,7 +681,7 @@ function buildMapSection_desert(ms: string): Tile[] {
         newTile('sand', {x:0,y:0, dir: 22}, ms),
     ], null, tl)
 
-    addLineOfTiles(tl[58], [
+    addLineOfTiles(tl[39], [
         newTile('desert_minefield', {x:0,y:0, dir: -50}, ms),
         newTile('desert_minefield', {x:0,y:0, dir: -42}, ms),
         newTile('desert_minefield', {x:0,y:0, dir: -25}, ms),
@@ -645,9 +692,9 @@ function buildMapSection_desert(ms: string): Tile[] {
         newTile('sand', {x:0,y:0, dir: 8}, ms),
         newTile('desert_minefield', {x:0,y:0, dir: 15}, ms),
         newTile('desert_minefield', {x:0,y:0, dir: 28}, ms),
-    ], tl[68], tl)
+    ], tl[49], tl)
 
-    addLineOfTiles(tl[63], [
+    addLineOfTiles(tl[44], [
         newTile('sand', {x:0,y:0, dir: 70}, ms),
         newTile('desert_minefield', {x:0,y:0, dir: 38}, ms),
         newTile('desert_minefield', {x:0,y:0, dir: 20}, ms),
@@ -657,36 +704,33 @@ function buildMapSection_desert(ms: string): Tile[] {
         newTile('sand', {x:0,y:0, dir: -25}, ms),
         newTile('sand', {x:0,y:0, dir: -32}, ms),
         newTile('minus_3', {x:0,y:0, dir: -30}, ms),
-    ], tl[72], tl)
+    ], tl[53], tl)
 
-    addLineOfTiles(tl[66], [
+    addLineOfTiles(tl[47], [
         newTile('desert_minefield', {x:0,y:0, dir: 35}, ms),
         newTile('desert_minefield', {x:0,y:0, dir: 30, dist: DEFAULT_TILE_DIST * 1.05}, ms),
         newTile('desert_minefield', {x:0,y:0, dir: 19, dist: DEFAULT_TILE_DIST * 1.1}, ms),
-    ], tl[90], tl)
+    ], tl[71], tl)
 
-    addLineOfTiles(tl[72], [
-        newTile('item_box', {x:0,y:0, dir: -10}, ms),
-        newTile('sand', {x:0,y:0, dir: -5}, ms),
-        newTile('money_small', {x:0,y:0, dir: -2}, ms),
-        newTile('money_small', {x:0,y:0, dir: 7}, ms),
-        newTile('plusMinus_2', {x:0,y:0, dir: 8}, ms),
-        newTile('sand', {x:0,y:0, dir: 4}, ms),
+    addLineOfTiles(tl[53], [
+        newTile('item_box', {x:0,y:0, dir: -12}, ms),
+        newTile('sand', {x:0,y:0, dir: -10}, ms),
     ], null, tl)
 
-    addTile(newTile('sand', {x: 7940, y: 415}, ms), tl) // Final tile
+    addTile(newTile('sand', {x: 5590, y: 412}, ms), tl) // Final tile
 
     return tl
 }
 
-function buildMapSection_glass(ms: string): Tile[] {
+function buildMapSection_glass(): Tile[] {
+    const ms = "glass"
     const tl = [] as Tile[] // Full Tile List
 
     startingTile(newTile('spawnPoint', {x: 20, y: 400}, ms, true), tl)
 
     addLineOfTiles(mostRecentTile(tl), [
         newTile('evolution', {x:0,y:0, dir: 10}, ms),
-        newTile('booster_large', {x:0,y:0, dir: 5}, ms),
+        newTile('empty', {x:0,y:0, dir: 5}, ms),
         newTile('payout_small', {x:0,y:0, dir: -1}, ms),
         newTile('money_large', {x:0,y:0, dir: -7}, ms),
         newTile('empty', {x:0,y:0, dir: -11}, ms),
@@ -718,216 +762,105 @@ function buildMapSection_glass(ms: string): Tile[] {
 
     startGlassBridge(tl)
     makeGlassBridgeSegment(tl, -5)
-    makeGlassBridgeSegment(tl, -8)
-    makeGlassBridgeSegment(tl, -12)
-    makeGlassBridgeSegment(tl, -17)
-    makeGlassBridgeSegment(tl, -11)
-    makeGlassBridgeSegment(tl, -4)
+    makeGlassBridgeSegment(tl, -3)
     makeGlassBridgeSegment(tl, 1)
-    makeGlassBridgeSegment(tl, 3)
+    makeGlassBridgeSegment(tl, 6)
     makeGlassBridgeSegment(tl, 8)
+    makeGlassBridgeSegment(tl, 10)
+    makeGlassBridgeSegment(tl, 7)
+    makeGlassBridgeSegment(tl, 4)
+    makeGlassBridgeSegment(tl, 2)
     endGlassBridge(tl, newTile('empty', {x:0,y:0, dir: 30}, ms))
 
     addLineOfTiles(mostRecentTile(tl), [
-        newTile('payout_large', {x:0,y:0, dir: 6}, ms),
-        newTile('spawnPoint', {x:0,y:0, dir: 11}, ms, true),
-        newTile('booster', {x:0,y:0, dir: 15}, ms),
-        newTile('empty', {x:0,y:0, dir: 23}, ms),
-        newTile('empty', {x:0,y:0, dir: 36}, ms),
-        newTile('mysteryCard', {x:0,y:0, dir: 40}, ms),
-        newTile('chaos_small', {x:0,y:0, dir: 23}, ms),
-        newTile('empty', {x:0,y:0, dir: 17}, ms),
-        newTile('empty', {x:0,y:0, dir: 12}, ms),
-        newTile('booster', {x:0,y:0, dir: 8}, ms),
+        newTile('payout_large', {x:0,y:0, dir: -9}, ms),
+        newTile('empty', {x:0,y:0, dir: -4}, ms),
+        newTile('blessingCard', {x:0,y:0, dir: 7}, ms),
+        newTile('money_massive', {x:0,y:0, dir: 5}, ms),
+        newTile('empty', {x:0,y:0, dir: -1}, ms),
+        newTile('booster', {x:0,y:0, dir: -4}, ms),
     ], null, tl)
 
-    // Top bridge
-    startGlassBridge(tl)
-    makeGlassBridgeSegment(tl, -1)
-    makeGlassBridgeSegment(tl, -3)
-    makeGlassBridgeSegment(tl, -7)
-    makeGlassBridgeSegment(tl, -8)
-    makeGlassBridgeSegment(tl, -9)
-    makeGlassBridgeSegment(tl, -7)
-    makeGlassBridgeSegment(tl, -4)
-    endGlassBridge(tl, newTile('empty', {x:0,y:0, dir: 30}, ms))
-
-    addLineOfTiles(tl[31], [
-        newTile('payout_small', {x:0,y:0, dir: -43}, ms),
-        newTile('money_large', {x:0,y:0, dir: -46}, ms),
-        newTile('blessingCard', {x:0,y:0, dir: -23}, ms),
-        newTile('booster_large', {x:0,y:0, dir: -8}, ms),
-    ], null, tl)
-
-    // Bottom bridge
-    startGlassBridge(tl)
-    makeGlassBridgeSegment(tl, 4)
-    makeGlassBridgeSegment(tl, 7)
-    makeGlassBridgeSegment(tl, 9)
-    makeGlassBridgeSegment(tl, 8)
-    makeGlassBridgeSegment(tl, 5)
-    makeGlassBridgeSegment(tl, 2)
-    makeGlassBridgeSegment(tl, -4)
-    makeGlassBridgeSegment(tl, -8)
-    makeGlassBridgeSegment(tl, -12)
-    makeGlassBridgeSegment(tl, -9)
-    makeGlassBridgeSegment(tl, -6)
-    makeGlassBridgeSegment(tl, -2)
-    makeGlassBridgeSegment(tl, -4)
-    endGlassBridge(tl, newTile('booster', {x:0,y:0, dir: 30}, ms))
-
-    addLineOfTiles(tl[53], [
-        newTile('payout_small', {x:0,y:0, dir: -7}, ms),
-        newTile('damage_small', {x:0,y:0, dir: 2}, ms),
-        newTile('curseCard', {x:0,y:0, dir: 8}, ms),
-        newTile('empty', {x:0,y:0, dir: 12}, ms),
-        newTile('money_small', {x:0,y:0, dir: 9}, ms),
-        newTile('damage_large', {x:0,y:0, dir: 5}, ms),
-        newTile('empty', {x:0,y:0, dir: -10}, ms),
-        newTile('chaos_large', {x:0,y:0, dir: -22}, ms),
-        newTile('empty', {x:0,y:0, dir: -33}, ms),
-    ], null, tl)
-
-    addLineOfTiles(tl[86], [
-        newTile('payout_large', {x:0,y:0, dir: 5}, ms),
-        newTile('payout_small', {x:0,y:0, dir: 13}, ms),
-        newTile('empty', {x:0,y:0, dir: 22}, ms),
-        newTile('money_massive', {x:0,y:0, dir: 28, dist: DEFAULT_TILE_DIST * 1.05}, ms),
-        newTile('empty', {x:0,y:0, dir: 35, dist: DEFAULT_TILE_DIST * 1.05}, ms),
-    ], null, tl)
-
-    linkTiles(tl[95], mostRecentTile(tl))
-
-    addTile(newTile('empty', {x: 5730, y: 420}, ms), tl) // Final tile
+    addTile(newTile('empty', {x: 2890, y: 420}, ms), tl) // Final tile
 
     return tl
 }
 
-function buildMapSection_twilight(ms: string): Tile[] {
+function buildMapSection_twilight(): Tile[] {
+    const ms = "twilight"
     const tl = [] as Tile[] // Full Tile List
 
     startingTile(newTile('spawnPoint', {x: 20, y: 400}, ms, true), tl)
 
     addLineOfTiles(mostRecentTile(tl), [
-        newTile('evolution', {x:0,y:0, dir: -12}, ms),
+        newTile('evolution', {x:0,y:0, dir: -15}, ms),
         newTile('rollRandom', {x:0,y:0, dir: -38}, ms),
-        newTile('rollRandom', {x:0,y:0, dir: -55}, ms),
-        newTile('rollRandom', {x:0,y:0, dir: -40}, ms),
-        newTile('rollRandom', {x:0,y:0, dir: -8}, ms),
-        newTile('twilight_lotus', {x:0,y:0, dir: 12, dist: DEFAULT_TILE_DIST * 0.95}, ms),
-        newTile('rollRandom', {x:0,y:0, dir: 34, dist: DEFAULT_TILE_DIST * 0.9}, ms),
-        newTile('rollRandom', {x:0,y:0, dir: 60, dist: DEFAULT_TILE_DIST * 0.85}, ms),
-        newTile('rollRandom', {x:0,y:0, dir: 85, dist: DEFAULT_TILE_DIST * 0.85}, ms),
-        newTile('rollRandom', {x:0,y:0, dir: 100, dist: DEFAULT_TILE_DIST * 0.85}, ms),
-        newTile('rollRandom', {x:0,y:0, dir: 92, dist: DEFAULT_TILE_DIST * 0.85}, ms),
-        newTile('rollRandom', {x:0,y:0, dir: 70, dist: DEFAULT_TILE_DIST * 0.9}, ms),
-        newTile('twilight_lotus', {x:0,y:0, dir: 32, dist: DEFAULT_TILE_DIST * 0.95}, ms),
-        newTile('rollRandom', {x:0,y:0, dir: 10, dist: DEFAULT_TILE_DIST * 0.95}, ms),
-        newTile('rollRandom', {x:0,y:0, dir: -4, dist: DEFAULT_TILE_DIST * 0.95}, ms),
-        newTile('rollRandom', {x:0,y:0, dir: -25, dist: DEFAULT_TILE_DIST * 0.95}, ms),
-        newTile('rollRandom', {x:0,y:0, dir: -40, dist: DEFAULT_TILE_DIST * 0.95}, ms),
-        newTile('rollRandom', {x:0,y:0, dir: -66, dist: DEFAULT_TILE_DIST * 0.95}, ms),
-        newTile('rollRandom', {x:0,y:0, dir: -68, dist: DEFAULT_TILE_DIST * 0.95}, ms),
+        newTile('rollRandom', {x:0,y:0, dir: -57}, ms),
+        newTile('rollRandom', {x:0,y:0, dir: -42}, ms),
+        newTile('twilight_lotus', {x:0,y:0, dir: -8}, ms),
+        newTile('rollRandom', {x:0,y:0, dir: 12, dist: DEFAULT_TILE_DIST * 0.95}, ms),
+        newTile('rollRandom', {x:0,y:0, dir: 40, dist: DEFAULT_TILE_DIST * 0.9}, ms),
+        newTile('rollRandom', {x:0,y:0, dir: 66, dist: DEFAULT_TILE_DIST * 0.85}, ms),
+        newTile('rollRandom', {x:0,y:0, dir: 95, dist: DEFAULT_TILE_DIST * 0.85}, ms),
+        newTile('halcyon_seed', {x:0,y:0, dir: 120, dist: DEFAULT_TILE_DIST * 0.85}, ms),
+        newTile('rollRandom', {x:0,y:0, dir: 131, dist: DEFAULT_TILE_DIST * 0.85}, ms),
+        newTile('rollRandom', {x:0,y:0, dir: 112, dist: DEFAULT_TILE_DIST * 0.8}, ms),
+        newTile('rollRandom', {x:0,y:0, dir: 86, dist: DEFAULT_TILE_DIST * 0.8}, ms),
+        newTile('rollRandom', {x:0,y:0, dir: 58, dist: DEFAULT_TILE_DIST * 0.85}, ms),
+        newTile('twilight_lotus', {x:0,y:0, dir: 31, dist: DEFAULT_TILE_DIST * 0.9}, ms),
+        newTile('rollRandom', {x:0,y:0, dir: 5, dist: DEFAULT_TILE_DIST * 0.9}, ms),
+        newTile('rollRandom', {x:0,y:0, dir: -17, dist: DEFAULT_TILE_DIST * 0.95}, ms),
+        newTile('spawnPoint', {x:0,y:0, dir: -35, dist: DEFAULT_TILE_DIST * 0.95}, ms, true),
+        newTile('rollRandom', {x:0,y:0, dir: -56, dist: DEFAULT_TILE_DIST * 0.95}, ms),
+        newTile('rollRandom', {x:0,y:0, dir: -62, dist: DEFAULT_TILE_DIST * 0.95}, ms),
+        newTile('rollRandom', {x:0,y:0, dir: -65, dist: DEFAULT_TILE_DIST * 0.95}, ms),
         newTile('rollRandom', {x:0,y:0, dir: -69, dist: DEFAULT_TILE_DIST * 0.95}, ms),
-        newTile('rollRandom', {x:0,y:0, dir: -65, dist: DEFAULT_TILE_DIST * 0.9}, ms),
-        newTile('portal_blue', {x:1717, y:42}, ms, true),
+        newTile('rollRandom', {x:0,y:0, dir: -67, dist: DEFAULT_TILE_DIST * 0.95}, ms),
+        newTile('portal_blue', {x:0,y:0, dir: -65, dist: DEFAULT_TILE_DIST * 0.95}, ms, true),
         // Portal
-        newTile('portal_orange', {x:2417, y:832}, ms, true),
+        newTile('portal_orange', {x:2360, y:832}, ms, true),
         newTile('rollRandom', {x:0,y:0, dir: -68, dist: DEFAULT_TILE_DIST * 0.95}, ms),
         newTile('rollRandom', {x:0,y:0, dir: -59, dist: DEFAULT_TILE_DIST * 0.95}, ms),
-        newTile('rollRandom', {x:0,y:0, dir: -47, dist: DEFAULT_TILE_DIST * 0.95}, ms),
-        newTile('rollRandom', {x:0,y:0, dir: -34}, ms),
-        newTile('spawnPoint', {x:0,y:0, dir: -22, dist: DEFAULT_TILE_DIST * 1.05}, ms, true),
+        newTile('booster', {x:0,y:0, dir: -47, dist: DEFAULT_TILE_DIST * 0.95}, ms),
     ], null, tl)
 
-    addLineOfTiles(tl[17], [
-        newTile('rollRandom', {x:0,y:0, dir: -8}, ms),
-        newTile('rollRandom', {x:0,y:0, dir: -14}, ms),
-        newTile('rollRandom', {x:0,y:0, dir: -22}, ms),
-        newTile('rollRandom', {x:0,y:0, dir: -26}, ms),
-        newTile('rollRandom', {x:0,y:0, dir: -27}, ms),
-        newTile('yggdrasil', {x:0,y:0, dir: -22}, ms),
-        newTile('rollRandom', {x:0,y:0, dir: -20, dist: DEFAULT_TILE_DIST * 1.05}, ms),
-        newTile('rollRandom', {x:0,y:0, dir: -16, dist: DEFAULT_TILE_DIST * 1.05}, ms),
-        newTile('rollRandom', {x:0,y:0, dir: -1, dist: DEFAULT_TILE_DIST * 1.1}, ms),
-        newTile('rollRandom', {x:0,y:0, dir: 9, dist: DEFAULT_TILE_DIST * 1.1}, ms),
+    addLineOfTiles(tl[19], [
+        newTile('rollRandom', {x:0,y:0, dir: -8, dist: DEFAULT_TILE_DIST * 0.95}, ms),
+        newTile('rollRandom', {x:0,y:0, dir: -14, dist: DEFAULT_TILE_DIST * 0.95}, ms),
+        newTile('rollRandom', {x:0,y:0, dir: -22, dist: DEFAULT_TILE_DIST * 0.95}, ms),
+        newTile('yggdrasil', {x:0,y:0, dir: -26, dist: DEFAULT_TILE_DIST * 0.95}, ms),
+        newTile('rollRandom', {x:0,y:0, dir: -27, dist: DEFAULT_TILE_DIST * 0.95}, ms),
+        newTile('rollRandom', {x:0,y:0, dir: -22, dist: DEFAULT_TILE_DIST * 0.95}, ms),
+        newTile('rollRandom', {x:0,y:0, dir: -20}, ms),
+        newTile('rollRandom', {x:0,y:0, dir: -16}, ms),
+        newTile('rollRandom', {x:0,y:0, dir: 2}, ms),
+        newTile('rollRandom', {x:0,y:0, dir: 13}, ms),
     ], tl[28], tl)
 
     addLineOfTiles(tl[28], [
-        newTile('rollRandom', {x:0,y:0, dir: 45}, ms),
-        newTile('rollRandom', {x:0,y:0, dir: 35}, ms),
-        newTile('rollRandom', {x:0,y:0, dir: 28}, ms),
-        newTile('twilight_lotus', {x:0,y:0, dir: 24}, ms),
-        newTile('rollRandom', {x:0,y:0, dir: 8}, ms),
-        newTile('rollRandom', {x:0,y:0, dir: -4}, ms),
-        newTile('rollRandom', {x:0,y:0, dir: -12}, ms),
-        newTile('rollRandom', {x:0,y:0, dir: -23}, ms),
-        newTile('rollRandom', {x:0,y:0, dir: -35}, ms),
-        newTile('halcyon_seed', {x:0,y:0, dir: -38}, ms),
-        newTile('rollRandom', {x:0,y:0, dir: -39}, ms),
-        newTile('rollRandom', {x:0,y:0, dir: -32}, ms),
-        newTile('rollRandom', {x:0,y:0, dir: -23}, ms),
-        newTile('rollRandom', {x:0,y:0, dir: -17}, ms),
-        newTile('rollRandom', {x:0,y:0, dir: -11}, ms),
-        newTile('twilight_lotus', {x:0,y:0, dir: 2}, ms),
-        newTile('rollRandom', {x:0,y:0, dir: 14}, ms),
-        newTile('rollRandom', {x:0,y:0, dir: 29}, ms),
-        newTile('rollRandom', {x:0,y:0, dir: 40}, ms),
-        newTile('rollRandom', {x:0,y:0, dir: 38}, ms),
+        newTile('empty', {x:0,y:0, dir: -32}, ms),
+        newTile('empty', {x:0,y:0, dir: -12, dist: DEFAULT_TILE_DIST * 1.05}, ms),
     ], null, tl)
 
-    addLineOfTiles(tl[28], [
-        newTile('rollRandom', {x:0,y:0, dir: -25}, ms),
-        newTile('rollRandom', {x:0,y:0, dir: -12}, ms),
-        newTile('rollRandom', {x:0,y:0, dir: -1}, ms),
-        newTile('rollRandom', {x:0,y:0, dir: 3}, ms),
-        newTile('rollRandom', {x:0,y:0, dir: 8}, ms),
-        newTile('portal_orange', {x:0,y:0, dir: 19}, ms, true),
-        // Portal
-        newTile('portal_blue', {x:0,y:0, dir: 20, dist: DEFAULT_TILE_DIST * 5.4}, ms, true),
-        newTile('rollRandom', {x:0,y:0, dir: 17}, ms),
-        newTile('rollRandom', {x:0,y:0, dir: 7}, ms),
-        newTile('rollRandom', {x:0,y:0, dir: 2}, ms),
-        newTile('rollRandom', {x:0,y:0, dir: -5}, ms),
-        newTile('rollRandom', {x:0,y:0, dir: -13}, ms),
-        newTile('rollRandom', {x:0,y:0, dir: -18}, ms),
-        newTile('rollRandom', {x:0,y:0, dir: -22, dist: DEFAULT_TILE_DIST * 0.95}, ms),
-    ], tl[58], tl)
-
-    addLineOfTiles(tl[58], [
-        newTile('rollRandom', {x:0,y:0, dir: -26}, ms),
-        newTile('rollRandom', {x:0,y:0, dir: -27}, ms),
-        newTile('rollRandom', {x:0,y:0, dir: -18, dist: DEFAULT_TILE_DIST * 1.05}, ms),
-        newTile('rollRandom', {x:0,y:0, dir: -10, dist: DEFAULT_TILE_DIST * 1.05}, ms),
-        newTile('empty', {x:0,y:0, dir: -4, dist: DEFAULT_TILE_DIST * 1.05}, ms),
-        newTile('empty', {x:0,y:0, dir: 3, dist: DEFAULT_TILE_DIST * 1.05}, ms),
-        newTile('booster', {x:0,y:0, dir: 9, dist: DEFAULT_TILE_DIST * 1.05}, ms),
-        newTile('payout_small', {x:0,y:0, dir: 15, dist: DEFAULT_TILE_DIST * 1.05}, ms),
-        newTile('payout_small', {x:0,y:0, dir: 14, dist: DEFAULT_TILE_DIST * 1.05}, ms),
-        newTile('payout_small', {x:0,y:0, dir: 10, dist: DEFAULT_TILE_DIST * 1.05}, ms),
-    ], null, tl)
-
-    addTile(newTile('empty', {x: 6715, y: 380}, ms), tl) // Final tile
+    addTile(newTile('empty', {x: 2955, y: 390}, ms), tl) // Final tile
 
     return tl
 }
 
-function buildMapSection_temp(ms: string): Tile[] {
+function buildMapSection_allTiles(): Tile[] {
     const tl = [] as Tile[] // Init tile list
-
-    startingTile(newTile('spawnPoint', {x: 20, y: 400}, ms, true), tl)
-
+    startingTile(newTile('spawnPoint', {x: 20, y: 400}, "all_tiles", true), tl)
     addLineOfTiles(mostRecentTile(tl), [
-        newTile('empty', {x:0,y:0, dir: 0}, ms),
-        ...Object.keys(TILE_TYPES).map(ref => newTile(ref as TileTypeRef, {x:0,y:0, dir: 0, dist: 90}, ms)),
+        newTile('empty', {x:0,y:0, dir: 0}, "all_tiles"),
+        ...Object.keys(TILE_TYPES).map(ref => newTile(ref as TileTypeRef, {x:0,y:0, dir: 0, dist: 100}, "all_tiles")),
     ], null, tl)
-
     return tl
 }
 
 // --- OTHER DIMENSIONS ---
 
-function buildMapSection_hell(ms: string): Tile[] {
+function buildMapSection_hell(): Tile[] {
+    const ms = "hell"
     const tl = [] as Tile[] // Full Tile List
 
     startingTile(newTile('spawnPoint_hell', {x: 500, y: 400}, ms, true), tl)
@@ -961,7 +894,7 @@ function buildMapSection_hell(ms: string): Tile[] {
         newTile('portal_superHell', {x:0,y:0, dir: 12, dist: DEFAULT_TILE_DIST * 1.75}, ms),
         newTile('portal_superHell', {x:0,y:0, dir: 4, dist: DEFAULT_TILE_DIST * 1.72}, ms),
         newTile('portal_superHell', {x:0,y:0, dir: 1, dist: DEFAULT_TILE_DIST * 1.71}, ms),
-        newTile('booster_large', {x:0,y:0, dir: -4, dist: DEFAULT_TILE_DIST * 1.6}, ms),
+        newTile('booster_massive', {x:0,y:0, dir: -4, dist: DEFAULT_TILE_DIST * 1.6}, ms),
         newTile('charredEmpty', {x:0,y:0, dir: -12, dist: DEFAULT_TILE_DIST * 1.55}, ms),
         newTile('charredEmpty', {x:0,y:0, dir: -16, dist: DEFAULT_TILE_DIST * 1.52}, ms),
     ], null, tl)
@@ -973,7 +906,8 @@ function buildMapSection_hell(ms: string): Tile[] {
     return tl
 }
 
-function buildMapSection_superHell(ms: string): Tile[] {
+function buildMapSection_superHell(): Tile[] {
+    const ms = "super_hell"
     const tl = [] as Tile[] // Full Tile List
 
     const xOffset = 1000 // X of vertical symmetry line - centred based on 16:9 display
@@ -996,54 +930,13 @@ function buildMapSection_superHell(ms: string): Tile[] {
     return tl
 }
 
-function buildMapSection_end(ms: string): Tile[] {
+function buildMapSection_end(): Tile[] {
+    const ms = "end"
     const tl = [] as Tile[] // Full Tile List
 
     startingTile(newTile('spawnPoint_end', {x: 500, y: 430}, ms, true), tl)
 
     addLineOfTiles(mostRecentTile(tl), [
-        newTile('empty', {x:0,y:0, dir: 0, dist: DEFAULT_TILE_DIST * 1.2}, ms),
-        newTile('empty', {x:0,y:0, dir: 0, dist: DEFAULT_TILE_DIST * 1.2}, ms),
-        newTile('empty', {x:0,y:0, dir: 0, dist: DEFAULT_TILE_DIST * 1.2}, ms),
-        newTile('empty', {x:0,y:0, dir: 0, dist: DEFAULT_TILE_DIST * 1.2}, ms),
-        newTile('empty', {x:0,y:0, dir: 0, dist: DEFAULT_TILE_DIST * 1.2}, ms),
-        newTile('empty', {x:0,y:0, dir: 0, dist: DEFAULT_TILE_DIST * 1.2}, ms),
-        newTile('empty', {x:0,y:0, dir: 0, dist: DEFAULT_TILE_DIST * 1.2}, ms),
-        newTile('empty', {x:0,y:0, dir: 0, dist: DEFAULT_TILE_DIST * 1.2}, ms),
-        newTile('empty', {x:0,y:0, dir: 0, dist: DEFAULT_TILE_DIST * 1.2}, ms),
-        newTile('booster_large', {x:0,y:0, dir: 0, dist: DEFAULT_TILE_DIST * 1.2}, ms, true),
-    ], null, tl)
-
-    addLineOfTiles(tl[9], [
-        newTile('booster', {x:0,y:0, dir: 70, dist: DEFAULT_TILE_DIST * 1.1}, ms, true),
-        newTile('item_box', {x:0,y:0, dir: 110, dist: DEFAULT_TILE_DIST * 1.1}, ms),
-        newTile('empty', {x:0,y:0, dir: 150, dist: DEFAULT_TILE_DIST * 1.1}, ms),
-        newTile('payout_large', {x:0,y:0, dir: 170, dist: DEFAULT_TILE_DIST * 1.1}, ms),
-        newTile('payout_large', {x:0,y:0, dir: -175, dist: DEFAULT_TILE_DIST * 1.1}, ms),
-        newTile('payout_massive', {x:0,y:0, dir: -150, dist: DEFAULT_TILE_DIST * 1.1}, ms, true),
-        newTile('shop_divine', {x:0,y:0, dir: -147, dist: DEFAULT_TILE_DIST * 1.08}, ms, true),
-        newTile('empty', {x:0,y:0, dir: -144, dist: DEFAULT_TILE_DIST * 1.05}, ms),
-    ], tl[3], tl)
-
-    addLineOfTiles(tl[9], [
-        newTile('booster', {x:0,y:0, dir: -70, dist: DEFAULT_TILE_DIST * 1.1}, ms, true),
-        newTile('hydrate_large', {x:0,y:0, dir: -110, dist: DEFAULT_TILE_DIST * 1.1}, ms),
-        newTile('hydrate_large', {x:0,y:0, dir: -150, dist: DEFAULT_TILE_DIST * 1.1}, ms),
-        newTile('empty', {x:0,y:0, dir: -170, dist: DEFAULT_TILE_DIST * 1.1}, ms),
-        newTile('blessingCard', {x:0,y:0, dir: 175, dist: DEFAULT_TILE_DIST * 1.1}, ms),
-        newTile('blessingCard', {x:0,y:0, dir: 150, dist: DEFAULT_TILE_DIST * 1.1}, ms, true),
-        newTile('hydrate_massive', {x:0,y:0, dir: 147, dist: DEFAULT_TILE_DIST * 1.08}, ms, true),
-        newTile('empty', {x:0,y:0, dir: 144, dist: DEFAULT_TILE_DIST * 1.05}, ms),
-    ], tl[3], tl)
-
-    addLineOfTiles(tl[10], [
-        newTile('empty', {x:0,y:0, dir: 0, dist: DEFAULT_TILE_DIST * 1.2}, ms),
-        newTile('empty', {x:0,y:0, dir: 0, dist: DEFAULT_TILE_DIST * 1.2}, ms),
-        newTile('empty', {x:0,y:0, dir: 0, dist: DEFAULT_TILE_DIST * 1.2}, ms),
-        newTile('empty', {x:0,y:0, dir: 0, dist: DEFAULT_TILE_DIST * 1.2}, ms),
-        newTile('empty', {x:0,y:0, dir: 0, dist: DEFAULT_TILE_DIST * 1.2}, ms),
-        newTile('empty', {x:0,y:0, dir: 0, dist: DEFAULT_TILE_DIST * 1.2}, ms),
-        newTile('empty', {x:0,y:0, dir: 0, dist: DEFAULT_TILE_DIST * 1.2}, ms),
         newTile('empty', {x:0,y:0, dir: 0, dist: DEFAULT_TILE_DIST * 1.2}, ms),
         newTile('halt_end', {x:0,y:0, dir: 0, dist: DEFAULT_TILE_DIST * 1.2}, ms, true),
     ], null, tl)
@@ -1068,7 +961,7 @@ function buildMapSection_end(ms: string): Tile[] {
     ], null, tl)
 
     // Fate - stage 1 lower
-    addLineOfTiles(tl[35], [
+    addLineOfTiles(tl[2], [
         newTile('trial_fate', {x:0,y:0, dir: 0 - (STAGE_1_ANGLE + 10), dist: DEFAULT_TILE_DIST * 1.25}, ms, true),
         newTile('trial_fate', {x:0,y:0, dir: 0 - STAGE_1_ANGLE, dist: DEFAULT_TILE_DIST * 0.9}, ms, true),
         newTile('trial_fate', {x:0,y:0, dir: 0 - STAGE_1_ANGLE, dist: DEFAULT_TILE_DIST * 0.9}, ms, true),
@@ -1086,7 +979,7 @@ function buildMapSection_end(ms: string): Tile[] {
     ], null, tl)
 
     // Fortune - stage 2 upper -> upper
-    addLineOfTiles(tl[49], [
+    addLineOfTiles(tl[16], [
         newTile('trial_fortune_upper', {x:0,y:0, dir: 0, dist: DEFAULT_TILE_DIST * 1.25}, ms, true),
         newTile('trial_fortune_upper', {x:0,y:0, dir: 0, dist: DEFAULT_TILE_DIST * 0.9}, ms, true),
         newTile('trial_fortune_upper', {x:0,y:0, dir: 0, dist: DEFAULT_TILE_DIST * 0.9}, ms, true),
@@ -1104,7 +997,7 @@ function buildMapSection_end(ms: string): Tile[] {
     ], null, tl)
 
     // Fortune - stage 2 lower -> lower
-    addLineOfTiles(tl[63], [
+    addLineOfTiles(tl[30], [
         newTile('trial_fortune_lower', {x:0,y:0, dir: 0, dist: DEFAULT_TILE_DIST * 1.25}, ms, true),
         newTile('trial_fortune_lower', {x:0,y:0, dir: 0, dist: DEFAULT_TILE_DIST * 0.9}, ms, true),
         newTile('trial_fortune_lower', {x:0,y:0, dir: 0, dist: DEFAULT_TILE_DIST * 0.9}, ms, true),
@@ -1123,43 +1016,43 @@ function buildMapSection_end(ms: string): Tile[] {
 
     // Flame - stage 2 upper -> lower
     const STAGE_2_ANGLE = 21
-    addLineOfTiles(tl[49], [
+    addLineOfTiles(tl[16], [
         newTile('trial_flame_upper_start', {x:0,y:0, dir: 0 - (STAGE_2_ANGLE + 14), dist: DEFAULT_TILE_DIST * 1.32}, ms, true),
         newTile('trial_flame_upper_start', {x:0,y:0, dir: 0 - STAGE_2_ANGLE, dist: DEFAULT_TILE_DIST * 0.9}, ms, true),
         newTile('trial_flame_upper_start', {x:0,y:0, dir: 0 - STAGE_2_ANGLE, dist: DEFAULT_TILE_DIST * 0.9}, ms, true),
         newTile('trial_flame_upper_start', {x:0,y:0, dir: 0 - STAGE_2_ANGLE, dist: DEFAULT_TILE_DIST * 0.9}, ms, true),
         newTile('trial_flame_upper_start', {x:0,y:0, dir: 0 - STAGE_2_ANGLE, dist: DEFAULT_TILE_DIST * 0.9}, ms, true),
         newTile('trial_flame_upper_start', {x:0,y:0, dir: 0 - (STAGE_2_ANGLE - 2), dist: DEFAULT_TILE_DIST * 0.9}, ms, true),
-        newTile('trial_flame_upper_start', {x:5854,y:430}, ms, true),
+        newTile('trial_flame_upper_start', {x:3304,y:430}, ms, true),
         newTile('trial_flame_upper_start', {x:0,y:0, dir: 0 - (STAGE_2_ANGLE + 2), dist: DEFAULT_TILE_DIST * 0.9}, ms, true),
         newTile('trial_flame_upper_start', {x:0,y:0, dir: 0 - (STAGE_2_ANGLE - 2), dist: DEFAULT_TILE_DIST * 0.9}, ms, true),
         newTile('trial_flame_upper_start', {x:0,y:0, dir: 0 - STAGE_2_ANGLE, dist: DEFAULT_TILE_DIST * 0.9}, ms, true),
         newTile('trial_flame_upper_start', {x:0,y:0, dir: 0 - STAGE_2_ANGLE, dist: DEFAULT_TILE_DIST * 0.9}, ms, true),
         newTile('trial_flame_upper_start', {x:0,y:0, dir: 0 - STAGE_2_ANGLE, dist: DEFAULT_TILE_DIST * 0.9}, ms, true),
         newTile('trial_flame_upper_start', {x:0,y:0, dir: 0 - STAGE_2_ANGLE, dist: DEFAULT_TILE_DIST * 0.9}, ms, true),
-    ], tl[91], tl)
+    ], tl[58], tl)
 
     // Flame - stage 2 lower -> upper
-    addLineOfTiles(tl[63], [
+    addLineOfTiles(tl[30], [
         newTile('trial_flame_lower_start', {x:0,y:0, dir: (STAGE_2_ANGLE + 14), dist: DEFAULT_TILE_DIST * 1.32}, ms, true),
         newTile('trial_flame_lower_start', {x:0,y:0, dir: STAGE_2_ANGLE, dist: DEFAULT_TILE_DIST * 0.9}, ms, true),
         newTile('trial_flame_lower_start', {x:0,y:0, dir: STAGE_2_ANGLE, dist: DEFAULT_TILE_DIST * 0.9}, ms, true),
         newTile('trial_flame_lower_start', {x:0,y:0, dir: STAGE_2_ANGLE, dist: DEFAULT_TILE_DIST * 0.9}, ms, true),
         newTile('trial_flame_lower_start', {x:0,y:0, dir: STAGE_2_ANGLE, dist: DEFAULT_TILE_DIST * 0.9}, ms, true),
         newTile('trial_flame_lower_start', {x:0,y:0, dir: (STAGE_2_ANGLE - 2), dist: DEFAULT_TILE_DIST * 0.9}, ms, true),
-    ], tl[98], tl)
+    ], tl[65], tl)
 
-    addLineOfTiles(tl[98], [
+    addLineOfTiles(tl[65], [
         newTile('trial_flame_lower_start', {x:0,y:0, dir: (STAGE_2_ANGLE + 2), dist: DEFAULT_TILE_DIST * 0.9}, ms, true),
         newTile('trial_flame_lower_start', {x:0,y:0, dir: (STAGE_2_ANGLE - 2), dist: DEFAULT_TILE_DIST * 0.9}, ms, true),
         newTile('trial_flame_lower_start', {x:0,y:0, dir: STAGE_2_ANGLE, dist: DEFAULT_TILE_DIST * 0.9}, ms, true),
         newTile('trial_flame_lower_start', {x:0,y:0, dir: STAGE_2_ANGLE, dist: DEFAULT_TILE_DIST * 0.9}, ms, true),
         newTile('trial_flame_lower_start', {x:0,y:0, dir: STAGE_2_ANGLE, dist: DEFAULT_TILE_DIST * 0.9}, ms, true),
         newTile('trial_flame_lower_start', {x:0,y:0, dir: STAGE_2_ANGLE, dist: DEFAULT_TILE_DIST * 0.9}, ms, true),
-    ], tl[77], tl)
+    ], tl[44], tl)
 
     // Famine - stage 3 upper
-    addLineOfTiles(tl[77], [
+    addLineOfTiles(tl[44], [
         newTile('trial_famine', {x:0,y:0, dir: 0 - (STAGE_1_ANGLE -6), dist: DEFAULT_TILE_DIST * 1.25}, ms, true),
         newTile('trial_famine', {x:0,y:0, dir: 0 - STAGE_1_ANGLE, dist: DEFAULT_TILE_DIST * 0.9}, ms, true),
         newTile('trial_famine', {x:0,y:0, dir: 0 - STAGE_1_ANGLE, dist: DEFAULT_TILE_DIST * 0.9}, ms, true),
@@ -1177,7 +1070,7 @@ function buildMapSection_end(ms: string): Tile[] {
     ], null, tl)
 
     // Frost - stage 3 lower
-    addLineOfTiles(tl[91], [
+    addLineOfTiles(tl[58], [
         newTile('trial_frost', {x:0,y:0, dir: (STAGE_1_ANGLE -6), dist: DEFAULT_TILE_DIST * 1.25}, ms, true),
         newTile('trial_frost', {x:0,y:0, dir: STAGE_1_ANGLE, dist: DEFAULT_TILE_DIST * 0.9}, ms, true),
         newTile('trial_frost', {x:0,y:0, dir: STAGE_1_ANGLE, dist: DEFAULT_TILE_DIST * 0.9}, ms, true),
@@ -1191,7 +1084,7 @@ function buildMapSection_end(ms: string): Tile[] {
         newTile('trial_frost', {x:0,y:0, dir: STAGE_1_ANGLE, dist: DEFAULT_TILE_DIST * 0.9}, ms, true),
         newTile('trial_frost', {x:0,y:0, dir: STAGE_1_ANGLE, dist: DEFAULT_TILE_DIST * 0.9}, ms, true),
         newTile('trial_frost', {x:0,y:0, dir: STAGE_1_ANGLE, dist: DEFAULT_TILE_DIST * 0.9}, ms, true),
-    ], tl[130], tl)
+    ], tl[97], tl)
 
     return tl
 }

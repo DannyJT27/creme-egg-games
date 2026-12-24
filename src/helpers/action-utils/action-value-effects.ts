@@ -382,14 +382,6 @@ export function computeEffectiveValue_movement(init: number, ch: GameCharacter) 
     // Check effects - flat addition/subtraction
     const effectList = getCharAllEffects(ch)
     effectList.forEach(effect => {
-        if(effect.type.ref === "dimension_effects_end") {
-            final += 7
-        }
-
-        if(effect.type.ref === "evolution") {
-            final += effect.type.regs.numRegs?.increase ?? 0
-        }
-
         if(effect.type.ref === "t_movement_increase_flat") {
             final += effect.type.regs.numRegs?.increase ?? 0
         }
@@ -415,6 +407,10 @@ export function computeEffectiveValue_movement(init: number, ch: GameCharacter) 
 
         if(effect.type.ref === "dimension_effects_hell") {
             final *= 1.33
+        }
+
+        if(effect.type.ref === "evolution") {
+            final *= 1 + (effect.type.regs.numRegs?.increase ?? 0)
         }
 
         if(effect.type.ref === "reborn") {
@@ -497,6 +493,10 @@ export function computeEffectiveValue_movementMultiplier(init: number, ch: GameC
     // Check effects - flat addition/subtraction
     const effectList = getCharAllEffects(ch)
     effectList.forEach(effect => {
+        if(effect.type.ref === "compulsion") {
+            final += effect.type.regs.numRegs?.movementIncrease ?? 0
+        }
+
         if(effect.type.ref === "dice_cutout") {
             final += (effect.type.regs.numRegs?.increase ?? 0) * (computeEffectiveValue_diceEquippedLimit(MAX_DICE_EQUIPPED, ch) - ch.dice.length)
         }
@@ -549,10 +549,13 @@ export async function computeEffectiveValue_movementPostMultAlerts(ch: GameChara
     if (effectList.some(e => e.type.ref === "dimension_effects_end")) {
         if (accessMovementsRemainingReg() < 1) {
             movementsRemaining.update(m => 1)
-            playSoundEffect("bless", 0.2, 0.6)
-            await runAction_alert("Keep moving forward!", {cols: ["#8cd2b5"], dir: 0}, true)
-            await waitSeconds(ALERT_DELAY)
+        } else {
+            movementsRemaining.update(m => Math.round(Math.cbrt(m) ** 2)) // ^2/3
         }
+        playSoundEffect("blessing", 0.2, 0.6)
+        playSoundEffect("mult", 0.3, 0.7)
+        await runAction_alert("Persevere.", {cols: ['#c089be', '#b586b3', '#a579ac', '#99759e', '#7f6c82', '#7b667f', '#464246'], dir: 180}, true)
+        await waitSeconds(ALERT_DELAY)
     }
 
     if (effectList.some(e => e.type.ref === "dimension_effects_super_hell")) {
@@ -632,7 +635,11 @@ export async function computeEffectiveValue_movementPostMultAlerts(ch: GameChara
         }
     }
 
-    if (effectList.some(e => e.type.ref === "t_immobile")) {
+    if (
+        effectList.some(e => e.type.ref === "t_immobile") && 
+        !effectList.some(e => e.type.ref === "dimension_effects_super_hell") &&
+        !effectList.some(e => e.type.ref === "dimension_effects_end")
+    ) {
         console.log("hello world")
         if (accessMovementsRemainingReg() !== 0) {
             movementsRemaining.update(m => 0)

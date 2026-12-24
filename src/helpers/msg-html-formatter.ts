@@ -61,6 +61,7 @@ const tagColours: Record<string, string | ColourGradient> = {
     COLLAPSE:   {cols: ['#7700a6', '#7700a6', '#6c2550', '#bf3b67', '#ff0000', '#bf3b67', '#6c2550', '#7700a6', '#7700a6'], dir: 90},
     COSMIC:     {cols: ['#7840ab','#d09eff', '#7840ab', '#c65dd8', '#99007a', '#d85d74'], dir: 133},
     CORRUPT:    {cols: ['#000000', '#9d5dd8', '#ffffff', '#ff1414', '#000000', '#d6d85d', '#ffffff', '#14f7ff', '#000000', '#9d5dd8', '#ffffff'], dir: 66},
+    COMPULS:    {cols: ['#000000', '#944545', '#db2f1f', '#db2f1f', '#db2f1f', '#944545', '#000000'], dir: 90},
     CREME:      {cols: ['#943ee4', '#943ee4', '#ffda33', '#ff0000', '#ff0000'], dir: 140},
     CSGO:       {cols: ['#53549e', '#60539e', '#f0f0f0', '#b6a952', '#b67d52'], dir: 91},
     CSHRINE:    {cols: ['#82624c', '#96801b', '#7f6552', '#7f6a5a', '#705c4e', '#96801b', '#836e5e', '#675a53'], dir: 77},
